@@ -6,6 +6,9 @@ const PSP = "fte";
 const COMPANY_CODE = "fte";
 const LAMBDA_TARGET = "payment";
 
+export const CUSTOMER_SERVICE_ASSISTANCE_MSG =
+  "Please contact our customer service for assistance on 024 642 2338 or 030 222 5651.";
+
 // Helper: map error
 const toErrorPayload = (error, fallback) => {
   const server =
@@ -14,7 +17,11 @@ const toErrorPayload = (error, fallback) => {
     (typeof error.response?.data === "string"
       ? error.response.data
       : null);
-  return server || error.message || fallback;
+  const resolved = server || error.message || fallback;
+  if (!resolved || /payment request failed/i.test(String(resolved))) {
+    return fallback || CUSTOMER_SERVICE_ASSISTANCE_MSG;
+  }
+  return resolved;
 };
 
 // ==================== ASYNC THUNKS ====================
@@ -119,7 +126,7 @@ export const verifyPaymentCodeAndInitiateDebit = createAsyncThunk(
       return response.data;
     } catch (error) {
       return rejectWithValue(
-        toErrorPayload(error, "Payment code verification failed")
+        toErrorPayload(error, CUSTOMER_SERVICE_ASSISTANCE_MSG)
       );
     }
   }
@@ -170,7 +177,9 @@ export const debitCustomer = createAsyncThunk(
       // Return raw gateway response: { responseCode, responseMessage, ... }
       return response.data;
     } catch (error) {
-      return rejectWithValue(toErrorPayload(error, "Payment request failed"));
+      return rejectWithValue(
+        toErrorPayload(error, CUSTOMER_SERVICE_ASSISTANCE_MSG)
+      );
     }
   }
 );
@@ -193,7 +202,9 @@ export const validateAccount = createAsyncThunk(
       );
       return response.data;
     } catch (error) {
-      return rejectWithValue(toErrorPayload(error, "Failed to validate account"));
+      return rejectWithValue(
+        toErrorPayload(error, CUSTOMER_SERVICE_ASSISTANCE_MSG)
+      );
     }
   }
 );
@@ -462,7 +473,7 @@ const paymentSlice = createSlice({
       })
       .addCase(debitCustomer.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || action.error?.message || "Payment failed";
+        state.error = action.payload || action.error?.message || CUSTOMER_SERVICE_ASSISTANCE_MSG;
       })
 
       // Validate Account
@@ -476,7 +487,7 @@ const paymentSlice = createSlice({
       })
       .addCase(validateAccount.rejected, (state, action) => {
         state.validating = false;
-        state.error = action.payload || action.error?.message;
+        state.error = action.payload || action.error?.message || CUSTOMER_SERVICE_ASSISTANCE_MSG;
       })
 
       // Check Transaction Status

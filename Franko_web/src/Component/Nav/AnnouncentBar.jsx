@@ -158,6 +158,22 @@ const AnnouncementBar = () => {
           will-change: transform;
         }
 
+        .ab-desktop-inner {
+          max-width: 1440px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 20px;
+          height: 38px;
+          position: relative;
+          z-index: 2;
+          gap: 12px;
+        }
+        @media (min-width: 1024px) {
+          .ab-desktop-inner { padding: 0 40px; }
+        }
+
         .ab-bg {
           background: linear-gradient(135deg, #86efac 0%, #6ee7b7 20%, #a7f3d0 40%, #86efac 60%, #6ee7b7 80%, #a7f3d0 100%);
           background-size: 400% 400%;
@@ -273,6 +289,7 @@ const AnnouncementBar = () => {
           position: relative;
           overflow: hidden;
           will-change: transform;
+          white-space: nowrap;
         }
 
         .ab-link::after {
@@ -282,6 +299,18 @@ const AnnouncementBar = () => {
           background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
           opacity: 0;
           transition: opacity 0.3s ease;
+          pointer-events: none;
+        }
+
+        .ab-phone-sublink {
+          color: inherit;
+          text-decoration: none;
+          position: relative;
+          z-index: 1;
+        }
+
+        .ab-phone-sublink:hover {
+          text-decoration: underline;
         }
 
         .ab-link:hover::after {
@@ -412,6 +441,37 @@ const AnnouncementBar = () => {
           font-variant-numeric: tabular-nums;
         }
 
+        .ab-mobile-contact-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: nowrap;
+          gap: 5px;
+          padding: 3px 8px;
+          min-height: 28px;
+          border-top: 1px solid rgba(6,95,70,0.06);
+          background-color: rgba(255,255,255,0.06);
+          position: relative;
+          z-index: 2;
+        }
+
+        .ab-mobile-pill {
+          font-size: clamp(9.5px, 2.7vw, 11px);
+          padding: 2px 8px;
+          flex-shrink: 0;
+        }
+
+        @media (max-width: 359px) {
+          .ab-mobile-contact-row {
+            gap: 4px;
+            padding: 2px 6px;
+          }
+          .ab-mobile-pill {
+            font-size: 9px;
+            padding: 2px 6px;
+          }
+        }
+
         @media (hover: none) {
           .ab-link:active {
             transform: scale(0.95);
@@ -452,21 +512,9 @@ const AnnouncementBar = () => {
       >
         <div className="ab-bg">
           <div className="ab-shine">
-            <div
-              style={{
-                maxWidth: "1440px",
-                margin: "0 auto",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "0 40px",
-                height: "38px",
-                position: "relative",
-                zIndex: 2,
-              }}
-            >
+            <div className="ab-desktop-inner">
               {/* ── Left: Promo ── */}
-              <div style={{ display: "flex", alignItems: "center", gap: "16px", flex: 1, justifyContent: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", flex: 1, minWidth: 0, justifyContent: "center" }}>
                 <div className="ab-sparkle" style={{ color: "#065f46", flexShrink: 0 }}>
                   <SparkleIcon size={8} />
                 </div>
@@ -475,7 +523,7 @@ const AnnouncementBar = () => {
                   <TruckIcon size={18} />
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "12px", overflow: "hidden", height: "26px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", overflow: "hidden", height: "26px", minWidth: 0 }}>
                   <div
                     key={`badge-${currentMessageIndex}`}
                     className="ab-badge ab-badge-enter ab-text-3d-badge"
@@ -483,12 +531,13 @@ const AnnouncementBar = () => {
                       background: "linear-gradient(135deg, #065f46 0%, #064e3b 100%)",
                       color: "#d1fae5",
                       boxShadow: "0 2px 10px rgba(6,95,70,0.3), inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 1px rgba(6,78,59,0.15)",
+                      flexShrink: 0,
                     }}
                   >
                     {currentMsg.badge}
                   </div>
 
-                  <div style={{ position: "relative", height: "26px", overflow: "hidden", minWidth: "220px" }}>
+                  <div style={{ position: "relative", height: "26px", overflow: "hidden", minWidth: 0 }}>
                     <div
                       className={isVisible ? "ab-msg-visible" : direction === "up" ? "ab-msg-hidden-up" : "ab-msg-hidden-down"}
                       style={{ display: "flex", alignItems: "center", height: "26px" }}
@@ -497,7 +546,7 @@ const AnnouncementBar = () => {
                         className="ab-text ab-text-3d"
                         style={{
                           fontFamily: "'DM Sans', sans-serif",
-                          fontSize: "18px",
+                          fontSize: "17px",
                           fontWeight: 800,
                           color: "#064e3b",
                           letterSpacing: "0.2px",
@@ -513,7 +562,7 @@ const AnnouncementBar = () => {
                   <SparkleIcon size={6} />
                 </div>
 
-                <div style={{ display: "flex", gap: "7px", marginLeft: "4px", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "7px", marginLeft: "4px", alignItems: "center", flexShrink: 0 }}>
                   {promoMessages.map((_, idx) => (
                     <button
                       key={idx}
@@ -536,7 +585,7 @@ const AnnouncementBar = () => {
               </div>
 
               {/* Divider */}
-              <div className="ab-divider" style={{ margin: "0 28px" }} />
+              <div className="ab-divider" style={{ margin: "0 20px" }} />
 
               {/* ── Right: Contact ── */}
               <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
@@ -544,8 +593,7 @@ const AnnouncementBar = () => {
                   Need Help?
                 </span>
 
-                <a
-                  href="tel:+233302225651"
+                <div
                   className="ab-link ab-link-phone"
                   onMouseEnter={() => setHoveredLink("phone")}
                   onMouseLeave={() => setHoveredLink(null)}
@@ -566,8 +614,16 @@ const AnnouncementBar = () => {
                   }}
                 >
                   <PhoneIcon size={13} />
-                  <span className="ab-phone-text ab-text-3d-btn-light">030 222 5651 </span>
-                </a>
+                  <span className="ab-phone-text ab-text-3d-btn-light" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <a href="tel:+233302225651" className="ab-phone-sublink" aria-label="Call 0302225651">
+                      030 222 5651
+                    </a>
+                    <span style={{ opacity: 0.55 }}>/</span>
+                    <a href="tel:+233246422338" className="ab-phone-sublink" aria-label="Call customer service 0246422338">
+                      024 642 2338
+                    </a>
+                  </span>
+                </div>
 
                 <a
                   href="https://wa.me/233503607980"
@@ -592,7 +648,7 @@ const AnnouncementBar = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <WhatsAppIcon size={14} />
+                  <WhatsAppIcon size={13} />
                   <span className="ab-wa-text ab-text-3d-btn-dark">050 360 7980</span>
                 </a>
               </div>
@@ -627,30 +683,26 @@ const AnnouncementBar = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                padding: "0 16px",
-                height: "20px",
+                padding: "0 12px",
+                height: "22px",
                 position: "relative",
                 zIndex: 2,
               }}
             >
-
-              <div style={{ display: "flex", alignItems: "center", gap: "7px", overflow: "hidden", height: "22px", flex: 1, justifyContent: "center" }}>
-
-
-                <div style={{ position: "relative", height: "22px", overflow: "hidden" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "7px", overflow: "hidden", height: "22px", flex: 1, minWidth: 0, justifyContent: "center" }}>
+                <div style={{ position: "relative", height: "22px", overflow: "hidden", minWidth: 0, maxWidth: "100%" }}>
                   <div
                     className={isVisible ? "ab-msg-visible" : "ab-msg-hidden-up"}
-                    style={{ display: "flex", alignItems: "center", height: "22px" }}
+                    style={{ display: "flex", alignItems: "center", height: "22px", minWidth: 0 }}
                   >
                     <span
                       className="ab-text ab-text-3d-mobile"
                       style={{
                         fontFamily: "'DM Sans', sans-serif",
-                        fontSize: "14px",
+                        fontSize: "13px",
                         fontWeight: 700,
                         color: "#064e3b",
                         letterSpacing: "0.15px",
-                        textShadow: "0 20px 4px"
                       }}
                     >
                       {currentMsg.text}
@@ -690,70 +742,45 @@ const AnnouncementBar = () => {
               </div>
             </div>
 
-            {/* Bottom: Contact */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "8px",
-                padding: "0 16px",
-                height: "34px",
-                borderTop: "1px solid rgba(6,95,70,0.06)",
-                backgroundColor: "rgba(255,255,255,0.06)",
-                position: "relative",
-                zIndex: 2,
-              }}
-            >
-              <span
-                className="ab-text-3d-label"
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: "8.5px",
-                  fontWeight: 700,
-                  color: "#065f46",
-                  opacity: 0.9,
-                  letterSpacing: "1px",
-                  textTransform: "uppercase",
-                }}
-              >
-                contact us
-              </span>
-
-              <a
-                href="tel:+233302225651"
-                className="ab-link ab-link-phone"
+            {/* Bottom: Contact (single compact row so mobile stays 2 lines) */}
+            <div className="ab-mobile-contact-row">
+              <div
+                className="ab-link ab-link-phone ab-mobile-pill"
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "5px",
+                  gap: "4px",
                   backgroundColor: "rgba(255,255,255,0.55)",
                   backdropFilter: "blur(10px)",
                   WebkitBackdropFilter: "blur(10px)",
                   borderRadius: "100px",
-                  padding: "2px 14px",
-                  fontSize: "11px",
                   fontWeight: 600,
                   color: "#065f46",
                   border: "1px solid rgba(255,255,255,0.6)",
                   boxShadow: "0 1px 4px rgba(0,0,0,0.03), 0 2px 0 rgba(6,78,59,0.03)",
                 }}
               >
-                <PhoneIcon size={11} />
-                <span className="ab-phone-text ab-text-3d-btn-light">030 222 5651</span>
-              </a>
+                <PhoneIcon size={9} />
+                <span className="ab-phone-text ab-text-3d-btn-light" style={{ display: "inline-flex", alignItems: "center", gap: "3px" }}>
+                  <a href="tel:+233302225651" className="ab-phone-sublink" aria-label="Call 0302225651">
+                    030 222 5651
+                  </a>
+                  <span style={{ opacity: 0.55 }}>/</span>
+                  <a href="tel:+233246422338" className="ab-phone-sublink" aria-label="Call customer service 0246422338">
+                    024 642 2338
+                  </a>
+                </span>
+              </div>
 
               <a
                 href="https://wa.me/233503607980"
-                className="ab-link ab-link-wa"
+                className="ab-link ab-link-wa ab-mobile-pill"
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "5px",
+                  gap: "4px",
                   background: "linear-gradient(135deg, #25D366, #128C7E)",
                   borderRadius: "100px",
-                  padding: "2px 14px",
-                  fontSize: "11px",
                   fontWeight: 600,
                   color: "#fff",
                   border: "1px solid rgba(255,255,255,0.15)",
@@ -762,7 +789,7 @@ const AnnouncementBar = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <WhatsAppIcon size={12} />
+                <WhatsAppIcon size={10} />
                 <span className="ab-wa-text ab-text-3d-btn-dark">050 360 7980</span>
               </a>
             </div>
@@ -774,4 +801,3 @@ const AnnouncementBar = () => {
 };
 
 export default AnnouncementBar;
-

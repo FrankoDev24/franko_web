@@ -26,12 +26,74 @@ import {
 } from '../utils/checkoutFlow.mjs';
 
 const price = item => Number(item?.unitPrice ?? item?.UnitPrice ?? item?.price ?? item?.Price ?? 0);
-const qty = item => Number(item?.quantity ?? item?.Quantity ?? 1);
+const qty = item => Number(item?.quantity ?? item?.Quantity ?? item?.qty ?? 1);
 const customerId = c => c?.customerAccountNumber ?? c?.CustomerAccountNumber ?? c?.customerId;
 const customerNameOf = c => `${c?.firstName || ''} ${c?.lastName || ''}`.trim();
 /* A "guest" value is never a real recipient name or a real address. */
 const isGuestValue = v => !v || /^\s*guest\b/i.test(String(v)) || /^\s*n\/?a\s*$/i.test(String(v));
 const NETWORKS = { mtn: 'MTN', vodafone: 'VODAFONE', airteltigo: 'AIRTELTIGO' };
+
+/* ── Customer service (MoMo ValidateCart failure) ───────────────────
+   When MoMo is selected and ValidateCart is not successful, we show
+   "Contact our customer service for assistance" and redirect the user
+   to the Contact Us page. Verify CONTACT_US_ROUTE matches App.jsx. */
+const CUSTOMER_SERVICE_NUMBER = '0246422338';
+const CUSTOMER_SERVICE_TEL = 'tel:+233246422338';
+const CUSTOMER_SERVICE_DISPLAY = '024 642 2338';
+const SECONDARY_SUPPORT_TEL = 'tel:+233302225651';
+const SECONDARY_SUPPORT_DISPLAY = '030 222 5651';
+const CONTACT_US_ROUTE = '/contact-us';
+const VALIDATE_CART_SUPPORT_MSG = 'We could not validate your cart for Mobile Money payment. Please contact our customer service for assistance.';
+const PAYMENT_MODAL_SUPPORT_MSG = 'Please contact our customer service for assistance.';
+const TELECEL_ONLY_MSG = 'Telecel checkout accepts Telecel numbers only.';
+const VALIDATE_CART_REDIRECT_SECONDS = 3;
+
+const normalizePhoneToTel = (phoneOrTel = '') => {
+  const s = String(phoneOrTel || '').trim();
+  if (!s) return CUSTOMER_SERVICE_TEL;
+  if (/^tel:/i.test(s)) return s;
+  const digits = s.replace(/[^\d+]/g, '');
+  if (!digits) return CUSTOMER_SERVICE_TEL;
+  if (digits.startsWith('+')) return `tel:${digits}`;
+  if (digits.startsWith('233')) return `tel:+${digits}`;
+  if (digits.startsWith('0')) return `tel:+233${digits.slice(1)}`;
+  return `tel:${digits}`;
+};
+
+const openPhoneCall = (phoneOrTel, e) => {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  const telUri = normalizePhoneToTel(phoneOrTel);
+  if (typeof window !== 'undefined' && telUri) {
+    window.location.href = telUri;
+  }
+};
+
+const CALLABLE_PHONE_RE = /(\+?233[\s-]?(?:24[\s-]?642[\s-]?2338|30[\s-]?222[\s-]?5651)|024[\s-]?642[\s-]?2338|030[\s-]?222[\s-]?5651)/g;
+
+const renderTextWithCallablePhones = (text) => {
+  const raw = String(text || '');
+  if (!raw) return null;
+  const parts = raw.split(CALLABLE_PHONE_RE);
+  return parts.map((part, idx) => {
+    if (idx % 2 === 1 && part) {
+      const telUri = normalizePhoneToTel(part);
+      return (
+        <a
+          key={`${part}-${idx}`}
+          href={telUri}
+          onClick={e => openPhoneCall(telUri, e)}
+          style={{ color: 'inherit', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
+        >
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+};
 
 /* ── Auto-recheck: 2 minutes of inactivity inside the approval modal ── */
 const AUTO_RECHECK_MS = 120000;
@@ -72,6 +134,15 @@ const checkoutStyles = `
 .co-autocheck-spinner{width:14px;height:14px;border:2px solid var(--co-green-light);border-top-color:var(--co-green-600);border-radius:50%;animation:co-spin .7s linear infinite;flex-shrink:0}
 @keyframes co-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
 @media (prefers-reduced-motion:reduce){.co-autocheck-dot,.co-autocheck-spinner{animation:none!important}}
+
+/* ── Customer-service support modal (MoMo ValidateCart failure) ── */
+.co-support-phone{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 16px;text-decoration:none}
+.co-support-phone-num{font-size:20px;font-weight:900;color:#14532d;letter-spacing:.02em}
+.co-support-actions{display:flex;flex-direction:column;gap:8px;width:100%}
+.co-btn-call{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#14532d;color:#fff;border:0;font-size:14px;text-decoration:none}
+.co-btn-call:hover{background:#166534}
+.co-btn-contact{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#fff;color:#14532d;border:1.5px solid #14532d;font-size:14px}
+.co-btn-contact:hover{background:#f0fdf4}
 `;
 
 export default function CheckoutShared({ telecel = false }) {
@@ -150,6 +221,9 @@ export default function CheckoutShared({ telecel = false }) {
   const [busy, setBusy] = useState(false);
   const [auth, setAuth] = useState(false);
   const [error, setError] = useState('');
+  // NEW: MoMo ValidateCart failure → customer-service assistance + Contact Us redirect
+  const [validateCartFailed, setValidateCartFailed] = useState(false);
+  const [redirectIn, setRedirectIn] = useState(null);
 
   // Payment modal state
   const [momoNumber, setMomoNumber] = useState('');
@@ -159,7 +233,6 @@ export default function CheckoutShared({ telecel = false }) {
   const [accountValidated, setAccountValidated] = useState(false);
   const [accountValidationError, setAccountValidationError] = useState('');
   const [subscriberName, setSubscriberName] = useState('');
-  const [validationTick, setValidationTick] = useState(0);
   const validationReqIdRef = useRef(0);
 
   // Verified MoMo numbers + stateless OTP state
@@ -232,8 +305,6 @@ export default function CheckoutShared({ telecel = false }) {
     setSubscriberName('');
   };
 
-  const retryAccountValidation = () => setValidationTick(t => t + 1);
-
   // Auto-validate MoMo number & fetch subscriber name inside the payment modal
   useEffect(() => {
     if (stage !== 'payment') return;
@@ -244,7 +315,7 @@ export default function CheckoutShared({ telecel = false }) {
       setValidatingAccount(false);
       setAccountValidated(false);
       setSubscriberName('');
-      setAccountValidationError(telecel && cleanMsisdn ? 'Telecel checkout accepts Telecel numbers only.' : '');
+      setAccountValidationError(telecel && cleanMsisdn ? TELECEL_ONLY_MSG : '');
       return;
     }
     const reqId = ++validationReqIdRef.current;
@@ -265,23 +336,19 @@ export default function CheckoutShared({ telecel = false }) {
         } else {
           setSubscriberName('');
           setAccountValidated(false);
-          setAccountValidationError(
-            valResult?.responseMessage || 'Could not verify this Mobile Money number on the selected network. Check the number or switch network.'
-          );
+          setAccountValidationError(PAYMENT_MODAL_SUPPORT_MSG);
         }
-      } catch (e) {
+      } catch {
         if (!active.current || validationReqIdRef.current !== reqId) return;
         setSubscriberName('');
         setAccountValidated(false);
-        setAccountValidationError(
-          typeof e === 'string' ? e : e?.message || 'Unable to validate this Mobile Money number right now. Please check the number/network and retry.'
-        );
+        setAccountValidationError(PAYMENT_MODAL_SUPPORT_MSG);
       } finally {
         if (active.current && validationReqIdRef.current === reqId) setValidatingAccount(false);
       }
     }, 350);
     return () => clearTimeout(timer);
-  }, [stage, momoNumber, network, validationTick, dispatch, telecel]);
+  }, [stage, momoNumber, network, dispatch, telecel]);
 
   useEffect(() => {
     if (otpResendTimer <= 0) return;
@@ -590,13 +657,13 @@ export default function CheckoutShared({ telecel = false }) {
         pollDeadline.current = Date.now() + 65000;
         poll(current);
       }
-    } catch (e) {
+    } catch {
       if (!active.current) return;
-      const errMsg = e?.message || String(e || 'Could not initiate Mobile Money payment prompt.');
-      setError(errMsg);
-      setAccountValidationError(errMsg);
+      setError(`${PAYMENT_MODAL_SUPPORT_MSG} Please call ${CUSTOMER_SERVICE_DISPLAY} for assistance.`);
+      setAccountValidated(false);
+      setAccountValidationError(PAYMENT_MODAL_SUPPORT_MSG);
       setStage('payment');
-      message.error(errMsg);
+      message.error(`${PAYMENT_MODAL_SUPPORT_MSG} (${CUSTOMER_SERVICE_DISPLAY})`);
     } finally {
       if (active.current && !finished.current) setBusy(false);
     }
@@ -637,9 +704,10 @@ export default function CheckoutShared({ telecel = false }) {
         setStage('otp');
         setOtpError(errMsg);
       } else {
-        setAccountValidationError(errMsg);
-        setOtpError(errMsg);
-        message.error(errMsg);
+        setAccountValidated(false);
+        setAccountValidationError(PAYMENT_MODAL_SUPPORT_MSG);
+        setOtpError(`${PAYMENT_MODAL_SUPPORT_MSG} (${CUSTOMER_SERVICE_DISPLAY})`);
+        message.error(`${PAYMENT_MODAL_SUPPORT_MSG} (${CUSTOMER_SERVICE_DISPLAY})`);
       }
       return false;
     } finally {
@@ -750,6 +818,7 @@ export default function CheckoutShared({ telecel = false }) {
     submitting.current = true;
     setBusy(true);
     setError('');
+    setValidateCartFailed(false);
     const orderId = generateOrderCode(telecel);
     const { checkout, delivery: address } = buildOrderDetails({
       cartId, customerId: customerId(c), orderId, paymentMode: method,
@@ -790,10 +859,29 @@ export default function CheckoutShared({ telecel = false }) {
         dispatch(clearCart());
         setItems([]);
         setError(FRIENDLY_PRICE_UPDATE_MSG);
+        setStage('form');
+      } else if (e?.isAuthError || e?.authExpired) {
+        setError(e?.message || 'Your session expired. Please sign in again.');
+        setAuth(true);
+        setStage('form');
+      } else if (isCustomerMoMo) {
+        // ── MoMo + ValidateCart NOT successful ──────────────────────
+        // Show "Contact our customer service for assistance" and
+        // redirect the user to the Contact Us page. Cart is preserved
+        // so the customer does not lose their items.
+        const detail = typeof e === 'string' ? e : (e?.message || '');
+        setError(`${VALIDATE_CART_SUPPORT_MSG} Reference: ${orderId}.${detail ? ` ${detail}` : ''} Please call ${CUSTOMER_SERVICE_DISPLAY} or contact us for assistance.`);
+        setValidateCartFailed(true);
+        setStage('support');
+        message.error({
+          content: `Please contact our customer service for assistance (${CUSTOMER_SERVICE_DISPLAY}). Redirecting to Contact Us…`,
+          duration: 5,
+        });
       } else {
-        setError(e?.message || String(e || 'Could not process order.'));
+        const detail = typeof e === 'string' ? e : (e?.message || 'Could not process order.');
+        setError(detail);
+        setStage('form');
       }
-      setStage('form');
     } finally {
       submitting.current = false;
       if (active.current && !finished.current) setBusy(false);
@@ -812,13 +900,53 @@ export default function CheckoutShared({ telecel = false }) {
     message.info('Signed in. Review the order and proceed.');
   };
 
+  const goToContactUs = (source = 'checkout-validate-cart-failed') => {
+    const from = typeof source === 'string' ? source : 'checkout-validate-cart-failed';
+    navigate(CONTACT_US_ROUTE, {
+      state: {
+        from,
+        orderId: currentRef.current?.orderId,
+        paymentMethod: method,
+        customerServiceNumber: CUSTOMER_SERVICE_NUMBER,
+        errorMessage: error,
+      },
+    });
+  };
+  const goToContactUsRef = useRef(goToContactUs);
+  goToContactUsRef.current = goToContactUs;
+
+  useEffect(() => {
+    if (stage !== 'support' || !validateCartFailed) {
+      setRedirectIn(null);
+      return undefined;
+    }
+    let remaining = VALIDATE_CART_REDIRECT_SECONDS;
+    setRedirectIn(remaining);
+    const tick = setInterval(() => {
+      remaining -= 1;
+      setRedirectIn(Math.max(0, remaining));
+      if (remaining <= 0) {
+        clearInterval(tick);
+      }
+    }, 1000);
+    const timer = setTimeout(() => {
+      if (active.current && !finished.current) {
+        goToContactUsRef.current?.('checkout-validate-cart-failed');
+      }
+    }, VALIDATE_CART_REDIRECT_SECONDS * 1000);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(timer);
+    };
+  }, [stage, validateCartFailed]);
+
   const flow = {
     items, customer, loggedIn, different, toggleRecipient, recipient, setRecipient,
     phone, setPhone, note, setNote, delivery, setDelivery, method, setMethod,
     subtotal, shipping, serviceCharge, amount, error, stage, setStage, busy,
     begin, number: momoNumber, setMomoNumber: handleMomoNumberChange,
     network, handleSelectNetwork, manualNetworkOverride,
-    validatingAccount, accountValidated, accountValidationError, retryAccountValidation,
+    validatingAccount, accountValidated, accountValidationError,
     normalizedMomoMsisdn, isMomoVerified, detectedNetworkInfo, subscriberName,
     handlePayNow,
     otpCode, setOtpCode, otpError, otpBusy, otpResendTimer, otpTargetNumber, promptCountdown,
@@ -826,6 +954,12 @@ export default function CheckoutShared({ telecel = false }) {
     checkAgain, cancel, auth, setAuth, handleAuthSuccess, currentRef,
     autoCheckIn, autoChecking,
     isAgent, telecel,
+    // NEW: customer-service assistance + redirect for MoMo ValidateCart / payment failures
+    validateCartFailed, setValidateCartFailed, redirectIn, goToContactUs,
+    customerServiceNumber: CUSTOMER_SERVICE_NUMBER,
+    customerServiceTel: CUSTOMER_SERVICE_TEL,
+    customerServiceDisplay: CUSTOMER_SERVICE_DISPLAY,
+    contactUsRoute: CONTACT_US_ROUTE,
   };
 
   return <CheckoutView flow={flow} />;
@@ -851,7 +985,7 @@ function CheckoutView({ flow }) {
     subtotal, shipping, serviceCharge, 
    error, stage, setStage, busy, begin,
     number, setMomoNumber, network, handleSelectNetwork,
-    validatingAccount, accountValidated, accountValidationError, retryAccountValidation,
+    validatingAccount, accountValidated, accountValidationError,
     normalizedMomoMsisdn,  subscriberName,
     handlePayNow,
     otpCode, setOtpCode, otpError, otpBusy, otpResendTimer, otpTargetNumber, promptCountdown,
@@ -859,6 +993,8 @@ function CheckoutView({ flow }) {
     auth, setAuth, handleAuthSuccess, currentRef,
     autoCheckIn, autoChecking,
     isAgent, telecel,
+    validateCartFailed, setValidateCartFailed, redirectIn, goToContactUs,
+    customerServiceTel, customerServiceDisplay,
   } = flow;
 
   const freeDelivery = Number(delivery.fee) === 0 && String(delivery.feeDisplay || '').toLowerCase().includes('free');
@@ -881,6 +1017,11 @@ function CheckoutView({ flow }) {
       return;
     }
     begin();
+  };
+
+  const backToCheckout = () => {
+    setValidateCartFailed(false);
+    setStage('form');
   };
 
   return (
@@ -906,10 +1047,10 @@ function CheckoutView({ flow }) {
             <div className="co-page-header-line" />
           </div>
 
-          {error && (
+          {error && stage !== 'support' && (
             <div className="co-warning-banner" role="alert">
               <ExclamationTriangleIcon style={{ width: 18, height: 18, color: '#d97706' }} />
-              <p>{error}</p>
+              <p>{renderTextWithCallablePhones(error)}</p>
             </div>
           )}
 
@@ -1192,30 +1333,104 @@ function CheckoutView({ flow }) {
                   <div className="co-spinner" style={{ width: 16, height: 16, borderWidth: 2, flexShrink: 0 }} />
                   <div>Validating number &amp; account name with {currentNetwork?.name || 'network'}…</div>
                 </div>
+              ) : accountValidationError ? (
+                <div
+                  className="pm-account-status pm-account-invalid"
+                  role="alert"
+                  style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                    <ExclamationTriangleIcon style={{ width: 17, height: 17, flexShrink: 0, marginTop: 1 }} />
+                    <span>
+                      {accountValidationError === TELECEL_ONLY_MSG ? (
+                        TELECEL_ONLY_MSG
+                      ) : (
+                        <>
+                          Please contact our customer service for assistance on{' '}
+                          <a
+                            href={customerServiceTel}
+                            onClick={e => openPhoneCall(customerServiceTel, e)}
+                            aria-label={`Call ${customerServiceDisplay}`}
+                            style={{ color: '#14532d', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
+                          >
+                            {customerServiceDisplay}
+                          </a>{' '}
+                          or{' '}
+                          <a
+                            href={SECONDARY_SUPPORT_TEL}
+                            onClick={e => openPhoneCall(SECONDARY_SUPPORT_TEL, e)}
+                            aria-label={`Call ${SECONDARY_SUPPORT_DISPLAY}`}
+                            style={{ color: '#14532d', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
+                          >
+                            {SECONDARY_SUPPORT_DISPLAY}
+                          </a>
+                          .
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {accountValidationError !== TELECEL_ONLY_MSG && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingLeft: 25 }}>
+                      <a
+                        href={customerServiceTel}
+                        onClick={e => openPhoneCall(customerServiceTel, e)}
+                        aria-label={`Call ${customerServiceDisplay}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          background: '#14532d',
+                          color: '#fff',
+                          padding: '6px 12px',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <PhoneIcon style={{ width: 14, height: 14 }} />
+                        Call {customerServiceDisplay}
+                      </a>
+                      <a
+                        href={SECONDARY_SUPPORT_TEL}
+                        onClick={e => openPhoneCall(SECONDARY_SUPPORT_TEL, e)}
+                        aria-label={`Call ${SECONDARY_SUPPORT_DISPLAY}`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          background: '#fff',
+                          color: '#14532d',
+                          border: '1px solid #bbf7d0',
+                          padding: '6px 10px',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <PhoneIcon style={{ width: 14, height: 14 }} />
+                        Call {SECONDARY_SUPPORT_DISPLAY}
+                      </a>
+                      <button
+                        type="button"
+                        className="co-otp-link"
+                        style={{ color: '#991b1b', textDecoration: 'underline', fontSize: 12 }}
+                        onClick={() => goToContactUs('checkout-payment-failed')}
+                      >
+                        Contact Us
+                      </button>
+                    </div>
+                  )}
+                </div>
               ) : accountValidated ? (
                 <div className="pm-account-status pm-account-valid">
                   <CheckCircleSolid style={{ width: 18, height: 18, color: '#16a34a', flexShrink: 0 }} />
                   <div style={{ fontSize: 12, fontWeight: 800 }}>
                     {subscriberName || 'Mobile Money Account Verified'}
                   </div>
-                </div>
-              ) : accountValidationError ? (
-                <div className="pm-account-status pm-account-invalid" style={{ justifyContent: 'space-between', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                    <ExclamationTriangleIcon style={{ width: 17, height: 17, flexShrink: 0, marginTop: 1 }} />
-                    <span>{accountValidationError}</span>
-                  </div>
-                  {normalizedMomoMsisdn && network && (
-                    <button
-                      type="button"
-                      className="co-otp-link"
-                      style={{ color: '#b91c1c', whiteSpace: 'nowrap' }}
-                      onClick={retryAccountValidation}
-                      disabled={validatingAccount || busy || otpBusy}
-                    >
-                      Retry
-                    </button>
-                  )}
                 </div>
               ) : null}
 
@@ -1284,7 +1499,7 @@ function CheckoutView({ flow }) {
               {otpError && (
                 <div className="co-warning-banner" role="alert" style={{ marginBottom: 0 }}>
                   <ExclamationTriangleIcon style={{ width: 16, height: 16, color: '#d97706', flexShrink: 0 }} />
-                  <p>{otpError}</p>
+                  <p>{renderTextWithCallablePhones(otpError)}</p>
                 </div>
               )}
 
@@ -1362,8 +1577,76 @@ function CheckoutView({ flow }) {
             ) : stage === 'support' ? (
               <>
                 <ExclamationTriangleIcon style={{ width: 50, height: 50, color: '#d97706', margin: 'auto' }} />
-                <h3>Order needs assistance</h3>
-                <p>{error}</p>
+                <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#14532d' }}>
+                  {validateCartFailed ? 'Contact Customer Service for Assistance' : 'Order needs assistance'}
+                </h3>
+                <p style={{ color: '#374151', margin: 0, lineHeight: 1.55, fontSize: 14 }}>
+                  {validateCartFailed
+                    ? 'We could not validate your cart for Mobile Money payment. Please contact our customer service for assistance.'
+                    : renderTextWithCallablePhones(error || 'Your order needs assistance.')}
+                </p>
+                {orderId && (
+                  <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>
+                    Reference: <strong>{orderId}</strong>
+                  </p>
+                )}
+
+                {validateCartFailed && redirectIn != null && (
+                  <div className="co-autocheck" role="status" aria-live="polite">
+                    <span className="co-autocheck-dot" aria-hidden="true" />
+                    <span>
+                      Redirecting you to our Contact Us page in <strong>{redirectIn}s</strong>…
+                    </span>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                  <a
+                    href={customerServiceTel}
+                    onClick={e => openPhoneCall(customerServiceTel, e)}
+                    className="co-support-phone"
+                    style={{ flex: '1 1 180px' }}
+                    aria-label={`Call customer service ${customerServiceDisplay}`}
+                  >
+                    <PhoneIcon style={{ width: 20, height: 20, color: '#14532d' }} />
+                    <span className="co-support-phone-num">{customerServiceDisplay}</span>
+                  </a>
+                  <a
+                    href={SECONDARY_SUPPORT_TEL}
+                    onClick={e => openPhoneCall(SECONDARY_SUPPORT_TEL, e)}
+                    className="co-support-phone"
+                    style={{ flex: '1 1 180px' }}
+                    aria-label={`Call customer service ${SECONDARY_SUPPORT_DISPLAY}`}
+                  >
+                    <PhoneIcon style={{ width: 20, height: 20, color: '#14532d' }} />
+                    <span className="co-support-phone-num">{SECONDARY_SUPPORT_DISPLAY}</span>
+                  </a>
+                </div>
+                <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>
+                  Tap any number above to call our customer service team directly.
+                </p>
+
+                <div className="co-support-actions">
+                  <button type="button" className="co-btn-call" onClick={() => goToContactUs('checkout-validate-cart-failed')}>
+                    Go to Contact Us Page Now
+                  </button>
+                  <a
+                    href={customerServiceTel}
+                    onClick={e => openPhoneCall(customerServiceTel, e)}
+                    className="co-btn-contact"
+                  >
+                    <PhoneIcon style={{ width: 18, height: 18 }} />
+                    Call Customer Service: {customerServiceDisplay}
+                  </a>
+                  {validateCartFailed && (
+                    <button type="button" className="co-btn-secondary" onClick={backToCheckout}>
+                      Stay on Checkout (Try Again)
+                    </button>
+                  )}
+                </div>
+                <p style={{ fontSize: 11, color: '#9ca3af', margin: 0 }}>
+                  Your cart is saved. Please do not pay again until our team assists you — keep your reference number handy.
+                </p>
               </>
             ) : (
               <>
