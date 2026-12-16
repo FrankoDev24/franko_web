@@ -117,7 +117,7 @@ const useCountdown = () => {
   if (now === null) {
     return {
       phase: "before",
-      label: "Bronya Akyɛdeɛ starts in",
+      label: "starts in",
       shortLabel: "Starts in",
       units: ["--", "--", "--", "--"],
       aria: "Countdown to Bronya Akyɛdeɛ, 23 December 2026",
@@ -131,7 +131,7 @@ const useCountdown = () => {
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
-  const label = phase === "before" ? "Bronya Akyɛdeɛ starts in" : "Bronya Akyɛdeɛ ends in";
+  const label = phase === "before" ? "starts in" : "ends in";
   return {
     phase,
     label,
