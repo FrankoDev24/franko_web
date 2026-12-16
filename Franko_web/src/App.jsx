@@ -36,7 +36,7 @@ const Account = lazy(() => import("./Pages/Account"));
 const Products = lazy(() => import("./Pages/Products"));
 import Terms from "./Pages/Terms";
 // import PhoneSpeed from "./Pages/PhoneSpeed";
-// import Speed from "./Pages/Speed";
+import Speed from "./Pages/Speed";
 // import TelCheckout from "./Pages/TelCheckout";
 
 
@@ -292,9 +292,9 @@ function App() {
         <Route path="/order-received" element={<OrderReceived />} />
         <Route path="/order-success/:orderId" element={<OrderSuccess />} />
         <Route path="/account" element={<Account />} />
-        {/* <Route path="/blackfriday" element={<Speed />} />
-        <Route path="/telecel-blackfriday" element={<PhoneSpeed />} /> */}
-        {/* <Route path="/tel-checkout" element={<TelCheckout />} /> */}
+        <Route path="/bronya-akyɛdeɛ" element={<Speed />} />
+        {/* <Route path="/telecel-blackfriday" element={<PhoneSpeed />} /> 
+        <Route path="/tel-checkout" element={<TelCheckout />} /> */}
 
         <Route path="/shops" element={<Locations />} />
         <Route path="/order-cancelled" element={<Cancellation />} />
