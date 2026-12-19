@@ -36,9 +36,11 @@ const InfoBanner = () => {
         href={homePageAd?.adsNote || "#"}
         className="block relative h-full overflow-hidden rounded-lg shadow-lg group"
       >
-        <img
+        <img loading="lazy" decoding="async"
           src={imageUrl}
           alt="Advertisement Banner"
+          width={1200}
+          height={400}
           className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
         />
       </a>

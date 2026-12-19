@@ -62,30 +62,30 @@ export default function ContactUsPage() {
       label: "Phone",
       value: "+233 302 225 651",
       href: "tel:+233302225651",
-      color: "#166534",
-      bg: "#f0fdf4",
+      color: "#007A41",
+      bg: "#EFFEF7",
     },
     {
       icon: Mail,
       label: "Email",
       value: "it@frankotrading.com",
       href: "mailto:it@frankotrading.com",
-      color: "#166534",
-      bg: "#f0fdf4",
+      color: "#007A41",
+      bg: "#EFFEF7",
     },
     {
       icon: MapPin,
       label: "Address",
       value: "Kingsway, Accra – Opposite GCB (Former UT Bank Building)",
-      color: "#166534",
-      bg: "#f0fdf4",
+      color: "#007A41",
+      bg: "#EFFEF7",
     },
     {
       icon: Clock,
       label: "Business Hours",
       value: "Mon – Sat: 8:00 AM – 6:00 PM | Holidays: 8:00 AM – 5:00 PM",
-      color: "#166534",
-      bg: "#f0fdf4",
+      color: "#007A41",
+      bg: "#EFFEF7",
     },
   ];
 
@@ -101,8 +101,8 @@ export default function ContactUsPage() {
       href: "https://instagram.com/frankotrading_fte",
       icon: FaInstagram,
       label: "Instagram",
-      bg: "linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)",
-      hover: "linear-gradient(135deg, #6a2d91, #d41414, #d4963b)",
+      bg: "linear-gradient(135deg, #833ab4, #D6263B, #fcb045)",
+      hover: "linear-gradient(135deg, #6a2d91, #A51A28, #d4963b)",
     },
     {
       href: "https://x.com/frankotrading1",
@@ -131,13 +131,13 @@ export default function ContactUsPage() {
 
         .cu-root {
           min-height: 100vh;
-          background: #f8faf9;
+          background: #F8FAF9;
         }
 
         /* ========== HERO ========== */
         .cu-hero {
           position: relative;
-          background: linear-gradient(135deg, #166534 0%, #15803d 50%, #16a34a 100%);
+          background: linear-gradient(135deg, #007A41 0%, #00874B 50%, #00914E 100%);
           overflow: hidden;
         }
 
@@ -233,11 +233,11 @@ export default function ContactUsPage() {
           .cu-breadcrumb { padding: 14px 40px; }
         }
         .cu-breadcrumb a {
-          color: #166534;
+          color: #007A41;
           text-decoration: none;
           transition: color 0.15s;
         }
-        .cu-breadcrumb a:hover { color: #14532d; }
+        .cu-breadcrumb a:hover { color: #006738; }
 
         /* ========== MAIN GRID ========== */
         .cu-main {
@@ -313,13 +313,13 @@ export default function ContactUsPage() {
           gap: 12px;
           padding: 10px 12px;
           border-radius: 8px;
-          background: #f8faf9;
+          background: #F8FAF9;
           border: 1px solid #f0f0f0;
           transition: all 0.15s;
         }
         .cu-detail-item:hover {
-          background: #f0fdf4;
-          border-color: #bbf7d0;
+          background: #EFFEF7;
+          border-color: #B8FADC;
         }
 
         .cu-detail-icon {
@@ -350,13 +350,13 @@ export default function ContactUsPage() {
         }
 
         .cu-detail-value a {
-          color: #166534;
+          color: #007A41;
           text-decoration: none;
           font-weight: 600;
           transition: color 0.15s;
         }
         .cu-detail-value a:hover {
-          color: #14532d;
+          color: #006738;
           text-decoration: underline;
         }
 
@@ -368,7 +368,7 @@ export default function ContactUsPage() {
           gap: 10px;
           width: 100%;
           padding: 12px 20px;
-          background: #166534;
+          background: #007A41;
           color: #fff;
           border: none;
           border-radius: 8px;
@@ -379,7 +379,7 @@ export default function ContactUsPage() {
           letter-spacing: 0.01em;
         }
         .cu-wa-btn:hover {
-          background: #14532d;
+          background: #006738;
           transform: translateY(-1px);
           box-shadow: 0 4px 14px rgba(22,101,52,0.3);
         }
@@ -453,7 +453,7 @@ export default function ContactUsPage() {
         }
 
         .cu-field.focused .cu-field-icon {
-          color: #166534;
+          color: #007A41;
         }
 
         .cu-input {
@@ -474,7 +474,7 @@ export default function ContactUsPage() {
           font-weight: 400;
         }
         .cu-input:focus {
-          border-color: #166534;
+          border-color: #007A41;
           box-shadow: 0 0 0 3px rgba(22,101,52,0.08);
         }
 
@@ -490,7 +490,7 @@ export default function ContactUsPage() {
           gap: 8px;
           width: 100%;
           padding: 12px 24px;
-          background: #166534;
+          background: #007A41;
           color: #fff;
           border: none;
           border-radius: 8px;
@@ -502,7 +502,7 @@ export default function ContactUsPage() {
           margin-top: 4px;
         }
         .cu-submit-btn:hover {
-          background: #14532d;
+          background: #006738;
           transform: translateY(-1px);
           box-shadow: 0 4px 14px rgba(22,101,52,0.3);
         }
@@ -513,10 +513,10 @@ export default function ContactUsPage() {
           justify-content: center;
           gap: 8px;
           padding: 12px;
-          background: #f0fdf4;
-          border: 1px solid #bbf7d0;
+          background: #EFFEF7;
+          border: 1px solid #B8FADC;
           border-radius: 8px;
-          color: #166534;
+          color: #007A41;
           font-size: 13px;
           font-weight: 600;
           margin-top: 12px;
@@ -564,7 +564,7 @@ export default function ContactUsPage() {
         /* ========== GREEN ACCENT LINE ========== */
         .cu-accent-top {
           height: 3px;
-          background: linear-gradient(90deg, #166534, #22c55e, #166534);
+          background: linear-gradient(90deg, #007A41, #00A057, #007A41);
         }
       `}</style>
 
@@ -605,9 +605,9 @@ export default function ContactUsPage() {
                 <div className="cu-card-header">
                   <div
                     className="cu-card-icon"
-                    style={{ background: "#f0fdf4" }}
+                    style={{ background: "#EFFEF7" }}
                   >
-                    <Phone style={{ width: 18, height: 18, color: "#166534" }} />
+                    <Phone style={{ width: 18, height: 18, color: "#007A41" }} />
                   </div>
                   <h2 className="cu-card-title">Contact Information</h2>
                 </div>
@@ -652,16 +652,16 @@ export default function ContactUsPage() {
                   className="cu-accent-top"
                   style={{
                     background:
-                      "linear-gradient(90deg, #166534, #22c55e, #166534)",
+                      "linear-gradient(90deg, #007A41, #00A057, #007A41)",
                   }}
                 />
                 <div className="cu-card-header">
                   <div
                     className="cu-card-icon"
-                    style={{ background: "#f0fdf4" }}
+                    style={{ background: "#EFFEF7" }}
                   >
                     <FaWhatsapp
-                      style={{ fontSize: 18, color: "#166534" }}
+                      style={{ fontSize: 18, color: "#007A41" }}
                     />
                   </div>
                   <h2 className="cu-card-title">Quick Chat</h2>
@@ -684,16 +684,16 @@ export default function ContactUsPage() {
                   className="cu-accent-top"
                   style={{
                     background:
-                      "linear-gradient(90deg, #166534, #22c55e, #166534)",
+                      "linear-gradient(90deg, #007A41, #00A057, #007A41)",
                   }}
                 />
                 <div className="cu-card-header">
                   <div
                     className="cu-card-icon"
-                    style={{ background: "#f0fdf4" }}
+                    style={{ background: "#EFFEF7" }}
                   >
                     <MessageSquare
-                      style={{ width: 18, height: 18, color: "#166534" }}
+                      style={{ width: 18, height: 18, color: "#007A41" }}
                     />
                   </div>
                   <h2 className="cu-card-title">Follow Us</h2>
@@ -738,9 +738,9 @@ export default function ContactUsPage() {
               <div className="cu-card-header">
                 <div
                   className="cu-card-icon"
-                  style={{ background: "#f0fdf4" }}
+                  style={{ background: "#EFFEF7" }}
                 >
-                  <Send style={{ width: 18, height: 18, color: "#166534" }} />
+                  <Send style={{ width: 18, height: 18, color: "#007A41" }} />
                 </div>
                 <h2 className="cu-card-title">Send us a Message</h2>
               </div>
@@ -847,8 +847,8 @@ export default function ContactUsPage() {
           <div className="cu-map-card">
             <div className="cu-accent-top" />
             <div className="cu-map-header">
-              <div className="cu-card-icon" style={{ background: "#f0fdf4" }}>
-                <MapPin style={{ width: 18, height: 18, color: "#166534" }} />
+              <div className="cu-card-icon" style={{ background: "#EFFEF7" }}>
+                <MapPin style={{ width: 18, height: 18, color: "#007A41" }} />
               </div>
               <h2 className="cu-card-title">Find Us Here</h2>
             </div>

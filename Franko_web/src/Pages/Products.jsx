@@ -69,7 +69,7 @@ const ProductsPage = () => {
   const dispatch = useDispatch();
   const { products: _products, loading } = useSelector((state) => state.products || {});
   const wishlist = useSelector((state) => state.wishlist.items);
-  const { addProductToCart, loading: cartLoading } = useAddToCart();
+  const { addProductToCart, loading: cartLoading, cartItems } = useAddToCart();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProductId, setSelectedProductId] = useState(null);
@@ -106,7 +106,20 @@ const ProductsPage = () => {
     setLoadingMore(true);
     dispatch(fetchPaginatedProducts({ pageNumber: currentPage, pageSize: itemsPerPage })).then((response) => {
       if (response.meta?.requestStatus === "fulfilled" && Array.isArray(response.payload)) {
-        setAllProducts((prev) => [...prev, ...response.payload]);
+        // Append only products we don't already have — a repeated or
+        // overlapping page must never duplicate rows in the grid.
+        setAllProducts((prev) => {
+          const seen = new Set(
+            prev.map((p) => String(p.productID ?? p.id ?? p.productId ?? ""))
+          );
+          const fresh = response.payload.filter((p) => {
+            const key = String(p.productID ?? p.id ?? p.productId ?? "");
+            if (key && seen.has(key)) return false;
+            if (key) seen.add(key);
+            return true;
+          });
+          return [...prev, ...fresh];
+        });
         setHasMore(response.payload.length > 0);
       } else {
         setHasMore(false);
@@ -206,18 +219,18 @@ const ProductsPage = () => {
       <style>{`
         :root {
           --pp-font: 'Plus Jakarta Sans', sans-serif;
-          --pp-green: #14532d;
-          --pp-green-mid: #166534;
-          --pp-green-light: #dcfce7;
-          --pp-green-lighter: #f0fdf4;
-          --pp-green-accent: #22c55e;
+          --pp-green: #006738;
+          --pp-green-mid: #007A41;
+          --pp-green-light: #DAFEEE;
+          --pp-green-lighter: #EFFEF7;
+          --pp-green-accent: #00A057;
           --pp-dark: #1a1a1a;
           --pp-mid: #555;
           --pp-light: #888;
           --pp-border: #e0e0e0;
           --pp-bg-subtle: #f7f7f7;
-          --pp-red: #dc2626;
-          --pp-pink: #e11d48;
+          --pp-red: #BF1E30;
+          --pp-pink: #BF1E30;
           --pp-radius: 4px;
         }
 

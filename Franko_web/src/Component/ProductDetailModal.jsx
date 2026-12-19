@@ -147,7 +147,7 @@ const ProductDetailModal = ({ productID, isModalVisible, onClose }) => {
           <div className="pdm-loading">
             {/* Franko Logo Animation / Skeleton Loader */}
             <div className="pdm-spinner" />
-            <p className="pdm-loading-text">Loading product details from database...</p>
+            <p className="pdm-loading-text">Fetching product details...</p>
             {/* Optional skeleton lines for text */}
             <div style={{ width: '80%', height: '10px', background: '#eee', marginTop: '16px', borderRadius: '4px', animation: 'pdm-shimmer 1.5s infinite' }} />
             <div style={{ width: '60%', height: '10px', background: '#eee', marginTop: '8px', borderRadius: '4px', animation: 'pdm-shimmer 1.5s infinite' }} />
@@ -211,7 +211,7 @@ const ProductDetailModal = ({ productID, isModalVisible, onClose }) => {
                   title={isFavorite ? "Remove from favorites" : "Add to favorites"}
                 >
                   {isFavorite ? (
-                    <HeartSolidIcon style={{ width: 18, height: 18, color: "#e11d48" }} />
+                    <HeartSolidIcon style={{ width: 18, height: 18, color: "#BF1E30" }} />
                   ) : (
                     <HeartIcon style={{ width: 18, height: 18 }} />
                   )}
@@ -222,7 +222,7 @@ const ProductDetailModal = ({ productID, isModalVisible, onClose }) => {
                   title="Share product"
                 >
                   {shareSuccess ? (
-                    <CheckCircleIcon style={{ width: 18, height: 18, color: "#16a34a" }} />
+                    <CheckCircleIcon style={{ width: 18, height: 18, color: "#00914E" }} />
                   ) : (
                     <ShareIcon style={{ width: 18, height: 18 }} />
                   )}
@@ -365,7 +365,7 @@ const modalStyles = `
   /* ==================== LOADING ==================== */
   .pdm-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 24px; }
   .pdm-spinner {
-    width: 40px; height: 40px; border: 3px solid #e0e0e0; border-top-color: #14532d;
+    width: 40px; height: 40px; border: 3px solid #e0e0e0; border-top-color: #006738;
     border-radius: 50%; animation: pdm-spin 0.8s linear infinite; margin-bottom: 16px;
   }
   @keyframes pdm-spin { to { transform: rotate(360deg); } }
@@ -388,7 +388,7 @@ const modalStyles = `
     .pdm-image-section { width: 50%; min-height: unset; padding: 40px; }
   }
   .pdm-discount-badge {
-    position: absolute; top: 16px; left: 16px; background: #dc2626; color: #fff;
+    position: absolute; top: 16px; left: 16px; background: #BF1E30; color: #fff;
     font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 100px;
     letter-spacing: 0.02em; z-index: 5;
   }
@@ -403,8 +403,8 @@ const modalStyles = `
     transition: all 0.2s; color: #555; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
   }
   .pdm-icon-btn:hover { background: #fff; transform: scale(1.08); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
-  .pdm-icon-btn-active { background: #fff0f3 !important; border-color: #fecdd3 !important; }
-  .pdm-icon-btn-success { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
+  .pdm-icon-btn-active { background: #FFF0F2 !important; border-color: #FFCCD2 !important; }
+  .pdm-icon-btn-success { background: #EFFEF7 !important; border-color: #B8FADC !important; }
   .pdm-image-wrapper { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 400px; }
   .pdm-product-image {
     width: 100%; height: auto; max-height: 260px; object-fit: contain;
@@ -430,21 +430,21 @@ const modalStyles = `
   .pdm-brand { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
   .pdm-brand-label { font-size: 13px; font-weight: 500; color: #888; }
   .pdm-brand-value {
-    font-size: 13px; font-weight: 700; color: #14532d; background: #f0fdf4;
-    padding: 2px 10px; border-radius: 100px; border: 1px solid #bbf7d0;
+    font-size: 13px; font-weight: 700; color: #006738; background: #EFFEF7;
+    padding: 2px 10px; border-radius: 100px; border: 1px solid #B8FADC;
   }
 
   /* ==================== PRICE BLOCK ==================== */
   .pdm-price-block {
-    background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
-    border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
+    background: linear-gradient(135deg, #FEF2F3 0%, #fff7ed 100%);
+    border: 1px solid #FFC9CF; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
   }
   .pdm-price-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .pdm-price-current { font-size: 26px; font-weight: 900; color: #dc2626; letter-spacing: -0.02em; line-height: 1; }
+  .pdm-price-current { font-size: 26px; font-weight: 900; color: #BF1E30; letter-spacing: -0.02em; line-height: 1; }
   @media (min-width: 1024px) { .pdm-price-current { font-size: 30px; } }
   .pdm-price-old { font-size: 15px; font-weight: 400; color: #9ca3af; text-decoration: line-through; }
   .pdm-savings {
-    margin-top: 6px; font-size: 12px; font-weight: 600; color: #16a34a; background: #dcfce7;
+    margin-top: 6px; font-size: 12px; font-weight: 600; color: #00914E; background: #DAFEEE;
     display: inline-block; padding: 2px 8px; border-radius: 4px;
   }
 
@@ -454,7 +454,7 @@ const modalStyles = `
     display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
     border-radius: 100px; font-size: 12px; font-weight: 600; border: 1px solid;
   }
-  .pdm-tag-green { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .pdm-tag-green { background: #EFFEF7; color: #00874B; border-color: #B8FADC; }
   .pdm-tag-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
   .pdm-tag-purple { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
 
@@ -464,7 +464,7 @@ const modalStyles = `
     font-size: 16px; font-weight: 800; color: #1a1a1a; margin: 0 0 10px 0;
     display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em;
   }
-  .pdm-section-title::before { content: ''; width: 3px; height: 16px; background: #14532d; border-radius: 2px; flex-shrink: 0; }
+  .pdm-section-title::before { content: ''; width: 3px; height: 16px; background: #006738; border-radius: 2px; flex-shrink: 0; }
   .pdm-description-content {
     font-size: 14px; font-weight: 400; color: #555; line-height: 1.7; white-space: pre-line;
     background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; padding: 14px 16px;
@@ -484,17 +484,17 @@ const modalStyles = `
   .pdm-cart-bar-total-value { font-size: 20px; font-weight: 900; color: #1a1a1a; letter-spacing: -0.02em; line-height: 1.1; }
   @media (min-width: 1024px) { .pdm-cart-bar-total-value { font-size: 22px; } }
   .pdm-cart-btn {
-    flex: 1; height: 48px; background: #14532d; color: #fff; border: none; border-radius: 6px;
+    flex: 1; height: 48px; background: #006738; color: #fff; border: none; border-radius: 6px;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
     font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(20, 83, 45, 0.2);
   }
-  .pdm-cart-btn:hover:not(:disabled) { background: #166534; box-shadow: 0 4px 14px rgba(20, 83, 45, 0.3); transform: translateY(-1px); }
+  .pdm-cart-btn:hover:not(:disabled) { background: #007A41; box-shadow: 0 4px 14px rgba(20, 83, 45, 0.3); transform: translateY(-1px); }
   .pdm-cart-btn:active:not(:disabled) { transform: translateY(0); }
   .pdm-cart-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
-  .pdm-cart-btn-success { background: #16a34a !important; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3) !important; }
+  .pdm-cart-btn-success { background: #00914E !important; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3) !important; }
   @media (min-width: 1024px) { .pdm-cart-btn { height: 52px; font-size: 16px; } }
-  .pdm-cart-error { flex-basis: 100%; font-size: 12px; font-weight: 600; color: #b91c1c; }
+  .pdm-cart-error { flex-basis: 100%; font-size: 12px; font-weight: 600; color: #A51A28; }
   .pdm-btn-spinner {
     width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
     border-radius: 50%; animation: pdm-spin 0.7s linear infinite;

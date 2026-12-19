@@ -53,11 +53,11 @@ const normalizeGhanaMsisdn = (rawPhone = "") => {
 
 const getStrength = (password) => {
   const score = PASSWORD_RULES.filter((rule) => rule.test(password)).length;
-  if (score <= 1) return { score, label: "Very weak", color: "#ef4444" };
+  if (score <= 1) return { score, label: "Very weak", color: "#D6263B" };
   if (score === 2) return { score, label: "Weak", color: "#f97316" };
   if (score === 3) return { score, label: "Fair", color: "#eab308" };
-  if (score === 4) return { score, label: "Strong", color: "#22c55e" };
-  return { score, label: "Very strong", color: "#15803d" };
+  if (score === 4) return { score, label: "Strong", color: "#00A057" };
+  return { score, label: "Very strong", color: "#00874B" };
 };
 
 const Notification = ({ message, type, isVisible, onClose }) => {
@@ -329,6 +329,15 @@ const AuthModal = ({
   const [guestRegistration, setGuestRegistration] = useState(false);
   const [signupData, setSignupData] = useState({ customerAccountNumber: "", firstName: "", lastName: "", contactNumber: "", address: "", password: "", accountType: "customer", email: "", accountStatus: "1" });
   const [loginData, setLoginData] = useState({ contactNumber: "", password: "" });
+  /* Registration phone verification: a first-time customer must prove the
+     contact number is real (a valid Ghana mobile number) by entering an OTP
+     sent to it BEFORE the account is created. */
+  const [signupStep, setSignupStep] = useState("details"); // "details" | "otp"
+  const [signupOtp, setSignupOtp] = useState("");
+  const [signupOtpToken, setSignupOtpToken] = useState("");
+  const [otpResendSeconds, setOtpResendSeconds] = useState(0);
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
 
   const hideNotif = useCallback(() => setNotification((prev) => ({ ...prev, isVisible: false })), []);
   const showNotif = useCallback((message, type = "success") => {
@@ -339,6 +348,13 @@ const AuthModal = ({
   useEffect(() => {
     if (open && authMode === "signup") setSignupData((prev) => ({ ...prev, customerAccountNumber: prev.customerAccountNumber || uuidv4() }));
   }, [open, authMode]);
+
+  // Resend cooldown for the registration OTP.
+  useEffect(() => {
+    if (otpResendSeconds <= 0) return undefined;
+    const timer = setTimeout(() => setOtpResendSeconds((n) => Math.max(0, n - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [otpResendSeconds]);
   useEffect(() => {
     const handler = (e) => { if (e.key === "Escape" && open) onClose?.(); };
     document.addEventListener("keydown", handler);
@@ -355,10 +371,16 @@ const AuthModal = ({
     setSuccessRedirect({ show: false, title: "", message: "" }); setGuestRegistration(false);
     setSignupData({ customerAccountNumber: "", firstName: "", lastName: "", contactNumber: "", address: "", password: "", accountType: "customer", email: "", accountStatus: "1" });
     setLoginData({ contactNumber: "", password: "" });
+    setSignupStep("details"); setSignupOtp(""); setSignupOtpToken("");
+    setOtpResendSeconds(0); setOtpSending(false); setOtpVerifying(false);
   }, [open, hideNotif, initialMode]);
   useEffect(() => { if (open) setAuthMode(resolveInitialMode(initialMode)); }, [open, initialMode]);
   useEffect(() => { if (!MODES.includes(authMode)) setAuthMode("login"); }, [authMode]);
-  useEffect(() => { hideNotif(); setShowChangePassword(false); setShowForgotPassword(false); setRedirecting(false); setSuccessRedirect({ show: false, title: "", message: "" }); }, [authMode, hideNotif]);
+  useEffect(() => {
+    hideNotif(); setShowChangePassword(false); setShowForgotPassword(false); setRedirecting(false);
+    setSuccessRedirect({ show: false, title: "", message: "" });
+    setSignupStep("details"); setSignupOtp(""); setSignupOtpToken(""); setOtpResendSeconds(0);
+  }, [authMode, hideNotif]);
 
   const validateSignup = () => {
     const { firstName, lastName, contactNumber, password } = signupData;
@@ -367,10 +389,55 @@ const AuthModal = ({
     if (!guestRegistration && (isReservedName(firstName) || isReservedName(lastName))) return showNotif("Please enter your real name — placeholder names are not accepted.", "error"), false;
     if (!guestRegistration && !lastName.trim()) return showNotif("Last name is required.", "error"), false;
     if (!phone) return showNotif("Contact number is required.", "error"), false;
-    if (phone.length !== 10) return showNotif("Contact number must be 10 digits.", "error"), false;
+    // A first-time registration must carry a CORRECT Ghana mobile number —
+    // it is the number the verification OTP is sent to.
+    if (!normalizeGhanaMsisdn(contactNumber)) {
+      return showNotif("Enter a valid Ghana mobile number, e.g. 024 123 4567.", "error"), false;
+    }
     if (!isStrongPassword(password)) return showNotif("Password doesn't meet requirements.", "error"), false;
     return true;
   };
+
+  /** Local (0…) form of the signup number — what the backend stores. */
+  const signupLocalNumber = (() => {
+    const msisdn = normalizeGhanaMsisdn(signupData.contactNumber);
+    return msisdn ? `0${msisdn.slice(3)}` : normalizePhone(signupData.contactNumber);
+  })();
+
+  const messageOf = (err, fallback) =>
+    typeof err === "object" ? err?.message || err?.ResponseMessage || fallback : err || fallback;
+
+  /**
+   * STEP 1 of registration: validate the details, then send an OTP to the
+   * contact number. No account is created until the number is verified.
+   */
+  const sendRegistrationOtp = async () => {
+    if (!validateSignup()) return;
+    const msisdn = normalizeGhanaMsisdn(signupData.contactNumber);
+    if (!msisdn) return showNotif("Enter a valid Ghana mobile number, e.g. 024 123 4567.", "error");
+    setOtpSending(true);
+    try {
+      const send =
+        sendPasswordResetOtp ||
+        ((payload) => dispatch(sendCustomerPasswordResetOtp({ msisdn: payload.msisdn })).unwrap());
+      const result = await send({ contactNumber: signupLocalNumber, msisdn });
+      const token = result?.otpToken || result?.data?.otpToken;
+      if (!token) throw new Error("OTP send response did not include otpToken.");
+      setSignupOtpToken(token);
+      setSignupOtp("");
+      setSignupStep("otp");
+      setOtpResendSeconds(Number(result?.resendCooldownSeconds) || 45);
+      showNotif(
+        result?.message || `Verification code sent to ${signupLocalNumber}. Check your phone.`,
+        "success"
+      );
+    } catch (err) {
+      showNotif(messageOf(err, "Could not send the verification code."), "error");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
   const validateLogin = () => {
     const phone = normalizePhone(loginData.contactNumber);
     if (!phone) return showNotif("Contact number is required.", "error"), false;
@@ -379,8 +446,8 @@ const AuthModal = ({
     return true;
   };
 
-  const handleSignup = async () => {
-    if (!validateSignup()) return;
+  /** STEP 3 (after verify): create the account — unchanged backend flow. */
+  const performRegistration = async () => {
     setLoading(true);
     try {
       dispatch(logoutCustomer());
@@ -388,9 +455,11 @@ const AuthModal = ({
         ...signupData,
         customerAccountNumber: signupData.customerAccountNumber || uuidv4(),
         firstName: guestRegistration ? "Guest" : signupData.firstName.trim(),
-        lastName: guestRegistration ? normalizePhone(signupData.contactNumber).slice(-4) : signupData.lastName.trim(),
+        lastName: guestRegistration ? signupLocalNumber.slice(-4) : signupData.lastName.trim(),
         address: guestRegistration ? "N/A" : signupData.address.trim(),
-        email: signupData.email.trim(), contactNumber: normalizePhone(signupData.contactNumber),
+        email: signupData.email.trim(),
+        // The verified local-format number is what the backend stores.
+        contactNumber: signupLocalNumber,
       };
       const result = await dispatch(createCustomer(payload)).unwrap();
       if (result?.ResponseCode === "2") {
@@ -421,6 +490,44 @@ const AuthModal = ({
     finally { setLoading(false); }
   };
 
+  /**
+   * STEP 2: verify the OTP sent to the contact number; only a verified
+   * number may proceed to account creation.
+   */
+  const verifyRegistrationOtp = async () => {
+    const msisdn = normalizeGhanaMsisdn(signupData.contactNumber);
+    if (!msisdn) return showNotif("Enter a valid Ghana mobile number, e.g. 024 123 4567.", "error");
+    if (!/^\d{6}$/.test(signupOtp.trim())) return showNotif("Enter the 6-digit verification code.", "error");
+    if (!signupOtpToken) return showNotif("Request a new verification code first.", "error");
+    setOtpVerifying(true);
+    try {
+      const verify =
+        verifyPasswordResetOtp ||
+        ((payload) =>
+          dispatch(
+            verifyCustomerPasswordResetOtp({
+              msisdn: payload.msisdn,
+              code: payload.code,
+              otpToken: payload.otpToken,
+            })
+          ).unwrap());
+      const result = await verify({
+        msisdn,
+        code: signupOtp.trim(),
+        otp: signupOtp.trim(),
+        otpToken: signupOtpToken,
+      });
+      if (result?.verified !== true && result?.data?.verified !== true) {
+        throw new Error(result?.message || "The code was not verified.");
+      }
+      await performRegistration();
+    } catch (err) {
+      showNotif(messageOf(err, "The code is invalid or expired."), "error");
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
+
   const handleLogin = async () => {
     if (!validateLogin()) return;
     setLoading(true);
@@ -443,7 +550,11 @@ const AuthModal = ({
 
   const handleKey = (e) => {
     if (e.key !== "Enter" || loading || showForgotPassword || showChangePassword) return;
-    if (authMode === "login") handleLogin(); else if (authMode === "signup") handleSignup();
+    if (authMode === "login") handleLogin();
+    else if (authMode === "signup") {
+      if (signupStep === "otp") verifyRegistrationOtp();
+      else sendRegistrationOtp();
+    }
   };
   if (!open) return null;
 
@@ -466,7 +577,7 @@ const AuthModal = ({
       <div className="am-modal" role="dialog" aria-modal="true" aria-label={headings[authMode].title} onClick={(e) => e.stopPropagation()} onKeyDown={handleKey}>
         <div className="am-drag-handle"><span /></div>
         <button className="am-close" onClick={onClose} aria-label="Close"><XMarkIcon /></button>
-        <header className="am-header"><img src={logo} alt="Franko" className="am-logo" /><h2 className="am-heading">{headings[authMode].title}</h2><p className="am-subheading">{headings[authMode].sub}</p></header>
+        <header className="am-header"><img loading="lazy" decoding="async" src={logo} alt="Franko" className="am-logo" /><h2 className="am-heading">{headings[authMode].title}</h2><p className="am-subheading">{headings[authMode].sub}</p></header>
         {notice && <div className="am-notice">{notice}</div>}
         <nav className="am-tabs" role="tablist" aria-label="Authentication mode">
           <span className="am-tabs__indicator" style={{ transform: `translateX(${activeIndex * 100}%)` }} aria-hidden="true" />
@@ -492,14 +603,59 @@ const AuthModal = ({
             <button className="am-btn am-btn--primary" onClick={handleLogin} disabled={loading || redirecting}>{loading ? <><ArrowPathIcon className="am-spin" /> Signing in…</> : <>Sign In <ArrowRightIcon /></>}</button>
             <div className="am-footer-links"><span>Don't have an account?</span><button className="am-link" onClick={() => setAuthMode("signup")}>Register</button></div>
             {currentCustomer && <><div className="am-divider"><span /><span className="am-divider__text">Settings</span><span /></div><button className="am-link-btn" onClick={() => setShowChangePassword(true)}><ShieldCheckIcon /> Change Password</button></>}
-          </div>) : <div className="am-form-fields">
+          </div>) : signupStep === "otp" ? (
+            <div className="am-form-fields">
+              <button type="button" className="am-back" onClick={() => { setSignupStep("details"); setSignupOtp(""); }}>← Back to details</button>
+              <p className="am-reset-copy">
+                Enter the 6-digit verification code sent to <strong>{signupLocalNumber}</strong> to
+                verify your contact number before your account is created.
+              </p>
+              <Field
+                icon={ShieldCheckIcon}
+                label="Verification Code"
+                placeholder="Enter 6-digit code"
+                name="signupOtp"
+                inputMode="numeric"
+                maxLength={6}
+                autoComplete="one-time-code"
+                value={signupOtp}
+                onChange={(e) => setSignupOtp(e.target.value.replace(/\D/g, ""))}
+              />
+              <button
+                type="button"
+                className="am-btn am-btn--primary"
+                onClick={verifyRegistrationOtp}
+                disabled={otpVerifying || loading}
+              >
+                {otpVerifying || loading ? (
+                  <><ArrowPathIcon className="am-spin" /> Verifying…</>
+                ) : (
+                  <>Verify &amp; Create Account <ArrowRightIcon /></>
+                )}
+              </button>
+              <div className="am-footer-links">
+                <span>Didn’t receive a code?</span>
+                <button
+                  type="button"
+                  className="am-link"
+                  onClick={sendRegistrationOtp}
+                  disabled={otpSending || otpResendSeconds > 0}
+                >
+                  {otpSending ? "Sending…" : otpResendSeconds ? `Resend in ${otpResendSeconds}s` : "Resend code"}
+                </button>
+              </div>
+            </div>
+          ) : <div className="am-form-fields">
             <label className="am-guest-toggle"><input type="checkbox" checked={guestRegistration} onChange={(e) => setGuestRegistration(e.target.checked)} /> Register as guest (phone and password only)</label>
             {!guestRegistration && <div className="am-field-row"><Field icon={UserIcon} label="First Name" placeholder="First name" name="firstName" autoComplete="given-name" value={signupData.firstName} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} /><Field icon={UserIcon} label="Last Name" placeholder="Last name" name="lastName" autoComplete="family-name" value={signupData.lastName} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} /></div>}
             <Field icon={PhoneIcon} label="Phone Number" placeholder="10-digit number" name="contactNumber" inputMode="numeric" maxLength={15} autoComplete="tel" value={signupData.contactNumber} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} />
             {!guestRegistration && <><Field icon={EnvelopeIcon} type="email" label="Email (optional)" placeholder="your@email.com" name="email" autoComplete="email" value={signupData.email} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} /><Field icon={HomeIcon} label="Address" placeholder="Your address" name="address" autoComplete="street-address" value={signupData.address} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} /></>}
             <Field icon={LockClosedIcon} label="Password" placeholder="Create a strong password" name="password" autoComplete="new-password" value={signupData.password} onChange={(e) => setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }))} isPassword />
             <StrengthMeter password={signupData.password} />
-            <button className="am-btn am-btn--primary" onClick={handleSignup} disabled={loading || successRedirect.show}>{loading ? <><ArrowPathIcon className="am-spin" /> Creating…</> : <>Create Account <ArrowRightIcon /></>}</button>
+            <button className="am-btn am-btn--primary" onClick={sendRegistrationOtp} disabled={loading || otpSending || successRedirect.show}>{otpSending ? <><ArrowPathIcon className="am-spin" /> Sending code…</> : <>Create Account <ArrowRightIcon /></>}</button>
+            <p style={{ margin: 0, fontSize: 12, color: "var(--am-text-tertiary)", textAlign: "center" }}>
+              We’ll text a verification code to confirm your contact number.
+            </p>
             <div className="am-footer-links"><span>Already have an account?</span><button className="am-link" onClick={() => setAuthMode("login")}>Sign in</button></div>
           </div>}
         </div></div>
@@ -511,8 +667,8 @@ const AuthModal = ({
 export default AuthModal;
 
 const STYLES = `
-:root{--am-primary:#14532d;--am-primary-hover:#166534;--am-accent:#22c55e;--am-accent-light:#dcfce7;--am-danger:#dc2626;--am-text:#111827;--am-text-secondary:#6b7280;--am-text-tertiary:#9ca3af;--am-bg:#fff;--am-bg-secondary:#f9fafb;--am-border:#e5e7eb;--am-radius:12px;--am-radius-sm:8px;--am-font:'Plus Jakarta Sans',sans-serif;--am-transition:200ms cubic-bezier(.4,0,.2,1)}
-.am-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;font-family:var(--am-font)}.am-backdrop{position:absolute;inset:0;background:#0008;backdrop-filter:blur(8px)}.am-modal{position:relative;z-index:1;background:#fff;border-radius:16px;width:100%;max-width:510px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003;animation:amUp .25s ease}.am-modal::-webkit-scrollbar{width:3px}.am-modal::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:9px}@keyframes amUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.am-drag-handle{display:none;justify-content:center;padding:10px}.am-drag-handle span{width:36px;height:4px;background:#d1d5db;border-radius:9px}.am-close{position:absolute;right:16px;top:16px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--am-border);border-radius:8px;background:#fff;color:var(--am-text-secondary);cursor:pointer}.am-close svg{width:17px}.am-header{text-align:center;padding:28px 28px 0}.am-logo{height:36px;object-fit:contain;margin-bottom:14px}.am-heading{font-size:22px;font-weight:800;margin:0 0 4px;color:var(--am-text)}.am-subheading{font-size:14px;color:var(--am-text-secondary);margin:0;line-height:1.45}.am-notice{margin:16px 28px 0;padding:10px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-size:12px}.am-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:20px 28px 0;padding:4px;gap:2px;background:var(--am-bg-secondary);border:1px solid var(--am-border);border-radius:10px;isolation:isolate}.am-tabs__indicator{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:white;border-radius:7px;box-shadow:0 1px 4px #0002;transition:transform .25s;z-index:-1}.am-tab{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border:0;background:transparent;border-radius:7px;color:var(--am-text-tertiary);font-weight:700;cursor:pointer}.am-tab--active{color:var(--am-primary)}.am-tab__icon{width:16px;height:16px}.am-content{padding:20px 28px 28px}.am-content__inner{animation:amIn .2s ease}@keyframes amIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.am-form-fields{display:flex;flex-direction:column;gap:14px}.am-field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.am-field{display:flex;flex-direction:column;gap:5px}.am-field__label{font-size:12px;font-weight:600;color:var(--am-text-secondary);padding-left:2px}.am-field__inner{height:48px;display:flex;align-items:center;border:1.5px solid var(--am-border);border-radius:8px;overflow:hidden;background:white;transition:all var(--am-transition)}.am-field--focused .am-field__inner{border-color:var(--am-accent);box-shadow:0 0 0 3px #22c55e1a}.am-field__icon{width:44px;min-width:44px;display:grid;place-items:center;color:var(--am-text-tertiary)}.am-field__icon svg,.am-field__toggle svg{width:18px;height:18px}.am-field__input{height:100%;min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--am-text);font:14px var(--am-font);padding-right:12px}.am-field__input::placeholder{color:var(--am-text-tertiary)}.am-field__toggle{height:100%;width:42px;display:grid;place-items:center;border:0;background:none;color:var(--am-text-tertiary);cursor:pointer}.am-strength{padding:2px 0 4px}.am-strength__header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.am-strength__bars{display:flex;gap:3px;flex:1}.am-strength__bar{height:4px;flex:1;border-radius:9px}.am-strength__label{font-size:11px;font-weight:700}.am-strength__rules{display:flex;flex-wrap:wrap;gap:6px 12px}.am-strength__rule{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--am-text-tertiary)}.am-strength__rule--ok{color:var(--am-text)}.am-strength__check{width:14px;height:14px;border:1px solid #d1d5db;border-radius:50%;display:grid;place-items:center;font-size:10px;color:white}.am-btn{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;font:700 14px var(--am-font);cursor:pointer;margin-top:2px;transition:all var(--am-transition)}.am-btn svg{width:18px;height:18px}.am-btn--primary{color:white;background:linear-gradient(135deg,#14532d,#166534);box-shadow:0 2px 8px #14532d4d}.am-btn--primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px #14532d66}.am-btn--primary:disabled{opacity:.6;cursor:not-allowed}.am-footer-links{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--am-text-secondary)}.am-link{padding:0;border:0;background:none;color:var(--am-primary);font:700 13px var(--am-font);cursor:pointer}.am-link:hover{text-decoration:underline}.am-link:disabled{opacity:.55;cursor:not-allowed}.am-forgot-row{display:flex;justify-content:flex-end;margin-top:-7px}.am-reset-copy{margin:0;color:var(--am-text-secondary);font-size:13px;line-height:1.5}.am-back{align-self:flex-start;padding:0;margin:0 0 2px;border:0;background:none;color:var(--am-text-secondary);font:500 13px var(--am-font);cursor:pointer}.am-back:hover{color:var(--am-primary)}.am-guest-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--am-text-secondary)}.am-link-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border:1px dashed var(--am-border);border-radius:8px;background:none;color:var(--am-text-secondary);cursor:pointer}.am-link-btn svg{width:16px}.am-divider{display:flex;align-items:center;gap:12px;margin:4px 0}.am-divider>span:first-child,.am-divider>span:last-child{height:1px;flex:1;background:var(--am-border)}.am-divider__text{font-size:10px;color:var(--am-text-tertiary);text-transform:uppercase}.am-cp{display:flex;flex-direction:column;gap:16px}.am-cp__header{display:flex;align-items:center;gap:14px;padding:14px;background:var(--am-accent-light);border:1px solid #bbf7d0;border-radius:8px}.am-cp__icon-wrap{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:white}.am-cp__icon-wrap svg{width:20px;color:var(--am-primary)}.am-cp__title,.am-cp__sub{margin:0}.am-cp__title{font-weight:700;color:var(--am-primary)}.am-cp__sub{font-size:12px;color:#166534}.am-banner{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:8px;border-radius:8px}.am-banner--success{background:var(--am-accent-light);border:1px solid #bbf7d0;color:var(--am-primary)}.am-banner--warning{background:#fffbeb;border:1px solid #fde68a;color:#92400e}.am-banner__icon{width:22px}.am-banner__text{flex:1}.am-banner__title,.am-banner__sub{margin:0}.am-banner__title{font-weight:700;font-size:13px}.am-banner__sub{font-size:12px}.am-spin{width:18px;height:18px;animation:amSpin .7s linear infinite}@keyframes amSpin{to{transform:rotate(360deg)}}.am-toast-wrap{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10080;width:calc(100% - 32px);max-width:420px}.am-toast{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;box-shadow:0 12px 40px #0003;color:white;font-family:var(--am-font)}.am-toast--ok{background:linear-gradient(135deg,#14532d,#166534)}.am-toast--err{background:linear-gradient(135deg,#dc2626,#b91c1c)}.am-toast__svg{width:20px;height:20px}.am-toast__msg{flex:1;font-size:13px;line-height:1.4}.am-toast__close{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:#ffffff26;color:white;cursor:pointer}.am-toast__close svg{width:15px}.am-force-overlay{position:fixed;inset:0;z-index:10070;display:flex;align-items:center;justify-content:center;padding:20px}.am-force-backdrop{position:absolute;inset:0;background:#0009;backdrop-filter:blur(8px)}.am-force-card{position:relative;z-index:1;width:100%;max-width:420px;max-height:92vh;overflow:auto;background:white;border-radius:14px;box-shadow:0 40px 100px #0005;font-family:var(--am-font)}.am-force-strip{height:4px;background:linear-gradient(90deg,#14532d,#22c55e,#14532d)}.am-force-header{text-align:center;padding:24px 24px 16px}.am-force-shield{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #bbf7d0;border-radius:14px;background:#dcfce7}.am-force-shield svg{width:28px;color:#14532d}.am-force-title{margin:0 0 6px;font-size:20px}.am-force-desc{margin:0;color:var(--am-text-secondary);font-size:13px}.am-force-body{display:flex;flex-direction:column;gap:14px;padding:0 24px 24px}.am-force-error{padding:12px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#dc2626;font-size:13px}.am-force-done{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px}.am-force-done__icon{width:54px;color:#22c55e}.am-force-done p{font-weight:700}
+:root{--am-primary:#006738;--am-primary-hover:#007A41;--am-accent:#00A057;--am-accent-light:#DAFEEE;--am-danger:#BF1E30;--am-text:#111827;--am-text-secondary:#6b7280;--am-text-tertiary:#9ca3af;--am-bg:#fff;--am-bg-secondary:#f9fafb;--am-border:#e5e7eb;--am-radius:12px;--am-radius-sm:8px;--am-font:'Plus Jakarta Sans',sans-serif;--am-transition:200ms cubic-bezier(.4,0,.2,1)}
+.am-overlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;font-family:var(--am-font)}.am-backdrop{position:absolute;inset:0;background:#0008;backdrop-filter:blur(8px)}.am-modal{position:relative;z-index:1;background:#fff;border-radius:16px;width:100%;max-width:510px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003;animation:amUp .25s ease}.am-modal::-webkit-scrollbar{width:3px}.am-modal::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:9px}@keyframes amUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.am-drag-handle{display:none;justify-content:center;padding:10px}.am-drag-handle span{width:36px;height:4px;background:#d1d5db;border-radius:9px}.am-close{position:absolute;right:16px;top:16px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--am-border);border-radius:8px;background:#fff;color:var(--am-text-secondary);cursor:pointer}.am-close svg{width:17px}.am-header{text-align:center;padding:28px 28px 0}.am-logo{height:36px;object-fit:contain;margin-bottom:14px}.am-heading{font-size:22px;font-weight:800;margin:0 0 4px;color:var(--am-text)}.am-subheading{font-size:14px;color:var(--am-text-secondary);margin:0;line-height:1.45}.am-notice{margin:16px 28px 0;padding:10px 12px;background:#EFFEF7;border:1px solid #B8FADC;border-radius:8px;color:#006738;font-size:12px}.am-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:20px 28px 0;padding:4px;gap:2px;background:var(--am-bg-secondary);border:1px solid var(--am-border);border-radius:10px;isolation:isolate}.am-tabs__indicator{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:white;border-radius:7px;box-shadow:0 1px 4px #0002;transition:transform .25s;z-index:-1}.am-tab{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border:0;background:transparent;border-radius:7px;color:var(--am-text-tertiary);font-weight:700;cursor:pointer}.am-tab--active{color:var(--am-primary)}.am-tab__icon{width:16px;height:16px}.am-content{padding:20px 28px 28px}.am-content__inner{animation:amIn .2s ease}@keyframes amIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.am-form-fields{display:flex;flex-direction:column;gap:14px}.am-field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.am-field{display:flex;flex-direction:column;gap:5px}.am-field__label{font-size:12px;font-weight:600;color:var(--am-text-secondary);padding-left:2px}.am-field__inner{height:48px;display:flex;align-items:center;border:1.5px solid var(--am-border);border-radius:8px;overflow:hidden;background:white;transition:all var(--am-transition)}.am-field--focused .am-field__inner{border-color:var(--am-accent);box-shadow:0 0 0 3px #00A0571a}.am-field__icon{width:44px;min-width:44px;display:grid;place-items:center;color:var(--am-text-tertiary)}.am-field__icon svg,.am-field__toggle svg{width:18px;height:18px}.am-field__input{height:100%;min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--am-text);font:14px var(--am-font);padding-right:12px}.am-field__input::placeholder{color:var(--am-text-tertiary)}.am-field__toggle{height:100%;width:42px;display:grid;place-items:center;border:0;background:none;color:var(--am-text-tertiary);cursor:pointer}.am-strength{padding:2px 0 4px}.am-strength__header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.am-strength__bars{display:flex;gap:3px;flex:1}.am-strength__bar{height:4px;flex:1;border-radius:9px}.am-strength__label{font-size:11px;font-weight:700}.am-strength__rules{display:flex;flex-wrap:wrap;gap:6px 12px}.am-strength__rule{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--am-text-tertiary)}.am-strength__rule--ok{color:var(--am-text)}.am-strength__check{width:14px;height:14px;border:1px solid #d1d5db;border-radius:50%;display:grid;place-items:center;font-size:10px;color:white}.am-btn{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;font:700 14px var(--am-font);cursor:pointer;margin-top:2px;transition:all var(--am-transition)}.am-btn svg{width:18px;height:18px}.am-btn--primary{color:white;background:linear-gradient(135deg,#006738,#007A41);box-shadow:0 2px 8px #0067384d}.am-btn--primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px #00673866}.am-btn--primary:disabled{opacity:.6;cursor:not-allowed}.am-footer-links{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--am-text-secondary)}.am-link{padding:0;border:0;background:none;color:var(--am-primary);font:700 13px var(--am-font);cursor:pointer}.am-link:hover{text-decoration:underline}.am-link:disabled{opacity:.55;cursor:not-allowed}.am-forgot-row{display:flex;justify-content:flex-end;margin-top:-7px}.am-reset-copy{margin:0;color:var(--am-text-secondary);font-size:13px;line-height:1.5}.am-back{align-self:flex-start;padding:0;margin:0 0 2px;border:0;background:none;color:var(--am-text-secondary);font:500 13px var(--am-font);cursor:pointer}.am-back:hover{color:var(--am-primary)}.am-guest-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--am-text-secondary)}.am-link-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border:1px dashed var(--am-border);border-radius:8px;background:none;color:var(--am-text-secondary);cursor:pointer}.am-link-btn svg{width:16px}.am-divider{display:flex;align-items:center;gap:12px;margin:4px 0}.am-divider>span:first-child,.am-divider>span:last-child{height:1px;flex:1;background:var(--am-border)}.am-divider__text{font-size:10px;color:var(--am-text-tertiary);text-transform:uppercase}.am-cp{display:flex;flex-direction:column;gap:16px}.am-cp__header{display:flex;align-items:center;gap:14px;padding:14px;background:var(--am-accent-light);border:1px solid #B8FADC;border-radius:8px}.am-cp__icon-wrap{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:white}.am-cp__icon-wrap svg{width:20px;color:var(--am-primary)}.am-cp__title,.am-cp__sub{margin:0}.am-cp__title{font-weight:700;color:var(--am-primary)}.am-cp__sub{font-size:12px;color:#007A41}.am-banner{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:8px;border-radius:8px}.am-banner--success{background:var(--am-accent-light);border:1px solid #B8FADC;color:var(--am-primary)}.am-banner--warning{background:#fffbeb;border:1px solid #fde68a;color:#92400e}.am-banner__icon{width:22px}.am-banner__text{flex:1}.am-banner__title,.am-banner__sub{margin:0}.am-banner__title{font-weight:700;font-size:13px}.am-banner__sub{font-size:12px}.am-spin{width:18px;height:18px;animation:amSpin .7s linear infinite}@keyframes amSpin{to{transform:rotate(360deg)}}.am-toast-wrap{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10080;width:calc(100% - 32px);max-width:420px}.am-toast{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;box-shadow:0 12px 40px #0003;color:white;font-family:var(--am-font)}.am-toast--ok{background:linear-gradient(135deg,#006738,#007A41)}.am-toast--err{background:linear-gradient(135deg,#BF1E30,#A51A28)}.am-toast__svg{width:20px;height:20px}.am-toast__msg{flex:1;font-size:13px;line-height:1.4}.am-toast__close{width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:#ffffff26;color:white;cursor:pointer}.am-toast__close svg{width:15px}.am-force-overlay{position:fixed;inset:0;z-index:10070;display:flex;align-items:center;justify-content:center;padding:20px}.am-force-backdrop{position:absolute;inset:0;background:#0009;backdrop-filter:blur(8px)}.am-force-card{position:relative;z-index:1;width:100%;max-width:420px;max-height:92vh;overflow:auto;background:white;border-radius:14px;box-shadow:0 40px 100px #0005;font-family:var(--am-font)}.am-force-strip{height:4px;background:linear-gradient(90deg,#006738,#00A057,#006738)}.am-force-header{text-align:center;padding:24px 24px 16px}.am-force-shield{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #B8FADC;border-radius:14px;background:#DAFEEE}.am-force-shield svg{width:28px;color:#006738}.am-force-title{margin:0 0 6px;font-size:20px}.am-force-desc{margin:0;color:var(--am-text-secondary);font-size:13px}.am-force-body{display:flex;flex-direction:column;gap:14px;padding:0 24px 24px}.am-force-error{padding:12px;border:1px solid #FFC9CF;border-radius:8px;background:#FEF2F3;color:#BF1E30;font-size:13px}.am-force-done{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px}.am-force-done__icon{width:54px;color:#00A057}.am-force-done p{font-weight:700}
 @media(max-width:640px){.am-overlay{align-items:flex-end;padding:0}.am-modal{max-width:100%;max-height:96vh;border-radius:20px 20px 0 0}.am-drag-handle{display:flex}.am-header{padding:8px 20px 0}.am-logo{height:32px}.am-tabs{margin:16px 20px 0}.am-content{padding:16px 20px 30px}.am-field-row{grid-template-columns:1fr}.am-toast-wrap{top:auto;bottom:18px}.am-force-overlay{align-items:flex-end;padding:0}.am-force-card{max-width:100%;max-height:96vh;border-radius:20px 20px 0 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 `;

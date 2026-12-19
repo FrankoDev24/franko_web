@@ -116,11 +116,11 @@ const ShopsPage = () => {
       <style>{`
         :root {
           --sh-font: 'Plus Jakarta Sans', sans-serif;
-          --sh-green: #14532d;
-          --sh-green-mid: #166534;
-          --sh-green-accent: #22c55e;
-          --sh-green-light: #dcfce7;
-          --sh-green-lighter: #f0fdf4;
+          --sh-green: #006738;
+          --sh-green-mid: #007A41;
+          --sh-green-accent: #00A057;
+          --sh-green-light: #DAFEEE;
+          --sh-green-lighter: #EFFEF7;
           --sh-dark: #1a1a1a;
           --sh-mid: #555;
           --sh-light: #888;
@@ -220,7 +220,7 @@ const ShopsPage = () => {
           gap: 6px;
           padding: 5px 12px;
           background: var(--sh-green-lighter);
-          border: 1px solid #bbf7d0;
+          border: 1px solid #B8FADC;
           border-radius: 100px;
           font-size: 12px;
           font-weight: 700;
@@ -381,7 +381,7 @@ const ShopsPage = () => {
           gap: 4px;
           padding: 3px 8px;
           background: var(--sh-green-lighter);
-          border: 1px solid #bbf7d0;
+          border: 1px solid #B8FADC;
           border-radius: 100px;
           font-size: 10px;
           font-weight: 700;
@@ -573,7 +573,8 @@ const ShopsPage = () => {
                   dataSource={filteredLocations}
                   columns={columns}
                   rowKey={(_, index) => index}
-                  pagination={{ pageSize: 10 }}
+                  // Pagination removed: all matching shops render at once.
+                  pagination={false}
                   size="middle"
                 />
               </div>

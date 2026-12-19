@@ -38,7 +38,8 @@ import {
   syncWithStorage,
   validateSession,
 } from "../Redux/Slice/customerSlice";
-import { CircularPagination } from "../Component/CircularPagination";
+import { useIncrementalList } from "../hooks/useIncrementalList";
+import { elementTop, scrollToY } from "../utils/scrollTo";
 import ProductDetailModal from "../Component/ProductDetailModal";
 import TelCartSidebar from "../Component/TelCartSidebar";
 import useAddToCart from "../Component/Cart";
@@ -51,7 +52,7 @@ const AuthModal = lazy(() => import("../Component/AuthModal"));
 /* ============================ CONFIG ============================ */
 
 const SHOWROOM_ID = "553ef5d0-7e1c-4401-9d33-8c2c60e854ea";
-const PRODUCTS_PER_PAGE = 10;
+const PRODUCTS_PER_PAGE = 12;
 const MAX_PRICE = 200000;
 
 // Black Friday: Friday 27th November – Monday 30th November 2026 (GMT / Accra time)
@@ -195,7 +196,7 @@ const Notification = ({ message, type, visible, onClose }) => {
     >
       <div
         className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${
-          type === "success" ? "bg-[#080808] text-[#FFD400]" : "bg-[#E50914] text-white"
+          type === "success" ? "bg-[#080808] text-[#FFD400]" : "bg-[#BF1E30] text-white"
         }`}
       >
         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -247,7 +248,7 @@ const AccountMenu = memo(function AccountMenu({
   open,
   mobile = false,
   onToggle,
-  onClose,
+  onClose: _onClose,
   onAccount,
   onOrders,
   onLogout,
@@ -348,7 +349,7 @@ const AccountMenu = memo(function AccountMenu({
               type="button"
               role="menuitem"
               onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-[#E50914] hover:bg-[#E50914]/10 transition text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-[#BF1E30] hover:bg-[#BF1E30]/10 transition text-left"
             >
               <LogoutIcon className="w-4 h-4" />
               Log out
@@ -406,7 +407,7 @@ const LogoutConfirm = memo(function LogoutConfirm({ open, name, onCancel, onConf
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 min-h-[40px] rounded-lg bg-[#E50914] text-xs font-bold text-white hover:bg-[#c00812] transition"
+            className="flex-1 min-h-[40px] rounded-lg bg-[#BF1E30] text-xs font-bold text-white hover:bg-[#A51A28] transition"
           >
             Log out
           </button>
@@ -436,7 +437,7 @@ const AnimatedPhonesCart = () => (
         {/* Speed lines */}
         <line x1="8" y1="48" x2="22" y2="48" stroke="#FF9F0F" strokeWidth="2.5" strokeLinecap="round" className="bf-speed-1" />
         <line x1="4" y1="62" x2="20" y2="62" stroke="#FFD400" strokeWidth="2.5" strokeLinecap="round" className="bf-speed-2" />
-        <line x1="10" y1="76" x2="24" y2="76" stroke="#E50914" strokeWidth="2.5" strokeLinecap="round" className="bf-speed-1" />
+        <line x1="10" y1="76" x2="24" y2="76" stroke="#BF1E30" strokeWidth="2.5" strokeLinecap="round" className="bf-speed-1" />
 
         {/* Cart & Smartphones Group */}
         <g className="bf-cart-drive">
@@ -450,7 +451,7 @@ const AnimatedPhonesCart = () => (
           {/* Phone 2 (Center, upright flagship phone) */}
           <g className="bf-item-float-2">
             <rect x="55" y="15" width="17" height="30" rx="3" fill="#171717" stroke="#FFFFFF" strokeWidth="2" />
-            <rect x="57.5" y="18" width="12" height="23" rx="1.5" fill="#E50914" />
+            <rect x="57.5" y="18" width="12" height="23" rx="1.5" fill="#BF1E30" />
             <line x1="61.5" y1="17" x2="65.5" y2="17" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
             <circle cx="63.5" cy="38.5" r="1" fill="#FFD400" />
           </g>
@@ -484,7 +485,7 @@ const AnimatedPhonesCart = () => (
     </div>
 
     {/* Black Friday Badge */}
-    <span className="absolute -bottom-1 -right-1 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E50914] text-white text-[10px] font-extrabold tracking-wider uppercase ring-2 ring-white shadow-sm">
+    <span className="absolute -bottom-1 -right-1 flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#BF1E30] text-white text-[10px] font-extrabold tracking-wider uppercase ring-2 ring-white shadow-sm">
       <span className="w-1.5 h-1.5 rounded-full bg-[#FFD400] animate-ping" />
       -40%
     </span>
@@ -618,7 +619,7 @@ const ProductCard = memo(function ProductCard({
         </h3>
 
         <div className="flex items-baseline flex-wrap gap-x-2">
-          <span className="text-sm sm:text-base font-bold text-[#E50914]">
+          <span className="text-sm sm:text-base font-bold text-[#BF1E30]">
             {formatPrice(price)}
           </span>
           {discount > 0 && (
@@ -688,7 +689,6 @@ const PhoneSpeed = () => {
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [brand, setBrand] = useState("");
   const [sortBy, setSortBy] = useState(DEFAULT_SORT);
-  const [page, setPage] = useState(1);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -975,8 +975,7 @@ const PhoneSpeed = () => {
   const scrollToGrid = useCallback(() => {
     const node = gridTopRef.current;
     if (!node) return;
-    const top = node.getBoundingClientRect().top + window.pageYOffset - 84;
-    window.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
+    scrollToY(elementTop(node, 84));
   }, []);
 
   /* ---------- derived data ---------- */
@@ -994,16 +993,12 @@ const PhoneSpeed = () => {
     return sortProducts(result, sortBy);
   }, [products, priceRange, discountedOnly, brand, sortBy]);
 
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
-  const safePage = Math.min(Math.max(1, page), Math.max(1, totalPages));
-  const currentProducts = filteredProducts.slice(
-    (safePage - 1) * PRODUCTS_PER_PAGE,
-    safePage * PRODUCTS_PER_PAGE
-  );
+    // Pagination removed: the grid reveals products in chunks as the customer
+  // scrolls (infinite scroll) instead of showing numbered pages.
+  const { visibleCount, sentinelRef, hasMore, reset: resetVisible } =
+    useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, `showroom:${SHOWROOM_ID}`);
+  const currentProducts = filteredProducts.slice(0, visibleCount);
 
-  useEffect(() => {
-    if (totalPages > 0 && page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   const priceIsDefault = priceRange[0] === 0 && priceRange[1] === MAX_PRICE;
   const filtersActive =
@@ -1027,25 +1022,18 @@ const PhoneSpeed = () => {
   const handleSortChange = useCallback(
     (value) => {
       setSortBy(value);
-      setPage(1);
+      resetVisible();
       scrollToGrid();
     },
-    [scrollToGrid]
+    [scrollToGrid, resetVisible]
   );
 
-  const handlePageChange = useCallback(
-    (p) => {
-      setPage(p);
-      scrollToGrid();
-    },
-    [scrollToGrid]
-  );
 
   const applyPriceFilter = () => {
     const min = Math.max(0, Number(inputPrice.min) || 0);
     const max = Math.min(MAX_PRICE, Number(inputPrice.max) || MAX_PRICE);
     setPriceRange([Math.min(min, max), Math.max(min, max)]);
-    setPage(1);
+    resetVisible();
     setDrawerOpen(false);
     scrollToGrid();
   };
@@ -1053,7 +1041,7 @@ const PhoneSpeed = () => {
   const removePrice = () => {
     setInputPrice({ min: 0, max: MAX_PRICE });
     setPriceRange([0, MAX_PRICE]);
-    setPage(1);
+    resetVisible();
   };
 
   const resetFilters = () => {
@@ -1081,7 +1069,7 @@ const PhoneSpeed = () => {
           value={sortBy}
           onChange={(v) => {
             setSortBy(v);
-            setPage(1);
+            resetVisible();
           }}
         />
       </div>
@@ -1122,7 +1110,7 @@ const PhoneSpeed = () => {
 
       <div className={`${panel} flex items-center justify-between gap-3`}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[#080808]">
-          <TagIcon className="h-4 w-4 text-[#E50914]" />
+          <TagIcon className="h-4 w-4 text-[#BF1E30]" />
           <span>Discounted only</span>
         </div>
         <button
@@ -1131,10 +1119,10 @@ const PhoneSpeed = () => {
           aria-checked={discountedOnly}
           onClick={() => {
             setDiscountedOnly((v) => !v);
-            setPage(1);
+            resetVisible();
           }}
           className={`relative w-10 h-5 rounded-full p-0.5 transition-colors ${
-            discountedOnly ? "bg-[#E50914]" : "bg-neutral-200"
+            discountedOnly ? "bg-[#BF1E30]" : "bg-neutral-200"
           }`}
         >
           <span
@@ -1157,7 +1145,7 @@ const PhoneSpeed = () => {
                 key={b}
                 onClick={() => {
                   setBrand(brand === b ? "" : b);
-                  setPage(1);
+                  resetVisible();
                 }}
                 className={`px-2.5 py-1.5 text-xs rounded-lg border font-medium transition ${
                   brand === b
@@ -1176,7 +1164,7 @@ const PhoneSpeed = () => {
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full min-h-[40px] text-[#E50914] text-xs font-semibold hover:underline"
+          className="w-full min-h-[40px] text-[#BF1E30] text-xs font-semibold hover:underline"
         >
           Reset all filters
         </button>
@@ -1254,7 +1242,7 @@ const PhoneSpeed = () => {
               <div
                 className="h-full w-full"
                 style={{
-                  background: "linear-gradient(90deg, #FFD400, #FF9F0F, #E50914)",
+                  background: "linear-gradient(90deg, #FFD400, #FF9F0F, #BF1E30)",
                 }}
               />
             </div>
@@ -1319,7 +1307,7 @@ const PhoneSpeed = () => {
                     {cartItemCount > 0 && !cartBusy && (
                       <span
                         key={cartItemCount}
-                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[9px] font-black rounded-full flex items-center justify-center cart-bounce ring-2 ring-[#080808] bg-[#E50914] text-white"
+                        className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[9px] font-black rounded-full flex items-center justify-center cart-bounce ring-2 ring-[#080808] bg-[#BF1E30] text-white"
                       >
                         {cartItemCount}
                       </span>
@@ -1331,7 +1319,7 @@ const PhoneSpeed = () => {
               {/* Center/Left Title & Rotating Copy */}
               <div className="min-w-0 flex-1 md:pl-2">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="px-1.5 py-0.5 rounded bg-[#E50914] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                  <span className="px-1.5 py-0.5 rounded bg-[#BF1E30] text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
                     27 – 30 Nov 2026
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[#FFD400]/15 text-[#FFD400] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
@@ -1397,7 +1385,7 @@ const PhoneSpeed = () => {
                     {cartItemCount > 0 && !cartBusy && (
                       <span
                         key={cartItemCount}
-                        className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-black rounded-full flex items-center justify-center cart-bounce ring-2 ring-[#080808] bg-[#E50914] text-white"
+                        className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[10px] font-black rounded-full flex items-center justify-center cart-bounce ring-2 ring-[#080808] bg-[#BF1E30] text-white"
                       >
                         {cartItemCount}
                       </span>
@@ -1426,7 +1414,7 @@ const PhoneSpeed = () => {
                 Free Delivery in Accra &amp; Kumasi (Online Purchases)
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <BuildingStorefrontIcon className="w-3.5 h-3.5 text-[#E50914]" />
+                <BuildingStorefrontIcon className="w-3.5 h-3.5 text-[#BF1E30]" />
                 Promotion Across All Branches
               </span>
             </div>
@@ -1444,7 +1432,7 @@ const PhoneSpeed = () => {
                   <FunnelIcon className="w-4 h-4" />
                   <span>Filters</span>
                   {activeFilterCount > 0 && (
-                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#E50914] text-[10px] font-bold text-white">
+                    <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#BF1E30] text-[10px] font-bold text-white">
                       {activeFilterCount}
                     </span>
                   )}
@@ -1495,7 +1483,7 @@ const PhoneSpeed = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      setPage(1);
+                      resetVisible();
                       setDrawerOpen(false);
                       scrollToGrid();
                     }}
@@ -1525,7 +1513,6 @@ const PhoneSpeed = () => {
                 <div className="hidden lg:flex items-center justify-between gap-4 mb-4">
                   <p className="text-xs text-neutral-500">
                     <span className="font-bold text-[#080808]">{dealsLabel}</span>
-                    {totalPages > 1 && ` · Page ${safePage} of ${totalPages}`}
                   </p>
                   <SortSelect
                     id="bf-sort-desktop"
@@ -1561,7 +1548,7 @@ const PhoneSpeed = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="text-xs font-semibold text-[#E50914] hover:underline ml-1"
+                    className="text-xs font-semibold text-[#BF1E30] hover:underline ml-1"
                   >
                     Clear all
                   </button>
@@ -1598,14 +1585,8 @@ const PhoneSpeed = () => {
                     })}
                   </div>
 
-                  {totalPages > 1 && (
-                    <div className="flex justify-center mt-8">
-                      <CircularPagination
-                        currentPage={safePage}
-                        totalPages={totalPages}
-                        onPageChange={handlePageChange}
-                      />
-                    </div>
+                  {hasMore && (
+                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
                   )}
                 </>
               )}

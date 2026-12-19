@@ -52,11 +52,11 @@ const ConfirmDialog = ({
 
   const variantStyles = {
     danger: {
-      bar: "linear-gradient(90deg, #f87171, #ef4444)",
-      iconBg: "#fef2f2",
-      iconColor: "#ef4444",
-      btnBg: "#dc2626",
-      btnHover: "#b91c1c",
+      bar: "linear-gradient(90deg, #FB6E7D, #D6263B)",
+      iconBg: "#FEF2F3",
+      iconColor: "#D6263B",
+      btnBg: "#BF1E30",
+      btnHover: "#A51A28",
     },
     warning: {
       bar: "linear-gradient(90deg, #fbbf24, #f59e0b)",
@@ -285,15 +285,15 @@ const Account = () => {
   const getAccountBadge = () => {
     if (isUserAgent) return { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe", text: "Agent" };
     if (isGuest) return { bg: "#fffbeb", color: "#d97706", border: "#fde68a", text: "Guest" };
-    return { bg: "#f0fdf4", color: "#16a34a", border: "#bbf7d0", text: "Verified" };
+    return { bg: "#EFFEF7", color: "#00914E", border: "#B8FADC", text: "Verified" };
   };
 
   const badge = getAccountBadge();
 
   const profileFields = [
-    { icon: EnvelopeIcon, label: "Email Address", value: email || "Not provided", iconColor: "#14532d" },
-    { icon: PhoneIcon, label: "Phone Number", value: contactNumber || "Not provided", iconColor: "#14532d" },
-    { icon: MapPinIcon, label: "Address", value: address || "Not provided", iconColor: "#dc2626" },
+    { icon: EnvelopeIcon, label: "Email Address", value: email || "Not provided", iconColor: "#006738" },
+    { icon: PhoneIcon, label: "Phone Number", value: contactNumber || "Not provided", iconColor: "#006738" },
+    { icon: MapPinIcon, label: "Address", value: address || "Not provided", iconColor: "#BF1E30" },
     {
       icon: IdentificationIcon,
       label: "Account Type",
@@ -397,7 +397,7 @@ const Account = () => {
             <div className="ac-section">
               <div className="ac-section-header">
                 <div className="ac-section-header-left">
-                  <UserIcon style={{ width: 18, height: 18, color: "#14532d" }} />
+                  <UserIcon style={{ width: 18, height: 18, color: "#006738" }} />
                   <h3 className="ac-section-title">Personal Information</h3>
                 </div>
               </div>
@@ -422,7 +422,7 @@ const Account = () => {
             <div className="ac-section">
               <div className="ac-section-header">
                 <div className="ac-section-header-left">
-                  <HeartSolid style={{ width: 18, height: 18, color: "#dc2626" }} />
+                  <HeartSolid style={{ width: 18, height: 18, color: "#BF1E30" }} />
                   <h3 className="ac-section-title">My Wishlist</h3>
                 </div>
                 {wishlist.length > 0 && (
@@ -482,7 +482,7 @@ const Account = () => {
             <div className="ac-section">
               <div className="ac-section-header">
                 <div className="ac-section-header-left">
-                  <IdentificationIcon style={{ width: 18, height: 18, color: "#14532d" }} />
+                  <IdentificationIcon style={{ width: 18, height: 18, color: "#006738" }} />
                   <h3 className="ac-section-title">Account Settings</h3>
                 </div>
               </div>
@@ -526,7 +526,7 @@ const Account = () => {
                     <span className="ac-action-label ac-action-label-danger">Delete Account</span>
                     <span className="ac-action-desc">Permanently remove your account and data</span>
                   </div>
-                  <ChevronRightIcon style={{ width: 16, height: 16, color: "#fca5a5" }} />
+                  <ChevronRightIcon style={{ width: 16, height: 16, color: "#FEA3AD" }} />
                 </button>
               </div>
 
@@ -616,8 +616,8 @@ const accountStyles = `
   }
   .ac-spinner {
     width: 36px; height: 36px;
-    border: 3px solid #dcfce7;
-    border-top-color: #16a34a;
+    border: 3px solid #DAFEEE;
+    border-top-color: #00914E;
     border-radius: 50%;
     animation: ac-spin 0.8s linear infinite;
   }
@@ -641,7 +641,7 @@ const accountStyles = `
   }
   .ac-page-header-accent {
     width: 4px; height: 28px; border-radius: 2px;
-    background: #14532d; flex-shrink: 0;
+    background: #006738; flex-shrink: 0;
   }
   .ac-page-title {
     font-size: 22px; font-weight: 800; color: #1a1a1a;
@@ -670,7 +670,7 @@ const accountStyles = `
   }
   .ac-avatar {
     width: 56px; height: 56px; border-radius: 50%;
-    background: linear-gradient(135deg, #14532d, #16a34a);
+    background: linear-gradient(135deg, #006738, #00914E);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
     box-shadow: 0 4px 12px rgba(20, 83, 45, 0.2);
@@ -730,8 +730,8 @@ const accountStyles = `
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; color: #fff;
   }
-  .ac-stat-icon-green { background: #14532d; }
-  .ac-stat-icon-red { background: #dc2626; }
+  .ac-stat-icon-green { background: #006738; }
+  .ac-stat-icon-red { background: #BF1E30; }
   .ac-stat-info { flex: 1; min-width: 0; }
   .ac-stat-label {
     display: block; font-size: 11px; font-weight: 600;
@@ -764,7 +764,7 @@ const accountStyles = `
   .ac-tab:hover { color: #555; background: rgba(255,255,255,0.6); }
   .ac-tab-active {
     color: #fff !important;
-    background: #14532d !important;
+    background: #006738 !important;
     box-shadow: 0 1px 4px rgba(20, 83, 45, 0.2);
   }
 
@@ -819,7 +819,7 @@ const accountStyles = `
   }
   .ac-field-icon-wrap {
     width: 36px; height: 36px; border-radius: 8px;
-    background: #f0fdf4; display: flex;
+    background: #EFFEF7; display: flex;
     align-items: center; justify-content: center;
     flex-shrink: 0;
   }
@@ -868,7 +868,7 @@ const accountStyles = `
     margin: 0 0 3px;
   }
   .ac-wishlist-price {
-    font-size: 14px; font-weight: 900; color: #dc2626;
+    font-size: 14px; font-weight: 900; color: #BF1E30;
     margin: 0;
   }
 
@@ -892,14 +892,14 @@ const accountStyles = `
     font-size: 13px; color: #888; margin-bottom: 20px;
   }
   .ac-btn-outline {
-    padding: 10px 24px; background: #fff; color: #14532d;
-    border: 1px solid #14532d; border-radius: 4px;
+    padding: 10px 24px; background: #fff; color: #006738;
+    border: 1px solid #006738; border-radius: 4px;
     font-size: 13px; font-weight: 700; cursor: pointer;
     transition: all 0.15s;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-btn-outline:hover {
-    background: #f0fdf4;
+    background: #EFFEF7;
   }
 
   /* ==================== ACTIONS LIST ==================== */
@@ -915,22 +915,22 @@ const accountStyles = `
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-action-item:hover { background: #fafafa; }
-  .ac-action-item-danger:hover { background: #fef2f2; }
+  .ac-action-item-danger:hover { background: #FEF2F3; }
 
   .ac-action-icon {
     width: 40px; height: 40px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; color: #fff;
   }
-  .ac-action-icon-green { background: #14532d; }
+  .ac-action-icon-green { background: #006738; }
   .ac-action-icon-amber { background: #d97706; }
-  .ac-action-icon-red { background: #dc2626; }
+  .ac-action-icon-red { background: #BF1E30; }
 
   .ac-action-text { flex: 1; min-width: 0; }
   .ac-action-label {
     display: block; font-size: 15px; font-weight: 700; color: #1a1a1a;
   }
-  .ac-action-label-danger { color: #dc2626 !important; }
+  .ac-action-label-danger { color: #BF1E30 !important; }
   .ac-action-desc {
     display: block; font-size: 12px; font-weight: 500; color: #888;
     margin-top: 1px;
@@ -944,7 +944,7 @@ const accountStyles = `
     display: flex; align-items: center; gap: 14px;
     margin: 20px;
     padding: 16px 18px;
-    background: linear-gradient(135deg, #14532d, #166534);
+    background: linear-gradient(135deg, #006738, #007A41);
     border-radius: 8px;
     color: #fff;
   }
@@ -963,13 +963,13 @@ const accountStyles = `
     margin: 0;
   }
   .ac-help-btn {
-    padding: 8px 16px; background: #fff; color: #14532d;
+    padding: 8px 16px; background: #fff; color: #006738;
     border: none; border-radius: 4px;
     font-size: 12px; font-weight: 700; cursor: pointer;
     transition: all 0.15s; flex-shrink: 0;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
-  .ac-help-btn:hover { background: #f0fdf4; }
+  .ac-help-btn:hover { background: #EFFEF7; }
 
   /* ==================== CONFIRM DIALOG ==================== */
   .ac-dialog-overlay {
@@ -1016,17 +1016,17 @@ const accountStyles = `
   }
   .ac-dialog-details {
     display: flex; flex-direction: column; gap: 6px;
-    padding: 12px 14px; background: #fef2f2;
-    border: 1px solid #fecaca; border-radius: 4px;
+    padding: 12px 14px; background: #FEF2F3;
+    border: 1px solid #FFC9CF; border-radius: 4px;
     margin-bottom: 16px;
   }
   .ac-dialog-detail-item {
     display: flex; align-items: center; gap: 8px;
-    font-size: 12px; font-weight: 600; color: #991b1b;
+    font-size: 12px; font-weight: 600; color: #8F1624;
   }
   .ac-dialog-detail-dot {
     width: 5px; height: 5px; border-radius: 50%;
-    background: #ef4444; flex-shrink: 0;
+    background: #D6263B; flex-shrink: 0;
   }
   .ac-dialog-actions {
     display: flex; flex-direction: column; gap: 8px;

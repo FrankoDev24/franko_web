@@ -43,7 +43,7 @@ const checkoutFormStyles = `
 .cf-form-ui .ant-input,
 .cf-form-ui .ant-input-number,
 .cf-form-ui .ant-select-selector {
-  border-color: #d7e7dd !important;
+  border-color: #D5E9E0 !important;
   border-radius: 12px !important;
 }
 .cf-form-ui .ant-input-affix-wrapper,
@@ -54,11 +54,11 @@ const checkoutFormStyles = `
 .cf-form-ui .ant-input-affix-wrapper-focused,
 .cf-form-ui .ant-input:focus,
 .cf-form-ui .ant-select-focused .ant-select-selector {
-  border-color: #22c55e !important;
+  border-color: #00A057 !important;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, .14) !important;
 }
 .cf-form-ui .cf-locked-field {
-  background: #f3fbf6;
+  background: #F3FBF7;
 }
 .cf-form-ui .cf-locked-field input {
   color: #264d36;
@@ -74,7 +74,7 @@ const checkoutFormStyles = `
   line-height: 1.5;
 }
 .cf-lock-note {
-  color: #15803d;
+  color: #00874B;
 }
 .cf-address-card {
   display: flex;
@@ -82,9 +82,9 @@ const checkoutFormStyles = `
   align-items: center;
   gap: 14px;
   padding: 15px 16px;
-  border: 1px solid #d2ecd9;
+  border: 1px solid #CFEFE0;
   border-radius: 16px;
-  background: linear-gradient(135deg, #ffffff 0%, #f3fbf6 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #F3FBF7 100%);
   color: #1f2937;
   cursor: pointer;
   text-align: left;
@@ -92,12 +92,12 @@ const checkoutFormStyles = `
 }
 .cf-address-card:hover {
   transform: translateY(-1px);
-  border-color: #4ade80;
+  border-color: #26B36B;
   box-shadow: 0 10px 24px rgba(34, 197, 94, .12);
 }
 .cf-address-card-selected {
-  border-color: #86efac;
-  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  border-color: #5EC98F;
+  background: linear-gradient(135deg, #EFFEF7 0%, #ffffff 100%);
 }
 .cf-address-icon {
   display: grid;
@@ -106,9 +106,9 @@ const checkoutFormStyles = `
   flex: 0 0 44px;
   place-items: center;
   border-radius: 14px;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  color: #16a34a;
+  background: #DAFEEE;
+  border: 1px solid #B8FADC;
+  color: #00914E;
   font-size: 19px;
 }
 .cf-address-copy {
@@ -118,7 +118,7 @@ const checkoutFormStyles = `
 .cf-address-eyebrow {
   display: block;
   margin-bottom: 3px;
-  color: #16a34a;
+  color: #00914E;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .09em;
@@ -145,24 +145,24 @@ const checkoutFormStyles = `
   align-items: center;
   gap: 6px;
   padding: 8px 11px;
-  border: 1px solid #bbf7d0;
+  border: 1px solid #B8FADC;
   border-radius: 10px;
-  background: #f0fdf4;
-  color: #15803d;
+  background: #EFFEF7;
+  color: #00874B;
   font-size: 12px;
   font-weight: 750;
   transition: background .15s ease;
 }
 .cf-address-card:hover .cf-address-action {
-  background: #dcfce7;
+  background: #DAFEEE;
 }
 .cf-guest-gate {
   display: flex;
   gap: 12px;
   padding: 15px;
-  border: 1px solid #d1fae5;
+  border: 1px solid #CCF0DF;
   border-radius: 14px;
-  background: #f0fdf4;
+  background: #EFFEF7;
 }
 .cf-guest-gate-icon {
   display: grid;
@@ -171,14 +171,14 @@ const checkoutFormStyles = `
   flex: 0 0 38px;
   place-items: center;
   border-radius: 12px;
-  background: #dcfce7;
-  color: #15803d;
+  background: #DAFEEE;
+  color: #00874B;
   font-size: 17px;
 }
 .cf-guest-gate strong {
   display: block;
   margin: 1px 0 4px;
-  color: #14532d;
+  color: #006738;
   font-size: 13px;
 }
 .cf-guest-gate p {
@@ -200,7 +200,7 @@ const checkoutFormStyles = `
 .cf-location-modal .ant-modal-content {
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid #dcfce7;
+  border: 1px solid #DAFEEE;
   box-shadow: 0 24px 60px rgba(15, 45, 25, .14);
 }
 .cf-location-modal .ant-modal-close {
@@ -210,13 +210,13 @@ const checkoutFormStyles = `
   height: 32px;
   border-radius: 999px;
   background: #ffffff;
-  border: 1px solid #dcfce7;
+  border: 1px solid #DAFEEE;
   color: #4b6354;
   transition: background .15s ease, color .15s ease;
 }
 .cf-location-modal .ant-modal-close:hover {
-  background: #dcfce7;
-  color: #14532d;
+  background: #DAFEEE;
+  color: #006738;
 }
 
 .cf-location-hero {
@@ -224,8 +224,8 @@ const checkoutFormStyles = `
   align-items: center;
   gap: 14px;
   padding: 20px 56px 18px 22px;
-  background: linear-gradient(135deg, #f4fdf7 0%, #e6f9ed 100%);
-  border-bottom: 1px solid #dcfce7;
+  background: linear-gradient(135deg, #F4FDF9 0%, #E5FAF0 100%);
+  border-bottom: 1px solid #DAFEEE;
 }
 .cf-location-hero-icon {
   display: grid;
@@ -234,9 +234,9 @@ const checkoutFormStyles = `
   flex: 0 0 44px;
   place-items: center;
   border-radius: 14px;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  color: #16a34a;
+  background: #DAFEEE;
+  border: 1px solid #B8FADC;
+  color: #00914E;
   font-size: 20px;
 }
 .cf-location-hero h3 {
@@ -266,8 +266,8 @@ const checkoutFormStyles = `
   padding: 4px;
   margin-bottom: 18px;
   border-radius: 12px;
-  background: #f2faf5;
-  border: 1px solid #dcfce7;
+  background: #F1FBF6;
+  border: 1px solid #DAFEEE;
 }
 .cf-mode-tab {
   display: inline-flex;
@@ -285,13 +285,13 @@ const checkoutFormStyles = `
   transition: all .18s ease;
 }
 .cf-mode-tab:hover:not(.is-active) {
-  color: #166534;
+  color: #007A41;
 }
 .cf-mode-tab.is-active {
   background: #ffffff;
-  color: #15803d;
+  color: #00874B;
   box-shadow: 0 2px 8px rgba(22, 163, 74, .10);
-  border: 1px solid #bbf7d0;
+  border: 1px solid #B8FADC;
 }
 
 .cf-location-step-label {
@@ -308,12 +308,12 @@ const checkoutFormStyles = `
 .cf-location-search .ant-input-affix-wrapper {
   min-height: 44px;
   border-radius: 12px !important;
-  border-color: #d7ebe0 !important;
-  background: #fafdfb;
+  border-color: #D4EEE2 !important;
+  background: #FAFDFC;
 }
 .cf-location-search .ant-input-affix-wrapper-focused,
 .cf-location-search .ant-input-affix-wrapper:hover {
-  border-color: #4ade80 !important;
+  border-color: #26B36B !important;
   background: #ffffff;
 }
 .cf-location-search .ant-input-affix-wrapper-focused {
@@ -335,7 +335,7 @@ const checkoutFormStyles = `
   width: 5px;
 }
 .cf-location-results::-webkit-scrollbar-thumb {
-  background: #cdebd7;
+  background: #C9EFDE;
   border-radius: 99px;
 }
 .cf-location-result {
@@ -345,7 +345,7 @@ const checkoutFormStyles = `
   justify-content: space-between;
   gap: 12px;
   padding: 10px 13px;
-  border: 1px solid #e7f3ec;
+  border: 1px solid #E6F4EE;
   border-radius: 12px;
   background: #ffffff;
   cursor: pointer;
@@ -353,8 +353,8 @@ const checkoutFormStyles = `
   transition: background .15s ease, border-color .15s ease, transform .12s ease;
 }
 .cf-location-result:hover {
-  border-color: #86efac;
-  background: #f0fdf4;
+  border-color: #5EC98F;
+  background: #EFFEF7;
 }
 .cf-location-result-name {
   display: block;
@@ -372,8 +372,8 @@ const checkoutFormStyles = `
   flex: 0 0 auto;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #15803d;
+  background: #DAFEEE;
+  color: #00874B;
   font-size: 11px;
   font-weight: 800;
 }
@@ -390,12 +390,12 @@ const checkoutFormStyles = `
   min-height: 44px !important;
   align-items: center;
   border-radius: 12px !important;
-  border-color: #d7ebe0 !important;
-  background: #fafdfb !important;
+  border-color: #D4EEE2 !important;
+  background: #FAFDFC !important;
 }
 .cf-location-selects .ant-select-focused .ant-select-selector,
 .cf-location-selects .ant-select:hover .ant-select-selector {
-  border-color: #4ade80 !important;
+  border-color: #26B36B !important;
   background: #ffffff !important;
 }
 .cf-location-selects .ant-select-focused .ant-select-selector {
@@ -408,7 +408,7 @@ const checkoutFormStyles = `
   gap: 10px;
 }
 .cf-town-option-fee {
-  color: #16a34a;
+  color: #00914E;
   font-size: 11px;
   font-weight: 750;
 }
@@ -419,12 +419,12 @@ const checkoutFormStyles = `
   gap: 11px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid #bbf7d0;
+  border: 1px solid #B8FADC;
   border-radius: 13px;
-  background: #f0fdf4;
+  background: #EFFEF7;
 }
 .cf-selected-location-icon {
-  color: #16a34a;
+  color: #00914E;
   font-size: 18px;
 }
 .cf-selected-location-copy {
@@ -442,15 +442,15 @@ const checkoutFormStyles = `
 .cf-selected-location-copy strong {
   display: block;
   margin-top: 2px;
-  color: #14532d;
+  color: #006738;
   font-size: 13.5px;
 }
 .cf-fee-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  color: #15803d;
+  background: #DAFEEE;
+  border: 1px solid #B8FADC;
+  color: #00874B;
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -459,11 +459,11 @@ const checkoutFormStyles = `
 .cf-manual-textarea.ant-input-textarea-affix-wrapper,
 .cf-manual-textarea .ant-input {
   border-radius: 12px !important;
-  border-color: #d7ebe0 !important;
-  background: #fafdfb;
+  border-color: #D4EEE2 !important;
+  background: #FAFDFC;
 }
 .cf-manual-textarea .ant-input:focus {
-  border-color: #4ade80 !important;
+  border-color: #26B36B !important;
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, .14) !important;
 }
@@ -474,12 +474,12 @@ const checkoutFormStyles = `
   margin-top: 14px;
   padding: 10px 12px;
   border-radius: 11px;
-  background: #f6fbf8;
-  border: 1px solid #e2f2e8;
+  background: #F5FCF9;
+  border: 1px solid #E0F4EB;
 }
 .cf-save-row .ant-checkbox-checked .ant-checkbox-inner {
-  background-color: #22c55e;
-  border-color: #22c55e;
+  background-color: #00A057;
+  border-color: #00A057;
 }
 .cf-save-row .ant-checkbox-wrapper {
   color: #274432;
@@ -498,14 +498,14 @@ const checkoutFormStyles = `
 }
 .cf-location-hint .anticon {
   margin-top: 2px;
-  color: #22c55e;
+  color: #00A057;
 }
 
 .cf-location-empty {
   padding: 18px 14px;
-  border: 1px dashed #cdebd7;
+  border: 1px dashed #C9EFDE;
   border-radius: 12px;
-  background: #f8fdf9;
+  background: #F8FDFB;
   color: #5b7263;
   font-size: 12.5px;
   text-align: center;
@@ -515,7 +515,7 @@ const checkoutFormStyles = `
   padding: 0;
   border: 0;
   background: none;
-  color: #16a34a;
+  color: #00914E;
   font-size: 12.5px;
   font-weight: 750;
   cursor: pointer;
@@ -528,7 +528,7 @@ const checkoutFormStyles = `
   gap: 10px;
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #eaf4ed;
+  border-top: 1px solid #E9F5F0;
 }
 .cf-location-footer .ant-btn {
   min-height: 42px;
@@ -538,26 +538,26 @@ const checkoutFormStyles = `
   font-weight: 750;
 }
 .cf-location-footer .cf-cancel-btn {
-  border-color: #d7ebe0;
+  border-color: #D4EEE2;
   color: #466150;
 }
 .cf-location-footer .cf-cancel-btn:hover {
-  border-color: #86efac !important;
-  color: #15803d !important;
-  background: #f0fdf4 !important;
+  border-color: #5EC98F !important;
+  color: #00874B !important;
+  background: #EFFEF7 !important;
 }
 .cf-location-footer .cf-save-location {
   border: 0;
-  background: #22c55e;
+  background: #00A057;
   color: #ffffff;
   box-shadow: 0 6px 16px rgba(34, 197, 94, .24);
 }
 .cf-location-footer .cf-save-location:hover:not(:disabled) {
-  background: #16a34a !important;
+  background: #00914E !important;
 }
 .cf-location-footer .cf-save-location:disabled {
-  background: #dcfce7;
-  color: #86b395;
+  background: #DAFEEE;
+  color: #80B99F;
   box-shadow: none;
 }
 
@@ -900,7 +900,7 @@ const CheckoutForm = ({
             prefix={<PhoneOutlined style={{ color: '#8a9790' }} />}
             suffix={
               phoneLocked ? (
-                <LockOutlined style={{ color: '#16a34a' }} />
+                <LockOutlined style={{ color: '#00914E' }} />
               ) : null
             }
             className={phoneLocked ? 'cf-locked-field' : ''}
@@ -1089,7 +1089,7 @@ const CheckoutForm = ({
               <div className="cf-location-search">
                 <Input
                   size="large"
-                  prefix={<SearchOutlined style={{ color: '#22c55e' }} />}
+                  prefix={<SearchOutlined style={{ color: '#00A057' }} />}
                   placeholder="Search town or region (e.g. Madina, Accra)…"
                   value={searchText}
                   onChange={event => setSearchText(event.target.value)}

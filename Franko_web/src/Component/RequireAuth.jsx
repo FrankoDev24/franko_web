@@ -54,7 +54,7 @@ const RequireAuth = ({ children }) => {
               onClick={() => setShowModal(true)}
               className="px-8 py-3 rounded-lg font-semibold text-sm text-white transition-all hover:opacity-90"
               style={{
-                background: "var(--nav-green, #14532d)",
+                background: "var(--nav-green, #006738)",
                 fontFamily: "'Plus Jakarta Sans', sans-serif",
               }}
             >

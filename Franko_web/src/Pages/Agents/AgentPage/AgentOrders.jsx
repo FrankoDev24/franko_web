@@ -65,10 +65,10 @@ const friendlyDayHeader = (d) => {
 const getPaymentConfig = (mode) => {
   const map = {
     "Cash on Delivery": {
-      bg: "#f0fdf4",
-      color: "#166534",
-      border: "#bbf7d0",
-      dot: "#22c55e",
+      bg: "#EFFEF7",
+      color: "#007A41",
+      border: "#B8FADC",
+      dot: "#00A057",
       label: "Cash on Delivery",
     },
     "Paid Already": {
@@ -134,16 +134,16 @@ const getStatusConfig = (status) => {
       dot: "#a855f7",
     },
     Delivery: {
-      bg: "#f0fdf4",
-      color: "#166534",
-      border: "#bbf7d0",
-      dot: "#22c55e",
+      bg: "#EFFEF7",
+      color: "#007A41",
+      border: "#B8FADC",
+      dot: "#00A057",
     },
     Completed: {
-      bg: "#f0fdf4",
-      color: "#166534",
-      border: "#bbf7d0",
-      dot: "#22c55e",
+      bg: "#EFFEF7",
+      color: "#007A41",
+      border: "#B8FADC",
+      dot: "#00A057",
     },
     Testing: {
       bg: "#fefce8",
@@ -152,10 +152,10 @@ const getStatusConfig = (status) => {
       dot: "#eab308",
     },
     Cancelled: {
-      bg: "#fef2f2",
-      color: "#991b1b",
-      border: "#fecaca",
-      dot: "#ef4444",
+      bg: "#FEF2F3",
+      color: "#8F1624",
+      border: "#FFC9CF",
+      dot: "#D6263B",
     },
     Unreachable: {
       bg: "#f9fafb",
@@ -505,12 +505,12 @@ const AgentOrders = () => {
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         *{box-sizing:border-box}
         body{font-family:'Plus Jakarta Sans',sans-serif;margin:32px;color:#1a1a1a;background:#fff}
-        .header{text-align:center;margin-bottom:32px;padding-bottom:20px;border-bottom:3px solid #14532d}
-        .header h1{font-size:26px;font-weight:800;margin:0 0 6px;color:#14532d}
+        .header{text-align:center;margin-bottom:32px;padding-bottom:20px;border-bottom:3px solid #006738}
+        .header h1{font-size:26px;font-weight:800;margin:0 0 6px;color:#006738}
         .header p{font-size:13px;color:#666;margin:0}
         .meta{display:flex;justify-content:space-between;margin-bottom:24px;font-size:13px;color:#555;border-bottom:1px solid #e5e5e5;padding-bottom:12px}
         table{width:100%;border-collapse:collapse;margin-top:16px}
-        th{background:#14532d;color:#fff;text-align:left;padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+        th{background:#006738;color:#fff;text-align:left;padding:12px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
         td{padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px}
         tr:nth-child(even){background:#fafafa}
         .footer{text-align:center;margin-top:40px;font-size:11px;color:#999;border-top:1px solid #e5e5e5;padding-top:16px}
@@ -854,7 +854,7 @@ const AgentOrders = () => {
   const NoCustomerState = () => (
     <div className="oh-empty-state">
       <div className="oh-empty-circle">
-        <span className="oh-empty-emoji">&#128100;</span>
+        <span className="oh-empty-emoji">&#00914E;</span>
       </div>
       <div className="oh-empty-title">Sign In Required</div>
       <div className="oh-empty-desc">
@@ -870,7 +870,7 @@ const AgentOrders = () => {
   const EmptyState = () => (
     <div className="oh-empty-state">
       <div className="oh-empty-circle">
-        <span className="oh-empty-emoji">&#128230;</span>
+        <span className="oh-empty-emoji">&#007A41;</span>
       </div>
       <div className="oh-empty-title">
         {searchTerm || statusFilter !== "all"
@@ -922,7 +922,7 @@ const AgentOrders = () => {
     <div className="oh-empty-state">
       <div
         className="oh-empty-circle"
-        style={{ background: "#fef2f2", borderColor: "#fecaca" }}
+        style={{ background: "#FEF2F3", borderColor: "#FFC9CF" }}
       >
         <span className="oh-empty-emoji">&#9888;</span>
       </div>
@@ -1016,14 +1016,14 @@ const AgentOrders = () => {
               <StatCard
                 value={stats.total}
                 label="Total"
-                emoji="&#128230;"
+                emoji="&#007A41;"
                 color="#2563eb"
               />
               <StatCard
                 value={stats.completed}
                 label="Completed"
                 emoji="&#10003;"
-                color="#16a34a"
+                color="#00914E"
               />
               <StatCard
                 value={stats.inProgress}
@@ -1035,7 +1035,7 @@ const AgentOrders = () => {
                 value={stats.cancelled}
                 label="Cancelled"
                 emoji="&#10005;"
-                color="#dc2626"
+                color="#BF1E30"
               />
             </div>
           )}
@@ -1199,10 +1199,10 @@ const AgentOrders = () => {
 const styles = `
   :root {
     --oh-font: 'Plus Jakarta Sans', sans-serif;
-    --oh-green: #14532d;
-    --oh-green-mid: #166534;
-    --oh-green-accent: #22c55e;
-    --oh-green-lighter: #f0fdf4;
+    --oh-green: #006738;
+    --oh-green-mid: #007A41;
+    --oh-green-accent: #00A057;
+    --oh-green-lighter: #EFFEF7;
     --oh-dark: #111;
     --oh-mid: #555;
     --oh-light: #999;
@@ -1302,7 +1302,7 @@ const styles = `
     box-shadow: 0 2px 8px rgba(20,83,45,0.18);
   }
   .oh-quick-chip.is-all.is-active {
-    background: linear-gradient(135deg, #b91c1c, #ea580c);
+    background: linear-gradient(135deg, #A51A28, #ea580c);
     border-color: transparent;
     box-shadow: 0 2px 8px rgba(234,88,12,0.25);
   }
@@ -1318,8 +1318,8 @@ const styles = `
     letter-spacing: 0.08em;
   }
   .oh-quick-chip.is-all:not(.is-active) .oh-quick-hint {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: #FFE1E5;
+    color: #A51A28;
   }
 
   .oh-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
@@ -1353,18 +1353,18 @@ const styles = `
   .oh-active-filters {
     display: flex; align-items: center; gap: 8px;
     padding: 11px 18px; background: var(--oh-green-lighter);
-    border: 1px solid #bbf7d0; border-radius: var(--oh-radius);
+    border: 1px solid #B8FADC; border-radius: var(--oh-radius);
     margin-bottom: 16px; flex-wrap: wrap; font-size: 13px;
   }
   .oh-active-label { font-weight: 700; color: var(--oh-green); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
   .oh-chip {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 4px 12px; background: #fff;
-    border: 1px solid #bbf7d0; border-radius: 100px;
+    border: 1px solid #B8FADC; border-radius: 100px;
     font-size: 12px; font-weight: 500; color: var(--oh-mid);
   }
   .oh-chip button { background: none; border: none; color: var(--oh-light); cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin-left: 2px; }
-  .oh-chip button:hover { color: #dc2626; }
+  .oh-chip button:hover { color: #BF1E30; }
   .oh-clear-all { background: none; border: none; color: var(--oh-green); font-weight: 600; font-size: 12px; cursor: pointer; margin-left: auto; font-family: var(--oh-font); text-decoration: underline; text-underline-offset: 2px; }
 
   .oh-main-card { background: var(--oh-surface); border: 1px solid var(--oh-border); border-radius: var(--oh-radius-lg); overflow: hidden; box-shadow: var(--oh-shadow-sm); }
@@ -1440,7 +1440,7 @@ const styles = `
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 20px; height: 20px; padding: 0 6px;
     background: var(--oh-green-lighter); color: var(--oh-green);
-    border: 1px solid #bbf7d0; border-radius: 100px;
+    border: 1px solid #B8FADC; border-radius: 100px;
     font-size: 11px; font-weight: 700;
   }
 

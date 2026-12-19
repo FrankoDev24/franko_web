@@ -27,7 +27,7 @@ import {
   selectCartItems,
   selectCartId,
 } from "../Redux/Slice/cartSlice";
-import { cartTotals } from "../utils/cartItems.mjs";
+import { cartTotals, MAX_CART_QUANTITY } from "../utils/cartItems.mjs";
 import AuthModal from "./AuthModal";
 import useCustomer, { persistCustomer, getCustomerId } from "../hooks/useCustomer";
 
@@ -51,7 +51,7 @@ const formatCurrency = (amount, decimals = 2) => {
 const formatGHS = (amount) => `GH₵${formatCurrency(amount, 2)}`;
 
 /* Reusable full-page spinner (also used from Checkout). */
-export function FullPageSpinner({ telecel = false, message = "Loading…" }) {
+export function FullPageSpinner({ telecel = false, message = "Please wait…" }) {
   return (
     <>
       <style>{cartStyles}</style>
@@ -60,7 +60,7 @@ export function FullPageSpinner({ telecel = false, message = "Loading…" }) {
         style={{ background: "var(--cart-bg-subtle)" }}
       >
         <div className="text-center">
-          <div className="cart-spinner-large mx-auto mb-4" aria-label="Loading" role="status"></div>
+          <div className="cart-spinner-large mx-auto mb-4" aria-label="Please wait" role="status"></div>
           <p style={{ color: "var(--cart-mid)", fontWeight: 600, margin: 0 }}>{message}</p>
         </div>
       </div>
@@ -342,7 +342,7 @@ const CartView = ({ telecel = false, onOpenSidebar = null }) => {
     !cartId || (loading && cart.length === 0) || (!initialLoadDone && cart.length === 0 && !error);
 
   if (isInitialLoading) {
-    return <FullPageSpinner telecel={telecel} message="Loading your cart…" />;
+    return <FullPageSpinner telecel={telecel} message="Preparing your cart…" />;
   }
 
   if (error && cart.length === 0) {
@@ -351,7 +351,7 @@ const CartView = ({ telecel = false, onOpenSidebar = null }) => {
         <style>{cartStyles}</style>
         <div className={`cart-root flex items-center justify-center min-h-screen ${telecel ? "cart-root--telecel" : ""}`} style={{ background: "var(--cart-bg-subtle)" }}>
           <div className="cart-empty-card">
-            <div className="cart-empty-icon-wrap" style={{ background: "#fef2f2" }}>
+            <div className="cart-empty-icon-wrap" style={{ background: "#FEF2F3" }}>
               <ExclamationTriangleIcon className="w-10 h-10" style={{ color: "var(--cart-red)" }} />
             </div>
             <h3 className="cart-empty-title">Oops! Something went wrong</h3>
@@ -502,8 +502,17 @@ const CartView = ({ telecel = false, onOpenSidebar = null }) => {
                                   <button
                                     className="cart-qty-btn"
                                     onClick={() => handleQuantityChange(item.productId, item.quantity + 1)}
-                                    disabled={busy}
-                                    aria-label="Increase quantity"
+                                    disabled={busy || item.quantity >= MAX_CART_QUANTITY}
+                                    aria-label={
+                                      item.quantity >= MAX_CART_QUANTITY
+                                        ? `Maximum ${MAX_CART_QUANTITY} per product`
+                                        : "Increase quantity"
+                                    }
+                                    title={
+                                      item.quantity >= MAX_CART_QUANTITY
+                                        ? `Max ${MAX_CART_QUANTITY} pcs per product`
+                                        : undefined
+                                    }
                                   >
                                     <PlusIcon className="w-4 h-4" />
                                   </button>
@@ -639,26 +648,26 @@ const CartView = ({ telecel = false, onOpenSidebar = null }) => {
 const cartStyles = `
   :root {
     --cart-font: 'Plus Jakarta Sans', sans-serif;
-    --cart-green: #14532d;
-    --cart-green-mid: #166534;
-    --cart-green-light: #dcfce7;
-    --cart-green-lighter: #f0fdf4;
-    --cart-green-accent: #22c55e;
+    --cart-green: #006738;
+    --cart-green-mid: #007A41;
+    --cart-green-light: #DAFEEE;
+    --cart-green-lighter: #EFFEF7;
+    --cart-green-accent: #00A057;
     --cart-dark: #1a1a1a;
     --cart-mid: #555;
     --cart-light: #888;
     --cart-border: #e0e0e0;
     --cart-bg-subtle: #f7f7f7;
-    --cart-red: #dc2626;
+    --cart-red: #BF1E30;
     --cart-radius: 4px;
   }
 
   .cart-root--telecel {
-    --cart-green: #A80F1B;
-    --cart-green-mid: #BB1420;
-    --cart-green-light: #FDF0F0;
-    --cart-green-lighter: #fdf6f6;
-    --cart-green-accent: #BB1420;
+    --cart-green: #8F1624;
+    --cart-green-mid: #A51A28;
+    --cart-green-light: #FDF0F1;
+    --cart-green-lighter: #FDF6F7;
+    --cart-green-accent: #A51A28;
   }
 
   .cart-root, .cart-root * {
@@ -682,8 +691,8 @@ const cartStyles = `
   .cart-quickview-btn:hover { background: var(--cart-green-light); color: var(--cart-green); }
 
   .cart-notification { position: fixed; top: 16px; right: 16px; z-index: 50; max-width: 400px; padding: 12px 16px; border-radius: var(--cart-radius); border-left: 4px solid; display: flex; align-items: center; gap: 10px; animation: cart-slide-in 0.3s ease-out; }
-  .cart-notification-error { background: #fef2f2; border-left-color: var(--cart-red); }
-  .cart-notification-text { font-size: 13px; font-weight: 500; color: #991b1b; flex: 1; margin: 0; }
+  .cart-notification-error { background: #FEF2F3; border-left-color: var(--cart-red); }
+  .cart-notification-text { font-size: 13px; font-weight: 500; color: #8F1624; flex: 1; margin: 0; }
   .cart-notification-close { background: transparent; border: none; cursor: pointer; padding: 4px; color: var(--cart-red); transition: opacity 0.2s; }
   .cart-notification-close:hover { opacity: 0.7; }
   @keyframes cart-slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -695,8 +704,8 @@ const cartStyles = `
 
   .cart-controls { background: #fff; border: 1px solid var(--cart-border); border-radius: var(--cart-radius); padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .cart-select-label { font-size: 14px; font-weight: 600; color: var(--cart-mid); }
-  .cart-delete-selected-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--cart-radius); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: #fef2f2; color: var(--cart-red); border: 1px solid #fecaca; }
-  .cart-delete-selected-btn:hover { background: #fecaca; }
+  .cart-delete-selected-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--cart-radius); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: #FEF2F3; color: var(--cart-red); border: 1px solid #FFC9CF; }
+  .cart-delete-selected-btn:hover { background: #FFC9CF; }
 
   .cart-items-container { background: #fff; border: 1px solid var(--cart-border); border-radius: var(--cart-radius); overflow: hidden; }
   .cart-item { padding: 16px; transition: background 0.2s ease; }
@@ -711,8 +720,8 @@ const cartStyles = `
   .cart-item-right { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   @media (min-width: 640px) { .cart-item-right { justify-content: flex-end; gap: 24px; } }
   .cart-item-total { font-size: 15px; font-weight: 800; color: var(--cart-dark); min-width: 80px; text-align: right; }
-  .cart-remove-btn { width: 36px; height: 36px; background: #fef2f2; border: none; border-radius: var(--cart-radius); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: var(--cart-red); }
-  .cart-remove-btn:hover:not(:disabled) { background: #fecaca; }
+  .cart-remove-btn { width: 36px; height: 36px; background: #FEF2F3; border: none; border-radius: var(--cart-radius); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: var(--cart-red); }
+  .cart-remove-btn:hover:not(:disabled) { background: #FFC9CF; }
   .cart-remove-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .cart-divider { height: 1px; background: var(--cart-border); }
 
@@ -748,7 +757,7 @@ const cartStyles = `
   .cart-btn-outline { background: #fff; color: var(--cart-mid); border-color: var(--cart-border); }
   .cart-btn-outline:hover { background: var(--cart-bg-subtle); border-color: var(--cart-green-accent); }
   .cart-btn-danger { background: var(--cart-red); color: #fff; border-color: var(--cart-red); }
-  .cart-btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+  .cart-btn-danger:hover { background: #A51A28; border-color: #A51A28; }
 
   .cart-dialog { border-radius: var(--cart-radius) !important; font-family: var(--cart-font) !important; }
   .cart-dialog-header { font-size: 18px; font-weight: 800; color: var(--cart-dark); padding: 20px 24px; border-bottom: 1px solid var(--cart-border); }

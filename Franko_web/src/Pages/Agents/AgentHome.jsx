@@ -13,10 +13,10 @@ const { Sider, Content, Header } = Layout;
 const { Title } = Typography;
 
 // Green color palette
-const GREEN_PRIMARY = '#1a6b3c';
-const GREEN_SECONDARY = '#145c32';
-const GREEN_LIGHT = '#f0faf4';
-const GREEN_ACCENT = '#22c55e';
+const GREEN_PRIMARY = '#006738';
+const GREEN_SECONDARY = '#00502C';
+const GREEN_LIGHT = '#EFFAF5';
+const GREEN_ACCENT = '#00A057';
 
 const SIDEBAR_WIDTH = 240;
 const COLLAPSED_WIDTH = 80;

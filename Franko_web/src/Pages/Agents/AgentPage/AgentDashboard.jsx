@@ -43,10 +43,10 @@ const AgentDashboard = () => {
     'Out of Stock': "#86BAA1",
     'Completed': '#A9FFCB',
     'Delivery': '#B6EEA6',
-    'Cancelled': '#DD1C1A',
-    'Unreachable': "#ff4d4f",
+    'Cancelled': '#A51A28',
+    'Unreachable': "#D6263B",
     'Multiple Orders': '#004E64',
-    'Confirmed': '#52c41a',
+    'Confirmed': '#00914E',
     'Processing': '#722ed1',
 
   };
@@ -290,7 +290,7 @@ const AgentDashboard = () => {
                   title="Daily Orders"
                   value={dailyOrders}
                   valueStyle={{
-                    color: percentageChange >= 0 ? "#3f8600" : "#cf1322",
+                    color: percentageChange >= 0 ? "#007A41" : "#A51A28",
                     fontSize: "24px",
                   }}
                   prefix={percentageChange >= 0 ? <RiseOutlined /> : <FallOutlined />}
@@ -299,7 +299,7 @@ const AgentDashboard = () => {
                       style={{
                         fontSize: "14px",
                         marginLeft: '20px',
-                        color: percentageChange >= 0 ? "#3f8600" : "#cf1322",
+                        color: percentageChange >= 0 ? "#007A41" : "#A51A28",
                       }}
                     >
                       {`${Math.abs(percentageChange)}%`}
@@ -393,7 +393,7 @@ const AgentDashboard = () => {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="totalOrders" fill="#82ca9d" />
+                <Bar dataKey="totalOrders" fill="#79D3AA" />
               </BarChart>
             </ResponsiveContainer>
           </Card>

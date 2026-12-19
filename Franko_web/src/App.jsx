@@ -13,8 +13,10 @@ import ScrollToTop from "./Pages/ScrollToTop";
 
 /* ==================== PUBLIC PAGES (CUSTOMER) ==================== */
 const Home = lazy(() => import("./Pages/Home"));
-import About from "./Pages/About";
-import Contact from "./Pages/Contact";
+// Static pages are route-lazy so their code (and shared vendors such as
+// react-helmet / antd's Table) never lands in the initial bundle.
+const About = lazy(() => import("./Pages/About"));
+const Contact = lazy(() => import("./Pages/Contact"));
 const BrandsPage = lazy(() => import("./Pages/Brands"));
 const ShowroomProductsPage = lazy(() => import("./Pages/ShowRooomProducts"));
 const Phones = lazy(() => import("./Pages/Phones"));
@@ -30,13 +32,13 @@ const Combo = lazy(() => import("./Pages/Combo"));
 const Airconditioners = lazy(() => import("./Pages/AC"));
 const Checkout = lazy(() => import("./Pages/Checkout"));
 const OrderReceived = lazy(() => import("./Pages/OrderReceived"));
-import Locations from "./Pages/Locations";
-import Cancellation from "./Pages/OrderCancelled";
+const Locations = lazy(() => import("./Pages/Locations"));
+const Cancellation = lazy(() => import("./Pages/OrderCancelled"));
 const Account = lazy(() => import("./Pages/Account"));
 const Products = lazy(() => import("./Pages/Products"));
-import Terms from "./Pages/Terms";
+const Terms = lazy(() => import("./Pages/Terms"));
 // import PhoneSpeed from "./Pages/PhoneSpeed";
-import Speed from "./Pages/Speed";
+const Speed = lazy(() => import("./Pages/Speed"));
 // import TelCheckout from "./Pages/TelCheckout";
 
 

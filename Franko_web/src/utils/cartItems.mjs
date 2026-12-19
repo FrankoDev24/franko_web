@@ -24,6 +24,14 @@
         explicit delete/update actions.
    ========================================================================== */
 
+/* Maximum quantity allowed for ONE cart line (10 pcs). Enforced in every
+   helper below so no path — add, upsert, merge, dedupe, explicit update —
+   can put more than 10 of a single product in the cart. */
+export const MAX_CART_QUANTITY = 10;
+
+const clampQuantity = (value) =>
+  Math.min(MAX_CART_QUANTITY, Math.max(1, parseInt(value, 10) || 1));
+
 const PRODUCT_ID_KEYS = ["productId", "ProductId", "productID", "ProductID", "id", "Id"];
 const PRODUCT_NAME_KEYS = ["productName", "ProductName", "name", "Name"];
 const IMAGE_KEYS = ["imagePath", "ImagePath", "productImage", "ProductImage", "image", "Image"];
@@ -143,10 +151,12 @@ export function normalizeCartItem(raw, fallback = {}) {
   const productId = getCartProductId(raw) ?? getCartProductId(fallback);
   if (productId === undefined || productId === null || productId === "") return null;
 
-  const quantity = Math.max(
+  const rawQuantity = Math.max(
     1,
     parseInt(raw.quantity ?? raw.Quantity ?? fallback.quantity ?? 1, 10) || 1
   );
+  // Enforce the 10 pcs-per-product cap on the stored line…
+  const quantity = Math.min(MAX_CART_QUANTITY, rawQuantity);
 
   let unitPrice = parseFloat(
     firstValue(raw, ["unitPrice", "UnitPrice", "price", "Price"]) ??
@@ -156,7 +166,9 @@ export function normalizeCartItem(raw, fallback = {}) {
 
   if (!unitPrice) {
     const lineTotal = parseFloat(firstValue(raw, ["lineTotal", "LineTotal", "total", "Total"]) || 0);
-    if (lineTotal > 0) unitPrice = round2(lineTotal / quantity);
+    // …but back the per-unit price out of the ORIGINAL quantity, so capping
+    // the line never inflates the unit price.
+    if (lineTotal > 0) unitPrice = round2(lineTotal / rawQuantity);
   }
 
   return {
@@ -190,7 +202,10 @@ export function dedupeCartItems(items) {
     if (!item?.productId) return;
     const existing = byId.get(item.productId);
     if (existing) {
-      existing.quantity += item.quantity;
+      existing.quantity = Math.min(
+        MAX_CART_QUANTITY,
+        existing.quantity + item.quantity
+      );
       existing.total = round2(existing.price * existing.quantity);
       existing.productName = existing.productName || item.productName;
       existing.imagePath = existing.imagePath || item.imagePath;
@@ -218,7 +233,7 @@ export function upsertCartItem(items, rawIncoming) {
 
   const next = [...current];
   const existing = next[index];
-  const quantity = existing.quantity + incoming.quantity;
+  const quantity = Math.min(MAX_CART_QUANTITY, existing.quantity + incoming.quantity);
   const price = incoming.price > 0 ? incoming.price : existing.price;
   next[index] = {
     ...existing,
@@ -286,9 +301,9 @@ export function mergeCartItems(localItems, serverItems) {
   return merged;
 }
 
-/** Set an exact quantity; quantity <= 0 removes the line. */
+/** Set an exact quantity (capped at MAX_CART_QUANTITY); quantity <= 0 removes the line. */
 export function setCartItemQuantity(items, productId, quantity) {
-  const nextQuantity = parseInt(quantity, 10);
+  const nextQuantity = Math.min(MAX_CART_QUANTITY, parseInt(quantity, 10) || 0);
   return dedupeCartItems(normalizeCartItems(items))
     .map((item) =>
       sameCartProduct(item.productId, productId)

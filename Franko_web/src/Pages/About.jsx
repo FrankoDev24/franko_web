@@ -20,13 +20,13 @@ export default function AboutUs() {
       icon: <Users className="w-7 h-7" />,
       title: 'Accountability',
       desc: 'Constantly pushing boundaries and improving.',
-      color: '#16a34a',
+      color: '#00914E',
     },
     {
       icon: <Heart className="w-7 h-7" />,
       title: 'Customer Satisfaction',
       desc: 'Every decision centers on your satisfaction.',
-      color: '#dc2626',
+      color: '#BF1E30',
     },
     {
       icon: <Zap className="w-7 h-7" />,
@@ -62,17 +62,17 @@ export default function AboutUs() {
       <style>{`
        :root {
           --ab-font: 'Plus Jakarta Sans', sans-serif;
-          --ab-green: #14532d;
-          --ab-green-mid: #166534;
-          --ab-green-600: #16a34a;
-          --ab-green-700: #15803d;
-          --ab-green-800: #166534;
+          --ab-green: #006738;
+          --ab-green-mid: #007A41;
+          --ab-green-600: #00914E;
+          --ab-green-700: #00874B;
+          --ab-green-800: #007A41;
           --ab-dark: #1a1a1a;
           --ab-mid: #555;
           --ab-light: #888;
           --ab-border: #e0e0e0;
           --ab-bg-subtle: #f7f7f7;
-          --ab-red: #dc2626;
+          --ab-red: #BF1E30;
           --ab-yellow: #facc15;
           --ab-yellow-light: #fde047;
           --ab-radius: 4px;
@@ -317,7 +317,7 @@ export default function AboutUs() {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: #dcfce7;
+          background: #DAFEEE;
           color: var(--ab-green-700);
           border-radius: 100px;
           padding: 5px 14px;
@@ -429,8 +429,8 @@ export default function AboutUs() {
           margin-bottom: 20px;
         }
 
-        .ab-mv-icon-green { background: #dcfce7; color: var(--ab-green-600); }
-        .ab-mv-icon-red { background: #fee2e2; color: var(--ab-red); }
+        .ab-mv-icon-green { background: #DAFEEE; color: var(--ab-green-600); }
+        .ab-mv-icon-red { background: #FFE1E5; color: var(--ab-red); }
 
         .ab-mv-title {
           font-size: 22px;
@@ -500,7 +500,7 @@ export default function AboutUs() {
           width: 48px;
           height: 48px;
           border-radius: var(--ab-radius);
-          background: #dcfce7;
+          background: #DAFEEE;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -509,7 +509,7 @@ export default function AboutUs() {
           transition: background 0.2s;
         }
         .ab-value-card:hover .ab-benefit-icon {
-          background: #bbf7d0;
+          background: #B8FADC;
         }
 
         /* ==================== CTA ==================== */
@@ -578,7 +578,7 @@ export default function AboutUs() {
 
         .ab-bg-white { background: #fff; }
         .ab-bg-subtle { background: var(--ab-bg-subtle); }
-        .ab-bg-gradient { background: linear-gradient(135deg, #f0fdf4, #eff6ff); }
+        .ab-bg-gradient { background: linear-gradient(135deg, #EFFEF7, #eff6ff); }
       `}</style>
 
       <div className="ab-root">
@@ -667,7 +667,7 @@ export default function AboutUs() {
                 <div className="ab-who-cards">
                   <div className="ab-who-card">
                     <div className="ab-who-card-icon">
-                      <Phone style={{ width: 28, height: 28, color: '#16a34a' }} />
+                      <Phone style={{ width: 28, height: 28, color: '#00914E' }} />
                     </div>
                     <div className="ab-who-card-title">Mobile Phones</div>
                     <div className="ab-who-card-desc">Latest smartphones</div>
@@ -688,7 +688,7 @@ export default function AboutUs() {
                   </div>
                   <div className="ab-who-card">
                     <div className="ab-who-card-icon">
-                      <Headphones style={{ width: 28, height: 28, color: '#dc2626' }} />
+                      <Headphones style={{ width: 28, height: 28, color: '#BF1E30' }} />
                     </div>
                     <div className="ab-who-card-title">Accessories</div>
                     <div className="ab-who-card-desc">All your needs</div>

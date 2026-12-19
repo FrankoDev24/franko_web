@@ -4,6 +4,7 @@ import { createReadCache } from './readCache.mjs';
 const cache = createReadCache();
 const endpoints = new Set([
   '/Product/Product-Get', '/Product/Product-Get-by-Category',
+  '/Product/Product-Get-Paginated',
   '/Product/Product-Get-by-Brand', '/Product/Product-Get-by-ShowRoom',
   '/Product/Product-Get-by-ShowRoom_RecordNumber', '/Category/Category-Get',
   '/Brand/Get-Brand', '/ShowRoom/Get-ShowRoom', '/ShowRoom/Get-HomePageShowRoom',

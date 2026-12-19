@@ -14,7 +14,14 @@ export const fetchShowrooms = createAsyncThunk(
       const response = await publicGet('/', {
         params: { endpoint: '/ShowRoom/Get-ShowRoom' },
       });
-      return response.data;
+      // Always yield a plain array: some responses wrap the list in an
+      // envelope ({ data }) and a non-array here white-screens pages that
+      // call `.find`/`.map` on it.
+      const data = response?.data;
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.data)) return data.data;
+      if (Array.isArray(data?.Data)) return data.Data;
+      return [];
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch showrooms');
     }
@@ -103,7 +110,7 @@ const showroomSlice = createSlice({
       .addCase(fetchShowrooms.pending, (state) => { state.loading = true; })
       .addCase(fetchShowrooms.fulfilled, (state, action) => {
         state.loading = false;
-        state.showrooms = action.payload;
+        state.showrooms = Array.isArray(action.payload) ? action.payload : [];
       })
       .addCase(fetchShowrooms.rejected, (state, action) => {
         state.loading = false;

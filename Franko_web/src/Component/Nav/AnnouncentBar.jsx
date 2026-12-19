@@ -16,10 +16,10 @@ const SLIDE_SECONDS = 4.5;
 
 // Palette sampled from the supplied JPEG artwork (green, red, gold, white, charcoal).
 const COLORS = {
-  green: "#006830",
-  greenDark: "#005A2B",
-  greenLight: "#007A3D",
-  red: "#E81820",
+  green: "#006738",
+  greenDark: "#004727",
+  greenLight: "#006738",
+  red: "#BF1E30",
   gold: "#F8C050",
   goldLight: "#FFD77A",
   white: "#FFFFFF",
@@ -86,7 +86,7 @@ const CSS = `
 .fk-root{font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
 .fk-bg{background:linear-gradient(105deg,${COLORS.greenDark} 0%,${COLORS.green} 52%,${COLORS.greenLight} 100%)}
 .fk-text{text-shadow:1px 1px 0 rgba(0,0,0,.62),2px 2px 0 rgba(0,0,0,.38),0 4px 8px rgba(0,0,0,.4)}
-.fk-text [data-hl]{text-shadow:1px 1px 0 #9c1016,2px 2px 0 #650a0e,0 4px 8px rgba(0,0,0,.45)}
+.fk-text [data-hl]{text-shadow:1px 1px 0 #8F1624,2px 2px 0 #5C0E18,0 4px 8px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){.fk-root *{scroll-behavior:auto!important}}
 `;
 
@@ -268,9 +268,9 @@ const Contact = ({ onOpenCallModal }) => (
       <span className="fk-text hidden text-[11px] font-black uppercase tracking-[.12em] text-white sm:inline lg:hidden xl:inline">Need help?</span>
       <button type="button" onClick={onOpenCallModal} aria-label="Call Franko — choose a phone number" className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white text-[#181818] shadow transition-transform hover:-translate-y-px hover:scale-105 active:scale-95 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-3 lg:h-[30px] lg:w-[30px] xl:hidden"><Icon name="phone" size={14} strokeWidth={2.6} /></button>
       <div className="hidden h-8 items-center whitespace-nowrap rounded-full bg-white px-3.5 text-sm font-black text-[#181818] shadow xl:inline-flex">
-        <a href={CALL_NUMBERS[0].href} aria-label={`Call Franko on ${CALL_NUMBERS[0].display}`} className="inline-flex h-full items-center gap-1.5 tabular-nums hover:text-[#E81820]"><Icon name="phone" size={14} />{CALL_NUMBERS[0].display}</a>
+        <a href={CALL_NUMBERS[0].href} aria-label={`Call Franko on ${CALL_NUMBERS[0].display}`} className="inline-flex h-full items-center gap-1.5 tabular-nums hover:text-[#BF1E30]"><Icon name="phone" size={14} />{CALL_NUMBERS[0].display}</a>
         <span className="mx-1.5 text-black/35" aria-hidden="true">/</span>
-        <a href={CALL_NUMBERS[1].href} aria-label={`Call Franko on ${CALL_NUMBERS[1].display}`} className="inline-flex h-full items-center tabular-nums hover:text-[#E81820]">{CALL_NUMBERS[1].display}</a>
+        <a href={CALL_NUMBERS[1].href} aria-label={`Call Franko on ${CALL_NUMBERS[1].display}`} className="inline-flex h-full items-center tabular-nums hover:text-[#BF1E30]">{CALL_NUMBERS[1].display}</a>
       </div>
       <a href="https://wa.me/233503607980" target="_blank" rel="noopener noreferrer" aria-label="Chat with Franko on WhatsApp, 050 360 7980" className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#128C7E] text-white shadow ring-1 ring-white/30 transition-transform hover:-translate-y-px hover:scale-105 active:scale-95 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-3 xl:w-auto xl:px-3.5"><WhatsAppIcon /><span className="hidden tabular-nums xl:inline">050 360 7980</span></a>
     </div>

@@ -59,13 +59,13 @@ function Terms() {
 
         .tm-root {
           min-height: 100vh;
-          background: #f8faf9;
+          background: #F8FAF9;
         }
 
         /* ========== HERO ========== */
         .tm-hero {
           position: relative;
-          background: linear-gradient(135deg, #166534 0%, #15803d 50%, #16a34a 100%);
+          background: linear-gradient(135deg, #007A41 0%, #00874B 50%, #00914E 100%);
           overflow: hidden;
         }
 
@@ -177,11 +177,11 @@ function Terms() {
           .tm-breadcrumb { padding: 14px 40px; }
         }
         .tm-breadcrumb a {
-          color: #166534;
+          color: #007A41;
           text-decoration: none;
           transition: color 0.15s;
         }
-        .tm-breadcrumb a:hover { color: #14532d; }
+        .tm-breadcrumb a:hover { color: #006738; }
 
         /* ========== MAIN ========== */
         .tm-main {
@@ -207,7 +207,7 @@ function Terms() {
 
         .tm-accent-top {
           height: 3px;
-          background: linear-gradient(90deg, #166534, #22c55e, #166534);
+          background: linear-gradient(90deg, #007A41, #00A057, #007A41);
         }
 
         /* ========== POLICY NOTICE ========== */
@@ -216,8 +216,8 @@ function Terms() {
           align-items: flex-start;
           gap: 12px;
           padding: 16px 18px;
-          background: #f0fdf4;
-          border: 1px solid #bbf7d0;
+          background: #EFFEF7;
+          border: 1px solid #B8FADC;
           border-radius: 10px;
           margin-bottom: 28px;
         }
@@ -225,7 +225,7 @@ function Terms() {
         .tm-notice-icon {
           width: 20px;
           height: 20px;
-          color: #166534;
+          color: #007A41;
           flex-shrink: 0;
           margin-top: 1px;
         }
@@ -240,9 +240,9 @@ function Terms() {
 
         .tm-notice-highlight {
           font-weight: 800;
-          color: #dc2626;
-          background: #fef2f2;
-          border: 1px solid #fecaca;
+          color: #BF1E30;
+          background: #FEF2F3;
+          border: 1px solid #FFC9CF;
           padding: 2px 8px;
           border-radius: 4px;
           font-size: 12px;
@@ -370,7 +370,7 @@ function Terms() {
 
         /* ========== CONTACT CTA ========== */
         .tm-cta {
-          background: #f8faf9;
+          background: #F8FAF9;
           border: 1px solid #e5e7eb;
           border-radius: 10px;
           padding: 24px 20px;
@@ -398,7 +398,7 @@ function Terms() {
           align-items: center;
           gap: 8px;
           padding: 10px 22px;
-          background: #166534;
+          background: #007A41;
           color: #fff;
           border: none;
           border-radius: 8px;
@@ -409,7 +409,7 @@ function Terms() {
           letter-spacing: 0.01em;
         }
         .tm-cta-btn:hover {
-          background: #14532d;
+          background: #006738;
           transform: translateY(-1px);
           box-shadow: 0 4px 14px rgba(22,101,52,0.3);
         }
@@ -450,7 +450,7 @@ function Terms() {
               <FileText style={{ width: 12, height: 12 }} />
               Terms & Policies
             </div>
-            <img src={logo} alt="Franko Trading" className="tm-hero-logo" />
+            <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="tm-hero-logo" />
             <h1 className="tm-hero-title">Franko Trading Limited</h1>
             <p className="tm-hero-desc">
               Your trusted partner in electronics. Review our terms and policies
@@ -492,10 +492,10 @@ function Terms() {
               <div className="tm-section-header">
                 <div
                   className="tm-section-icon-wrap"
-                  style={{ background: "#f0fdf4" }}
+                  style={{ background: "#EFFEF7" }}
                 >
                   <CheckCircle
-                    style={{ width: 18, height: 18, color: "#166534" }}
+                    style={{ width: 18, height: 18, color: "#007A41" }}
                   />
                 </div>
                 <h3 className="tm-section-title">
@@ -506,11 +506,11 @@ function Terms() {
               {/* Wrong Item */}
               <div
                 className="tm-policy-block"
-                style={{ borderColor: "#fecaca" }}
+                style={{ borderColor: "#FFC9CF" }}
               >
                 <div
                   className="tm-policy-header"
-                  style={{ background: "#dc2626" }}
+                  style={{ background: "#BF1E30" }}
                 >
                   <XCircle className="tm-policy-header-icon" />
                   <h4 className="tm-policy-header-title">
@@ -519,14 +519,14 @@ function Terms() {
                 </div>
                 <div
                   className="tm-policy-body"
-                  style={{ background: "#fef2f2" }}
+                  style={{ background: "#FEF2F3" }}
                 >
                   <ul className="tm-rule-list">
                     {wrongItemRules.map((rule, i) => (
                       <li className="tm-rule-item" key={i}>
                         <div
                           className="tm-rule-dot"
-                          style={{ background: "#f87171" }}
+                          style={{ background: "#FB6E7D" }}
                         />
                         <p className="tm-rule-text">{rule}</p>
                       </li>
@@ -538,11 +538,11 @@ function Terms() {
               {/* Manufacturing Defects */}
               <div
                 className="tm-policy-block"
-                style={{ borderColor: "#bbf7d0" }}
+                style={{ borderColor: "#B8FADC" }}
               >
                 <div
                   className="tm-policy-header"
-                  style={{ background: "#166534" }}
+                  style={{ background: "#007A41" }}
                 >
                   <AlertTriangle className="tm-policy-header-icon" />
                   <h4 className="tm-policy-header-title">
@@ -551,14 +551,14 @@ function Terms() {
                 </div>
                 <div
                   className="tm-policy-body"
-                  style={{ background: "#f0fdf4" }}
+                  style={{ background: "#EFFEF7" }}
                 >
                   <ul className="tm-rule-list">
                     {defectRules.map((rule, i) => (
                       <li className="tm-rule-item" key={i}>
                         <div
                           className="tm-rule-dot"
-                          style={{ background: "#4ade80" }}
+                          style={{ background: "#26B36B" }}
                         />
                         <p className="tm-rule-text">{rule}</p>
                       </li>

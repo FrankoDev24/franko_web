@@ -1,0 +1,94 @@
+[
+  {
+    "route": "/",
+    "cold": {
+      "ttfb": 5.7000000001862645,
+      "domContentLoaded": 96.5,
+      "load": 306.5,
+      "fcp": 112,
+      "lcp": 0,
+      "requests": 72,
+      "transferBytes": 0,
+      "externalBlocked": 9
+    },
+    "warm": {
+      "ttfb": 4.199999999720603,
+      "domContentLoaded": 54.39999999990687,
+      "load": 200.5,
+      "fcp": 44,
+      "lcp": 0,
+      "requests": 72,
+      "transferBytes": 0,
+      "externalBlocked": 9
+    }
+  },
+  {
+    "route": "/phones",
+    "cold": {
+      "ttfb": 4.100000000093132,
+      "domContentLoaded": 96.60000000009313,
+      "load": 340.6999999997206,
+      "fcp": 64,
+      "lcp": 0,
+      "requests": 28,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 5.7000000001862645,
+      "domContentLoaded": 66.10000000009313,
+      "load": 232.60000000009313,
+      "fcp": 56,
+      "lcp": 0,
+      "requests": 28,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  },
+  {
+    "route": "/products",
+    "cold": {
+      "ttfb": 3.7999999998137355,
+      "domContentLoaded": 109.29999999981374,
+      "load": 355.89999999990687,
+      "fcp": 64,
+      "lcp": 0,
+      "requests": 42,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 4.899999999906868,
+      "domContentLoaded": 50,
+      "load": 129.70000000018626,
+      "fcp": 40,
+      "lcp": 0,
+      "requests": 42,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  },
+  {
+    "route": "/checkout",
+    "cold": {
+      "ttfb": 4.300000000279397,
+      "domContentLoaded": 114.70000000018626,
+      "load": 509.60000000009313,
+      "fcp": 64,
+      "lcp": 0,
+      "requests": 46,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 4.5,
+      "domContentLoaded": 50.700000000186265,
+      "load": 273.90000000037253,
+      "fcp": 56,
+      "lcp": 0,
+      "requests": 45,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  }
+]

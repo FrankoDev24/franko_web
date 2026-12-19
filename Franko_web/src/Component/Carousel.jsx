@@ -70,11 +70,15 @@ export default function Carousel() {
   };
 
   const renderSplide = (isMobile) => {
-    if (!heightRatio) {
+    // Keep the static banner (with reserved aspect ratio) whenever there is
+    // nothing to slide — an empty Splide collapses and shifts the whole page.
+    if (!heightRatio || filteredAds.length === 0) {
       return (
         <img
           src={ban}
           alt="Franko Trading"
+          width={1600}
+          height={645}
           className="w-full h-full object-cover rounded-lg"
         />
       );
@@ -132,7 +136,7 @@ export default function Carousel() {
             font-size: 13px;
             font-weight: 600;
             color: #fff;
-            background: #dc2626;
+            background: #BF1E30;
             border: none;
             border-radius: 4px;
             cursor: pointer;
@@ -140,7 +144,7 @@ export default function Carousel() {
             box-shadow: 0 2px 10px rgba(220, 38, 38, 0.25);
             z-index: 12;
           }
-          .carousel-shop-btn:hover { background: #b91c1c; }
+          .carousel-shop-btn:hover { background: #A51A28; }
 
           @media (max-width: 640px) {
             .carousel-shop-btn { height: 34px; padding: 0 12px; font-size: 12px; }
@@ -202,7 +206,7 @@ export default function Carousel() {
         {/* Desktop */}
         <div className="hidden md:block w-full">
           {loading ? (
-            <img src={ban} alt="Franko Trading" className="w-full h-full object-cover rounded-lg" />
+            <img src={ban} alt="Franko Trading" width={1600} height={645} className="w-full h-full object-cover rounded-lg" />
           ) : (
             renderSplide(false)
           )}
@@ -211,7 +215,7 @@ export default function Carousel() {
         {/* Mobile */}
         <div className="md:hidden w-full relative">
           {loading ? (
-            <img src={ban} alt="Franko Trading" className="w-full h-full object-cover rounded-lg" />
+            <img src={ban} alt="Franko Trading" width={1600} height={645} className="w-full h-full object-cover rounded-lg" />
           ) : (
             renderSplide(true)
           )}

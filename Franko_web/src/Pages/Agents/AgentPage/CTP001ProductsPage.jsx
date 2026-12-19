@@ -419,7 +419,7 @@ const CTP001ProductsPage = () => {
                 {getProductName(record) || "-"}
                 {isMerged && (
                   <CheckCircleTwoTone
-                    twoToneColor="#52c41a"
+                    twoToneColor="#00914E"
                     style={{ marginLeft: 6, fontSize: 14 }}
                   />
                 )}
@@ -455,7 +455,7 @@ const CTP001ProductsPage = () => {
           const oldPrice = record?.oldPrice;
           return (
             <div>
-              <div style={{ fontWeight: 600, color: "#ff4d4f", fontSize: 15 }}>
+              <div style={{ fontWeight: 600, color: "#D6263B", fontSize: 15 }}>
                 ₵{formatPrice(price)}
               </div>
               {oldPrice > 0 && (
@@ -537,7 +537,7 @@ const CTP001ProductsPage = () => {
                   type="text"
                   icon={<ShoppingCartOutlined />}
                   disabled={!isMerged}
-                  style={{ color: isMerged ? "#52c41a" : "#d9d9d9" }}
+                  style={{ color: isMerged ? "#00914E" : "#d9d9d9" }}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (isMerged) handleOpenOrderModal(record);
@@ -606,7 +606,7 @@ const CTP001ProductsPage = () => {
           )}
         </Row>
         <div style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 28, fontWeight: 700, color: "#ff4d4f" }}>
+          <div style={{ fontSize: 28, fontWeight: 700, color: "#D6263B" }}>
             ₵{formatPrice(price)}
           </div>
         </div>
@@ -681,8 +681,8 @@ const CTP001ProductsPage = () => {
             <Statistic
               title="Linked"
               value={stats.mergedCount}
-              valueStyle={{ color: "#52c41a" }}
-              prefix={<LinkOutlined style={{ color: "#52c41a" }} />}
+              valueStyle={{ color: "#00914E" }}
+              prefix={<LinkOutlined style={{ color: "#00914E" }} />}
             />
           </Card>
         </Col>
@@ -760,7 +760,7 @@ const CTP001ProductsPage = () => {
               icon={<ShoppingCartOutlined />}
               disabled={!mergedProductMap[getProductId(selectedProduct)]}
               onClick={() => handleOpenOrderModal(selectedProduct)}
-              style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
+              style={{ backgroundColor: "#00914E", borderColor: "#00914E" }}
             >
               Place Order
             </Button>
@@ -785,7 +785,7 @@ const CTP001ProductsPage = () => {
         destroyOnClose
         title={
           <Space>
-            <LinkOutlined style={{ color: "#52c41a" }} />
+            <LinkOutlined style={{ color: "#00914E" }} />
             <span>Linked Products</span>
           </Space>
         }
@@ -928,9 +928,9 @@ const CTP001ProductsPage = () => {
                 onClick={() => setSelectedWebsiteCandidate(item.product)}
                 style={{
                   cursor: "pointer",
-                  backgroundColor: isSelected ? "#f6ffed" : "transparent",
+                  backgroundColor: isSelected ? "#EDFFF7" : "transparent",
                   borderLeft: isSelected
-                    ? "3px solid #52c41a"
+                    ? "3px solid #00914E"
                     : "3px solid transparent",
                   padding: "10px 12px",
                   transition: "all 0.2s",
@@ -967,7 +967,7 @@ const CTP001ProductsPage = () => {
                   <Col>
                     {isSelected && (
                       <CheckCircleTwoTone
-                        twoToneColor="#52c41a"
+                        twoToneColor="#00914E"
                         style={{ fontSize: 18 }}
                       />
                     )}
@@ -1020,9 +1020,9 @@ const CTP001ProductsPage = () => {
             disabled={!selectedWebsiteCandidate || isMerging || isSingleMerging}
             style={{
               backgroundColor:
-                selectedWebsiteCandidate && !isMerging ? "#52c41a" : undefined,
+                selectedWebsiteCandidate && !isMerging ? "#00914E" : undefined,
               borderColor:
-                selectedWebsiteCandidate && !isMerging ? "#52c41a" : undefined,
+                selectedWebsiteCandidate && !isMerging ? "#00914E" : undefined,
             }}
             onClick={handleConfirmMerge}
           >
@@ -1041,7 +1041,7 @@ const CTP001ProductsPage = () => {
         destroyOnClose
         title={
           <Space>
-            <ShoppingCartOutlined style={{ color: "#52c41a" }} />
+            <ShoppingCartOutlined style={{ color: "#00914E" }} />
             <span>Place Order</span>
           </Space>
         }
@@ -1241,7 +1241,7 @@ const CTP001ProductsPage = () => {
                 htmlType="submit"
                 loading={isOrdering}
                 icon={<ShoppingCartOutlined />}
-                style={{ backgroundColor: "#52c41a", borderColor: "#52c41a" }}
+                style={{ backgroundColor: "#00914E", borderColor: "#00914E" }}
                 size="large"
               >
                 Place Order

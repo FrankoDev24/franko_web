@@ -155,8 +155,8 @@ const CategoryComponent = () => {
         }
 
         .nav-button:hover {
-          background: #14532d;
-          border-color: #14532d;
+          background: #006738;
+          border-color: #006738;
           box-shadow: 0 4px 12px rgba(20, 83, 45, 0.25);
         }
 
@@ -181,7 +181,7 @@ const CategoryComponent = () => {
           content: '';
           position: absolute;
           inset: 0;
-          background: linear-gradient(135deg, #dcfce7 0%, #fff 100%);
+          background: linear-gradient(135deg, #DAFEEE 0%, #fff 100%);
           border-radius: 12px;
           opacity: 0;
           transition: opacity 0.3s ease;
@@ -214,7 +214,7 @@ const CategoryComponent = () => {
         }
 
         .category-card:hover .category-icon-wrapper {
-          border-color: #14532d;
+          border-color: #006738;
           box-shadow: 0 6px 20px rgba(20, 83, 45, 0.15);
         }
 
@@ -231,7 +231,7 @@ const CategoryComponent = () => {
         }
 
         @media (min-width: 768px) { .category-name { font-size: 14px; } }
-        .category-card:hover .category-name { color: #14532d; }
+        .category-card:hover .category-name { color: #006738; }
 
         .section-title {
           font-size: 28px;

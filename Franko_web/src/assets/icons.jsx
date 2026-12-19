@@ -25,7 +25,7 @@ export function BriefcaseIcon({ size = 24, ...p }) {
   return <svg width={size} height={size} {...base} {...p}><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>;
 }
 
-export function CheckCircleSolid({ size = 24, color = '#16a34a', ...p }) {
+export function CheckCircleSolid({ size = 24, color = '#00914E', ...p }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" {...p}>
       <path fill={color} d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm-.002-14a1.5 1.5 0 0 1 2.098 2.194l-.591.749a.5.5 0 0 1-.742 0l-1.57-1.58a.5.5 0 0 1 .706-.705l1.06 1.061 2.415-3.025a.5.5 0 0 1 .742.705l-.861 1.079a1.5 1.5 0 0 1-.144.104 1.49 1.49 0 0 1-1.225 0l-.204-.091z" />

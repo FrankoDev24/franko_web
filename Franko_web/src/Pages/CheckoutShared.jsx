@@ -106,26 +106,26 @@ const POST_OTP_PROMPT_DELAY_MS = 4000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const checkoutStyles = `
-:root{--co-green:#14532d;--co-green-mid:#166534;--co-green-600:#16a34a;--co-green-light:#dcfce7;--co-green-lighter:#f0fdf4;--co-dark:#1a1a1a;--co-mid:#555;--co-light:#888;--co-border:#e0e0e0;--co-bg:#f7f7f7;--co-red:#dc2626;--co-radius:6px;--co-radius-xl:14px}
+:root{--co-green:#006738;--co-green-mid:#007A41;--co-green-600:#00914E;--co-green-light:#DAFEEE;--co-green-lighter:#EFFEF7;--co-dark:#1a1a1a;--co-mid:#555;--co-light:#888;--co-border:#e0e0e0;--co-bg:#f7f7f7;--co-red:#BF1E30;--co-radius:6px;--co-radius-xl:14px}
 .co-root,.co-root *{box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}.co-root{min-height:100vh;background:#fff;color:var(--co-dark)}
-.co-tel{--co-green:#BB1420;--co-green-mid:#A80F1B;--co-green-600:#BB1420;--co-green-lighter:#FDF0F0;--co-green-light:#F6E3E5}.co-tel .co-page-header{background:#BB1420;color:white;padding:18px;border-radius:8px}.co-tel .co-page-count{color:#ffeaea}.co-tel .co-page-header-accent{background:#FFD400}
+.co-tel{--co-green:#A51A28;--co-green-mid:#8F1624;--co-green-600:#A51A28;--co-green-lighter:#FDF0F1;--co-green-light:#F6E3E5}.co-tel .co-page-header{background:#A51A28;color:white;padding:18px;border-radius:8px}.co-tel .co-page-count{color:#FFEAEC}.co-tel .co-page-header-accent{background:#FFD400}
 .co-container{max-width:1780px;margin:0 auto;padding:24px 16px 100px}@media(min-width:1024px){.co-container{padding:32px 40px}}
 .co-page-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--co-border)}.co-page-header-accent{width:4px;height:28px;border-radius:2px;background:var(--co-green)}.co-page-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}.co-page-count{font-size:13px;color:var(--co-light);margin:4px 0 0}.co-page-header-line{display:none;flex:1;height:1px;background:var(--co-border)}@media(min-width:768px){.co-page-header-line{display:block}}
 .co-layout{display:flex;flex-direction:column;gap:20px}@media(min-width:1024px){.co-layout{flex-direction:row;gap:24px}}.co-sidebar{flex-shrink:0}@media(min-width:1024px){.co-sidebar{width:420px}}.co-main{flex:1;min-width:0}
 .co-card{background:#fff;border:1px solid var(--co-border);border-radius:var(--co-radius);overflow:hidden}.co-card-header{padding:16px 20px;border-bottom:1px solid #f0f0f0}.co-card-title{font-size:16px;font-weight:800;margin:0}.co-card-body{padding:16px 20px}.co-section-accent{display:flex;gap:4px;margin-top:8px}.co-section-accent-bar{height:2px;width:32px;background:var(--co-green-600)}.co-section-accent-line{height:2px;flex:1;background:#f0f0f0}
-.co-auth-banner,.co-warning-banner,.co-lock-banner,.co-agent-banner{display:flex;gap:12px;padding:12px 14px;border-radius:10px;margin-bottom:16px}.co-auth-banner{background:#f0fdf4;border:1px solid #bbf7d0}.co-lock-banner{background:var(--co-green-lighter);border:1.5px solid var(--co-green-light);align-items:flex-start}.co-lock-banner p{font-size:12px;font-weight:600;color:var(--co-green);margin:0;line-height:1.5}.co-lock-banner strong{font-weight:900}
+.co-auth-banner,.co-warning-banner,.co-lock-banner,.co-agent-banner{display:flex;gap:12px;padding:12px 14px;border-radius:10px;margin-bottom:16px}.co-auth-banner{background:#EFFEF7;border:1px solid #B8FADC}.co-lock-banner{background:var(--co-green-lighter);border:1.5px solid var(--co-green-light);align-items:flex-start}.co-lock-banner p{font-size:12px;font-weight:600;color:var(--co-green);margin:0;line-height:1.5}.co-lock-banner strong{font-weight:900}
 .co-agent-banner{background:#eff6ff;border:1.5px solid #bfdbfe;align-items:flex-start}.co-agent-banner p{font-size:12px;font-weight:600;color:#1e40af;margin:0;line-height:1.5}.co-agent-banner strong{font-weight:900}
-.co-auth-banner-icon{width:36px;height:36px;border-radius:8px;background:#fff;border:1px solid #bbf7d0;display:grid;place-items:center;flex-shrink:0}.co-auth-banner-copy{flex:1}.co-auth-banner-title{font-size:13px;font-weight:800;color:var(--co-green);margin:0 0 3px}.co-auth-banner-desc{font-size:12px;color:#166534;margin:0;line-height:1.45}.co-auth-banner-btn{margin-top:8px;border:0;background:var(--co-green);color:#fff;border-radius:var(--co-radius);padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.co-auth-banner-icon{width:36px;height:36px;border-radius:8px;background:#fff;border:1px solid #B8FADC;display:grid;place-items:center;flex-shrink:0}.co-auth-banner-copy{flex:1}.co-auth-banner-title{font-size:13px;font-weight:800;color:var(--co-green);margin:0 0 3px}.co-auth-banner-desc{font-size:12px;color:#007A41;margin:0;line-height:1.45}.co-auth-banner-btn{margin-top:8px;border:0;background:var(--co-green);color:#fff;border-radius:var(--co-radius);padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .co-toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--co-bg);border:1px solid var(--co-border);border-radius:10px;cursor:pointer;margin-bottom:16px}.co-toggle-left{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--co-mid)}.co-toggle-track{width:40px;height:22px;border-radius:11px;padding:2px;transition:background .2s;flex-shrink:0}.co-toggle-track-off{background:#d1d5db}.co-toggle-track-on{background:var(--co-green-600)}.co-toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .2s}.co-toggle-knob-on{transform:translateX(18px)}.co-warning-banner{background:#fffbeb;border:1px solid #fde68a;align-items:flex-start}.co-warning-banner p{font-size:12px;font-weight:600;color:#92400e;margin:0;line-height:1.5}
 .co-items-list{max-height:380px;overflow-y:auto;padding-right:4px}.co-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #f5f5f5}.co-item:last-child{border-bottom:0}.co-item-left{display:flex;gap:12px;flex:1;min-width:0}.co-item-img,.co-item-img-placeholder{width:56px;height:56px;border-radius:var(--co-radius);object-fit:cover;border:1px solid #f0f0f0;flex-shrink:0}.co-item-img-placeholder{display:flex;align-items:center;justify-content:center;background:var(--co-bg);font-size:10px;color:var(--co-light)}.co-item-info{flex:1;min-width:0}.co-item-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 2px}.co-item-unit{font-size:12px;color:var(--co-light);margin:0}.co-item-qty{display:inline-flex;margin-top:4px;padding:2px 8px;border-radius:100px;background:var(--co-green-lighter);font-size:11px;font-weight:700;color:var(--co-green)}.co-item-price{font-size:14px;font-weight:900;flex-shrink:0}
-.co-totals{padding-top:16px;border-top:1px solid var(--co-border)}.co-total-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:14px}.co-total-row-label{color:var(--co-mid)}.co-total-row-value{font-weight:700}.co-total-row-free{font-weight:700;color:var(--co-green-600)}.co-total-row-warning{font-weight:600;color:#d97706}.co-service-charge{display:flex;justify-content:space-between;padding:8px 12px;background:#eff6ff;border-radius:var(--co-radius);margin:8px 0}.co-service-charge span{font-size:13px;font-weight:600;color:#1e40af}.co-grand-total{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#fef2f2,#fff7ed);border-radius:var(--co-radius);margin-top:8px;border:1px solid #fecaca}.co-grand-total-label,.co-grand-total-value{font-weight:900;color:var(--co-red)}.co-grand-total-value{font-size:18px}.co-charge-note{font-size:11px;color:var(--co-light);text-align:center;font-style:italic;margin-top:6px}
+.co-totals{padding-top:16px;border-top:1px solid var(--co-border)}.co-total-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:14px}.co-total-row-label{color:var(--co-mid)}.co-total-row-value{font-weight:700}.co-total-row-free{font-weight:700;color:var(--co-green-600)}.co-total-row-warning{font-weight:600;color:#d97706}.co-service-charge{display:flex;justify-content:space-between;padding:8px 12px;background:#eff6ff;border-radius:var(--co-radius);margin:8px 0}.co-service-charge span{font-size:13px;font-weight:600;color:#1e40af}.co-grand-total{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#FEF2F3,#fff7ed);border-radius:var(--co-radius);margin-top:8px;border:1px solid #FFC9CF}.co-grand-total-label,.co-grand-total-value{font-weight:900;color:var(--co-red)}.co-grand-total-value{font-size:18px}.co-charge-note{font-size:11px;color:var(--co-light);text-align:center;font-style:italic;margin-top:6px}
 .co-payment-section{margin-top:20px}.co-payment-title{font-size:14px;font-weight:800;margin:0 0 12px}.co-payment-options{display:flex;flex-direction:column;gap:8px}.co-payment-option{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--co-border);border-radius:10px;cursor:pointer;background:#fff}.co-payment-option-active{border-color:var(--co-green-600)!important;background:var(--co-green-lighter)!important}.co-payment-option-text{font-size:14px;font-weight:600;color:var(--co-mid)}
-.co-momo-box{margin-top:12px;padding:14px 16px;border:1.5px solid var(--co-green-light);background:var(--co-green-lighter);border-radius:10px;display:flex;flex-direction:column;gap:10px}.co-momo-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.co-momo-box-label{font-size:13px;font-weight:800;color:var(--co-dark)}.co-momo-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.co-badge-verified{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534;padding:3px 9px;border-radius:100px;border:1px solid #86efac}.co-badge-unverified{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:100px;border:1px solid #fcd34d}.co-badge-net{font-size:11px;font-weight:700;background:#fff;color:var(--co-green);padding:3px 9px;border-radius:100px;border:1px solid var(--co-green-light)}.co-momo-input-row{display:flex;gap:8px;align-items:center}.co-momo-hint{font-size:12px;color:var(--co-mid);margin:0;line-height:1.45}.co-momo-hint-err{font-size:12px;color:var(--co-red);font-weight:600;margin:0}.co-otp-input{text-align:center;font-size:24px!important;font-weight:800!important;letter-spacing:.35em;padding:10px 12px!important}.co-otp-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.co-otp-link{background:none;border:0;color:var(--co-green);font-size:12px;font-weight:700;cursor:pointer;padding:4px 0}.co-otp-link:disabled{color:#9ca3af;cursor:not-allowed}
-.co-btn-primary,.co-btn-danger,.co-btn-secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}.co-btn-primary{padding:14px;background:var(--co-green);color:#fff;border:0;font-size:15px}.co-btn-primary:hover{background:var(--co-green-mid)}.co-btn-primary:disabled{background:#d1d5db;cursor:not-allowed}.co-btn-danger{padding:12px;background:#fff;color:var(--co-red);border:1px solid #fecaca;font-size:14px}.co-btn-danger:hover{background:#fef2f2}.co-btn-secondary{padding:9px 12px;background:#fff;color:var(--co-dark);border:1px solid var(--co-border);font-size:12px}.co-btn-secondary:hover{background:var(--co-bg)}.co-sticky-bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--co-border);padding:12px 16px;z-index:40;box-shadow:0 -2px 12px #0001;display:block}@media(min-width:1024px){.co-sticky-bottom{display:none}}.co-desktop-btn{display:none;margin-top:20px}@media(min-width:1024px){.co-desktop-btn{display:block}}
+.co-momo-box{margin-top:12px;padding:14px 16px;border:1.5px solid var(--co-green-light);background:var(--co-green-lighter);border-radius:10px;display:flex;flex-direction:column;gap:10px}.co-momo-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.co-momo-box-label{font-size:13px;font-weight:800;color:var(--co-dark)}.co-momo-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.co-badge-verified{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#DAFEEE;color:#007A41;padding:3px 9px;border-radius:100px;border:1px solid #5EC98F}.co-badge-unverified{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;padding:3px 9px;border-radius:100px;border:1px solid #fcd34d}.co-badge-net{font-size:11px;font-weight:700;background:#fff;color:var(--co-green);padding:3px 9px;border-radius:100px;border:1px solid var(--co-green-light)}.co-momo-input-row{display:flex;gap:8px;align-items:center}.co-momo-hint{font-size:12px;color:var(--co-mid);margin:0;line-height:1.45}.co-momo-hint-err{font-size:12px;color:var(--co-red);font-weight:600;margin:0}.co-otp-input{text-align:center;font-size:24px!important;font-weight:800!important;letter-spacing:.35em;padding:10px 12px!important}.co-otp-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.co-otp-link{background:none;border:0;color:var(--co-green);font-size:12px;font-weight:700;cursor:pointer;padding:4px 0}.co-otp-link:disabled{color:#9ca3af;cursor:not-allowed}
+.co-btn-primary,.co-btn-danger,.co-btn-secondary{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}.co-btn-primary{padding:14px;background:var(--co-green);color:#fff;border:0;font-size:15px}.co-btn-primary:hover{background:var(--co-green-mid)}.co-btn-primary:disabled{background:#d1d5db;cursor:not-allowed}.co-btn-danger{padding:12px;background:#fff;color:var(--co-red);border:1px solid #FFC9CF;font-size:14px}.co-btn-danger:hover{background:#FEF2F3}.co-btn-secondary{padding:9px 12px;background:#fff;color:var(--co-dark);border:1px solid var(--co-border);font-size:12px}.co-btn-secondary:hover{background:var(--co-bg)}.co-sticky-bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--co-border);padding:12px 16px;z-index:40;box-shadow:0 -2px 12px #0001;display:block}@media(min-width:1024px){.co-sticky-bottom{display:none}}.co-desktop-btn{display:none;margin-top:20px}@media(min-width:1024px){.co-desktop-btn{display:block}}
 .co-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px;min-height:400px}.co-empty-icon{width:72px;height:72px;border-radius:50%;background:var(--co-bg);display:grid;place-items:center;margin-bottom:16px;border:1px solid var(--co-border)}.co-empty-title{font-size:22px;font-weight:800;margin-bottom:8px}.co-empty-desc{font-size:14px;color:var(--co-light);margin-bottom:24px}
 .co-loading-overlay{position:fixed;inset:0;background:#0008;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10000}.co-loading-card{background:#fff;border-radius:var(--co-radius-xl);padding:32px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 20px 60px #0003}.co-spinner{width:40px;height:40px;border:4px solid var(--co-green-light);border-top-color:var(--co-green-600);border-radius:50%;animation:co-spin .8s linear infinite}@keyframes co-spin{to{transform:rotate(360deg)}}.co-loading-text{font-size:15px;font-weight:700;color:var(--co-mid)}
-.pm-modal-wrap{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}.pm-header-compact{background:linear-gradient(135deg,#0d3d20,#14532d 50%,#166534);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}.co-tel .pm-header-compact{background:linear-gradient(135deg,#8f0c16,#BB1420 55%,#A80F1B)}.pm-header-left{display:flex;align-items:center;gap:10px}.pm-logo-small{height:28px;object-fit:contain;filter:brightness(0) invert(1)}.pm-company-small{font-size:10px;font-weight:700;color:#ffffff80;text-transform:uppercase;margin:0}.pm-ref-small{font-size:10px;color:#ffffff99;margin:3px 0 0}.pm-header-right{text-align:right}.pm-amount-label-small{font-size:9px;font-weight:700;color:#ffffff80;text-transform:uppercase;margin:0}.pm-amount-value-small{font-size:24px;font-weight:900;color:#fff;margin:0}.pm-body{padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;overflow-y:auto}.pm-field{border:1.5px solid #e5e7eb;border-radius:10px;overflow:hidden}.pm-field-header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#f9fafb;border-bottom:1px solid #f0f0f0}.pm-field-step-num{width:20px;height:20px;background:var(--co-green);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900}.pm-field-label{font-size:12px;font-weight:800}.pm-field-body{padding:12px}.pm-account-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;font-size:12px;font-weight:700}.pm-account-checking{background:#fffbeb;border:1px solid #fde68a;color:#d97706}.pm-account-valid{background:#f0fdf4;border:1.5px solid #86efac;color:#166534}.pm-account-invalid{background:#fef2f2;border:1.5px solid #fecaca;color:#b91c1c}.pm-networks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pm-network-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;border:2px solid #e5e7eb;border-radius:8px;background:#fff;min-height:56px;cursor:pointer;transition:.15s;font-family:inherit;width:100%}.pm-network-tile:hover{border-color:#9ca3af}.pm-network-tile:disabled{cursor:not-allowed}.pm-network-logo{width:36px;height:36px;object-fit:contain;border-radius:6px}.pm-network-name{font-size:13px;font-weight:800;margin:0;color:var(--co-dark)}.pm-network-sub{font-size:10px;color:var(--co-light);margin:2px 0 0}.pm-security{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:600;color:#6b7280;padding:7px;background:#f9fafb;border-radius:6px}
-.pm-pending-anim{position:relative;width:78px;height:78px}.pm-pending-ring-outer,.pm-pending-ring-spin{position:absolute;inset:0;border-radius:50%}.pm-pending-ring-outer{border:3px solid #dcfce7}.pm-pending-ring-spin{border:3px solid transparent;border-top-color:var(--co-green-600);animation:co-spin 1s linear infinite}.pm-pending-ring-inner{position:absolute;inset:9px;border:2px solid #f0fdf4;border-radius:50%;display:grid;place-items:center;background:#dcfce7}.co-guide-steps-wrap{background:#fff;border:1px solid #f0f0f0;border-radius:var(--co-radius);overflow:hidden}.co-guide-steps-header{padding:10px 14px;border-bottom:1px solid #f5f5f5}.co-guide-steps-body{padding:14px;max-height:280px;overflow:auto}.co-guide-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.co-guide-step-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900;flex-shrink:0}.co-guide-step-text{font-size:13px;color:var(--co-mid);margin:3px 0 0;line-height:1.4}
+.pm-modal-wrap{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}.pm-header-compact{background:linear-gradient(135deg,#004727,#006738 50%,#007A41);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}.co-tel .pm-header-compact{background:linear-gradient(135deg,#75121E,#A51A28 55%,#8F1624)}.pm-header-left{display:flex;align-items:center;gap:10px}.pm-logo-small{height:28px;object-fit:contain;filter:brightness(0) invert(1)}.pm-company-small{font-size:10px;font-weight:700;color:#ffffff80;text-transform:uppercase;margin:0}.pm-ref-small{font-size:10px;color:#ffffff99;margin:3px 0 0}.pm-header-right{text-align:right}.pm-amount-label-small{font-size:9px;font-weight:700;color:#ffffff80;text-transform:uppercase;margin:0}.pm-amount-value-small{font-size:24px;font-weight:900;color:#fff;margin:0}.pm-body{padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;overflow-y:auto}.pm-field{border:1.5px solid #e5e7eb;border-radius:10px;overflow:hidden}.pm-field-header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#f9fafb;border-bottom:1px solid #f0f0f0}.pm-field-step-num{width:20px;height:20px;background:var(--co-green);color:#fff;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900}.pm-field-label{font-size:12px;font-weight:800}.pm-field-body{padding:12px}.pm-account-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;font-size:12px;font-weight:700}.pm-account-checking{background:#fffbeb;border:1px solid #fde68a;color:#d97706}.pm-account-valid{background:#EFFEF7;border:1.5px solid #5EC98F;color:#007A41}.pm-account-invalid{background:#FEF2F3;border:1.5px solid #FFC9CF;color:#A51A28}.pm-networks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pm-network-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;border:2px solid #e5e7eb;border-radius:8px;background:#fff;min-height:56px;cursor:pointer;transition:.15s;font-family:inherit;width:100%}.pm-network-tile:hover{border-color:#9ca3af}.pm-network-tile:disabled{cursor:not-allowed}.pm-network-logo{width:36px;height:36px;object-fit:contain;border-radius:6px}.pm-network-name{font-size:13px;font-weight:800;margin:0;color:var(--co-dark)}.pm-network-sub{font-size:10px;color:var(--co-light);margin:2px 0 0}.pm-security{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:600;color:#6b7280;padding:7px;background:#f9fafb;border-radius:6px}
+.pm-pending-anim{position:relative;width:78px;height:78px}.pm-pending-ring-outer,.pm-pending-ring-spin{position:absolute;inset:0;border-radius:50%}.pm-pending-ring-outer{border:3px solid #DAFEEE}.pm-pending-ring-spin{border:3px solid transparent;border-top-color:var(--co-green-600);animation:co-spin 1s linear infinite}.pm-pending-ring-inner{position:absolute;inset:9px;border:2px solid #EFFEF7;border-radius:50%;display:grid;place-items:center;background:#DAFEEE}.co-guide-steps-wrap{background:#fff;border:1px solid #f0f0f0;border-radius:var(--co-radius);overflow:hidden}.co-guide-steps-header{padding:10px 14px;border-bottom:1px solid #f5f5f5}.co-guide-steps-body{padding:14px;max-height:280px;overflow:auto}.co-guide-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.co-guide-step-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900;flex-shrink:0}.co-guide-step-text{font-size:13px;color:var(--co-mid);margin:3px 0 0;line-height:1.4}
 
 /* Auto-recheck countdown strip (Approve-payment modal) */
 .co-autocheck{display:flex;align-items:center;justify-content:center;gap:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:600;color:#92400e;line-height:1.45}
@@ -136,13 +136,13 @@ const checkoutStyles = `
 @media (prefers-reduced-motion:reduce){.co-autocheck-dot,.co-autocheck-spinner{animation:none!important}}
 
 /* ── Customer-service support modal (MoMo ValidateCart failure) ── */
-.co-support-phone{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px 16px;text-decoration:none}
-.co-support-phone-num{font-size:20px;font-weight:900;color:#14532d;letter-spacing:.02em}
+.co-support-phone{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid #B8FADC;border-radius:10px;padding:12px 16px;text-decoration:none}
+.co-support-phone-num{font-size:20px;font-weight:900;color:#006738;letter-spacing:.02em}
 .co-support-actions{display:flex;flex-direction:column;gap:8px;width:100%}
-.co-btn-call{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#14532d;color:#fff;border:0;font-size:14px;text-decoration:none}
-.co-btn-call:hover{background:#166534}
-.co-btn-contact{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#fff;color:#14532d;border:1.5px solid #14532d;font-size:14px}
-.co-btn-contact:hover{background:#f0fdf4}
+.co-btn-call{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#006738;color:#fff;border:0;font-size:14px;text-decoration:none}
+.co-btn-call:hover{background:#007A41}
+.co-btn-contact{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;padding:13px;background:#fff;color:#006738;border:1.5px solid #006738;font-size:14px}
+.co-btn-contact:hover{background:#EFFEF7}
 `;
 
 export default function CheckoutShared({ telecel = false }) {
@@ -967,7 +967,7 @@ export default function CheckoutShared({ telecel = false }) {
 
 const netTiles = [
   { value: 'mtn', logo: mtnLogo, name: 'MTN MoMo',  bg: '#fffbeb', border: '#fbbf24', color: '#d97706' },
-  { value: 'vodafone', logo: vodafoneLogo, name: 'Telecel Cash',  bg: '#fff1f2', border: '#fda4af', color: '#e11d48' },
+  { value: 'vodafone', logo: vodafoneLogo, name: 'Telecel Cash',  bg: '#FFF1F3', border: '#FFA2AC', color: '#BF1E30' },
   { value: 'airteltigo', logo: airteltigoLogo, name: 'AT Money', bg: '#eff6ff', border: '#93c5fd', color: '#2563eb' },
 ];
 
@@ -1073,7 +1073,7 @@ function CheckoutView({ flow }) {
                   <div className="co-card-body">
                     {!loggedIn && (
                       <div className="co-auth-banner">
-                        <div className="co-auth-banner-icon"><LockClosedIcon style={{ width: 18, height: 18, color: '#14532d' }} /></div>
+                        <div className="co-auth-banner-icon"><LockClosedIcon style={{ width: 18, height: 18, color: '#006738' }} /></div>
                         <div className="co-auth-banner-copy">
                           <p className="co-auth-banner-title">Register to place this order</p>
                           <p className="co-auth-banner-desc">No customer account is signed in. You’ll be asked to register or sign in before the order can be placed.</p>
@@ -1142,7 +1142,7 @@ function CheckoutView({ flow }) {
                           <div className="co-item-left">
                             <div>
                               {productImage(item) ? (
-                                <img src={productImage(item)} alt="Product" className="co-item-img" onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }} />
+                                <img loading="lazy" decoding="async" src={productImage(item)} alt="Product" className="co-item-img" onError={e => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling.style.display = 'flex'; }} />
                               ) : null}
                               <div className="co-item-img-placeholder" style={productImage(item) ? { display: 'none' } : {}}>No Image</div>
                             </div>
@@ -1251,7 +1251,7 @@ function CheckoutView({ flow }) {
           <div className="pm-modal-wrap">
             <div className="pm-header-compact">
               <div className="pm-header-left">
-                <img src={frankoLogo} alt="Franko" className="pm-logo-small" />
+                <img loading="lazy" decoding="async" src={frankoLogo} alt="Franko" className="pm-logo-small" />
                 <div>
                   <p className="pm-company-small">Franko Trading</p>
                   <p className="pm-ref-small">{orderId}</p>
@@ -1279,13 +1279,13 @@ function CheckoutView({ flow }) {
                     value={number}
                     onChange={e => setMomoNumber(e.target.value)}
                     placeholder={telecel ? 'Enter Telecel Cash number' : 'Enter MoMo number'}
-                    prefix={<PhoneIcon style={{ width: 16, height: 16, color: '#14532d' }} />}
+                    prefix={<PhoneIcon style={{ width: 16, height: 16, color: '#006738' }} />}
                     size="large"
                     disabled={busy || otpBusy}
                     style={{ fontWeight: 700, color: '#111827' }}
                   />
                   {String(number || '').trim() && !normalizedMomoMsisdn && (
-                    <div style={{ fontSize: 11, color: '#dc2626', fontWeight: 600, marginTop: 5 }}>
+                    <div style={{ fontSize: 11, color: '#BF1E30', fontWeight: 600, marginTop: 5 }}>
                       Enter a valid 10-digit Ghana Mobile Money number (MTN, Telecel, or AT).
                     </div>
                   )}
@@ -1315,7 +1315,7 @@ function CheckoutView({ flow }) {
                             opacity: isSelected ? 1 : 0.72,
                           }}
                         >
-                          <img src={n.logo} alt={n.name} className="pm-network-logo" />
+                          <img loading="lazy" decoding="async" src={n.logo} alt={n.name} className="pm-network-logo" />
                           <div>
                             <p className="pm-network-name">{n.name}</p>
                             <p className="pm-network-sub">{isSelected ? 'Selected' : n.sub}</p>
@@ -1351,7 +1351,7 @@ function CheckoutView({ flow }) {
                             href={customerServiceTel}
                             onClick={e => openPhoneCall(customerServiceTel, e)}
                             aria-label={`Call ${customerServiceDisplay}`}
-                            style={{ color: '#14532d', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
+                            style={{ color: '#006738', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
                           >
                             {customerServiceDisplay}
                           </a>{' '}
@@ -1360,7 +1360,7 @@ function CheckoutView({ flow }) {
                             href={SECONDARY_SUPPORT_TEL}
                             onClick={e => openPhoneCall(SECONDARY_SUPPORT_TEL, e)}
                             aria-label={`Call ${SECONDARY_SUPPORT_DISPLAY}`}
-                            style={{ color: '#14532d', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
+                            style={{ color: '#006738', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer' }}
                           >
                             {SECONDARY_SUPPORT_DISPLAY}
                           </a>
@@ -1379,7 +1379,7 @@ function CheckoutView({ flow }) {
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 5,
-                          background: '#14532d',
+                          background: '#006738',
                           color: '#fff',
                           padding: '6px 12px',
                           borderRadius: 6,
@@ -1401,8 +1401,8 @@ function CheckoutView({ flow }) {
                           alignItems: 'center',
                           gap: 5,
                           background: '#fff',
-                          color: '#14532d',
-                          border: '1px solid #bbf7d0',
+                          color: '#006738',
+                          border: '1px solid #B8FADC',
                           padding: '6px 10px',
                           borderRadius: 6,
                           fontSize: 12,
@@ -1417,7 +1417,7 @@ function CheckoutView({ flow }) {
                       <button
                         type="button"
                         className="co-otp-link"
-                        style={{ color: '#991b1b', textDecoration: 'underline', fontSize: 12 }}
+                        style={{ color: '#8F1624', textDecoration: 'underline', fontSize: 12 }}
                         onClick={() => goToContactUs('checkout-payment-failed')}
                       >
                         Contact Us
@@ -1427,7 +1427,7 @@ function CheckoutView({ flow }) {
                 </div>
               ) : accountValidated ? (
                 <div className="pm-account-status pm-account-valid">
-                  <CheckCircleSolid style={{ width: 18, height: 18, color: '#16a34a', flexShrink: 0 }} />
+                  <CheckCircleSolid style={{ width: 18, height: 18, color: '#00914E', flexShrink: 0 }} />
                   <div style={{ fontSize: 12, fontWeight: 800 }}>
                     {subscriberName || 'Mobile Money Account Verified'}
                   </div>
@@ -1465,7 +1465,7 @@ function CheckoutView({ flow }) {
           <div className="pm-modal-wrap">
             <div className="pm-header-compact">
               <div className="pm-header-left">
-                <img src={frankoLogo} alt="Franko" className="pm-logo-small" />
+                <img loading="lazy" decoding="async" src={frankoLogo} alt="Franko" className="pm-logo-small" />
                 <div>
                   <p className="pm-company-small">Franko Trading</p>
                   <p className="pm-ref-small">Mobile Money OTP Verification</p>
@@ -1480,17 +1480,17 @@ function CheckoutView({ flow }) {
                 <p style={{ fontSize: 14, color: '#374151', margin: '0 0 8px', lineHeight: 1.5 }}>
                   Enter the 6-digit OTP sent via SMS to verify your MoMo number:
                 </p>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '6px 14px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <PhoneIcon style={{ width: 16, height: 16, color: '#14532d' }} />
-                  <strong style={{ fontSize: 15, color: '#14532d' }}>{otpTargetNumber || number}</strong>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#EFFEF7', border: '1px solid #B8FADC', borderRadius: 8, padding: '6px 14px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  <PhoneIcon style={{ width: 16, height: 16, color: '#006738' }} />
+                  <strong style={{ fontSize: 15, color: '#006738' }}>{otpTargetNumber || number}</strong>
                   {currentNetwork && (
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#166534', background: '#dcfce7', padding: '2px 8px', borderRadius: 100 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#007A41', background: '#DAFEEE', padding: '2px 8px', borderRadius: 100 }}>
                       {currentNetwork.name}
                     </span>
                   )}
                 </div>
                 {subscriberName && (
-                  <p style={{ fontSize: 12, fontWeight: 700, color: '#166534', margin: '6px 0 0' }}>
+                  <p style={{ fontSize: 12, fontWeight: 700, color: '#007A41', margin: '6px 0 0' }}>
                     Account: {subscriberName}
                   </p>
                 )}
@@ -1505,7 +1505,7 @@ function CheckoutView({ flow }) {
 
               {promptCountdown > 0 && (
                 <div className="pm-account-status pm-account-valid" role="status">
-                  <CheckCircleSolid style={{ width: 18, height: 18, color: '#16a34a', flexShrink: 0 }} />
+                  <CheckCircleSolid style={{ width: 18, height: 18, color: '#00914E', flexShrink: 0 }} />
                   <span>OTP verified. Sending your payment prompt in {promptCountdown}s…</span>
                 </div>
               )}
@@ -1566,18 +1566,18 @@ function CheckoutView({ flow }) {
         </Modal>
 
         {/* ── AWAITING PROMPT APPROVAL / REVIEW / POSTING / SUPPORT ── */}
-        <Modal open={['pending', 'posting', 'review', 'support'].includes(stage)} centered width={520} footer={null} closable={false} maskClosable={false} styles={{ content: { background: '#f0fdf4', borderRadius: 20 } }}>
+        <Modal open={['pending', 'posting', 'review', 'support'].includes(stage)} centered width={520} footer={null} closable={false} maskClosable={false} styles={{ content: { background: '#EFFEF7', borderRadius: 20 } }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, textAlign: 'center' }}>
             {stage === 'posting' ? (
               <>
-                <CheckCircleSolid style={{ width: 50, height: 50, color: '#16a34a', margin: 'auto' }} />
-                <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#14532d' }}>{postingPaid ? 'Payment Confirmed!' : 'Order Placed!'}</h3>
+                <CheckCircleSolid style={{ width: 50, height: 50, color: '#00914E', margin: 'auto' }} />
+                <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#006738' }}>{postingPaid ? 'Payment Confirmed!' : 'Order Placed!'}</h3>
                 <p style={{ color: '#4b5563', margin: 0 }}>{postingPaid ? 'Creating your order and redirecting to confirmation…' : 'Finalizing your order and redirecting…'}</p>
               </>
             ) : stage === 'support' ? (
               <>
                 <ExclamationTriangleIcon style={{ width: 50, height: 50, color: '#d97706', margin: 'auto' }} />
-                <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#14532d' }}>
+                <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#006738' }}>
                   {validateCartFailed ? 'Contact Customer Service for Assistance' : 'Order needs assistance'}
                 </h3>
                 <p style={{ color: '#374151', margin: 0, lineHeight: 1.55, fontSize: 14 }}>
@@ -1608,7 +1608,7 @@ function CheckoutView({ flow }) {
                     style={{ flex: '1 1 180px' }}
                     aria-label={`Call customer service ${customerServiceDisplay}`}
                   >
-                    <PhoneIcon style={{ width: 20, height: 20, color: '#14532d' }} />
+                    <PhoneIcon style={{ width: 20, height: 20, color: '#006738' }} />
                     <span className="co-support-phone-num">{customerServiceDisplay}</span>
                   </a>
                   <a
@@ -1618,7 +1618,7 @@ function CheckoutView({ flow }) {
                     style={{ flex: '1 1 180px' }}
                     aria-label={`Call customer service ${SECONDARY_SUPPORT_DISPLAY}`}
                   >
-                    <PhoneIcon style={{ width: 20, height: 20, color: '#14532d' }} />
+                    <PhoneIcon style={{ width: 20, height: 20, color: '#006738' }} />
                     <span className="co-support-phone-num">{SECONDARY_SUPPORT_DISPLAY}</span>
                   </a>
                 </div>
@@ -1653,7 +1653,7 @@ function CheckoutView({ flow }) {
                 <div className="pm-pending-anim" style={{ margin: 'auto' }}>
                   <div className="pm-pending-ring-outer" />
                   <div className="pm-pending-ring-spin" />
-                  <div className="pm-pending-ring-inner"><PhoneIcon style={{ width: 28, height: 28, color: '#16a34a' }} /></div>
+                  <div className="pm-pending-ring-inner"><PhoneIcon style={{ width: 28, height: 28, color: '#00914E' }} /></div>
                 </div>
                 <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>{stage === 'review' ? 'Approve Your MoMo Payment' : 'Check Your Phone'}</h3>
                 <p style={{ fontSize: 14, color: '#374151', margin: 0 }}>
@@ -1662,7 +1662,7 @@ function CheckoutView({ flow }) {
                 <p style={{ fontSize: 13, color: '#6b7280', margin: 0 }}>
                   Reference: <strong>{orderId}</strong> · Amount: <strong>{money(displayTotal)}</strong>
                 </p>
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: '#166534', fontWeight: 600 }}>
+                <div style={{ background: '#EFFEF7', border: '1px solid #B8FADC', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: '#007A41', fontWeight: 600 }}>
                   Enter your MoMo PIN on your phone to complete payment. We will confirm your order automatically as soon as you approve.
                 </div>
 
@@ -1693,7 +1693,7 @@ function CheckoutView({ flow }) {
                       <div className="co-guide-steps-body" style={{ textAlign: 'left' }}>
                         {(approval[network] || []).map((step, i) => (
                           <div className="co-guide-step" key={step}>
-                            <span className="co-guide-step-num" style={{ background: '#16a34a' }}>{i + 1}</span>
+                            <span className="co-guide-step-num" style={{ background: '#00914E' }}>{i + 1}</span>
                             <p className="co-guide-step-text">{step}</p>
                           </div>
                         ))}

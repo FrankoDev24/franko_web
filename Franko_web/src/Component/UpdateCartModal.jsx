@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Modal, Button, InputNumber, Spin, Alert } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { updateCartItem, selectCartId } from "../Redux/Slice/cartSlice";
+import { MAX_CART_QUANTITY } from "../utils/cartItems.mjs";
 
 /**
  * Edit one cart line's quantity. The slice applies the new quantity to the
@@ -36,6 +37,10 @@ const UpdateCartModal = ({ visible, open, onClose, productId, currentQuantity, o
     }
     if (!quantity || quantity <= 0) {
       setLocalError("Please enter a valid quantity.");
+      return;
+    }
+    if (quantity > MAX_CART_QUANTITY) {
+      setLocalError(`Maximum ${MAX_CART_QUANTITY} pcs per product.`);
       return;
     }
 
@@ -88,10 +93,14 @@ const UpdateCartModal = ({ visible, open, onClose, productId, currentQuantity, o
             <p>Current Quantity: {currentQuantity}</p>
             <InputNumber
               min={1}
+              max={MAX_CART_QUANTITY}
               value={quantity}
               onChange={(value) => setQuantity(value)}
               className="w-full"
             />
+            <p style={{ marginTop: 8, fontSize: 12, color: "#888" }}>
+              Maximum {MAX_CART_QUANTITY} pcs per product
+            </p>
           </div>
         </>
       )}

@@ -78,7 +78,7 @@ const SkeletonCard = () => (
 const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
   const dispatch = useDispatch();
   const wishlist = useSelector((state) => state.wishlist.items);
-  const { addProductToCart, loading: cartLoading } = useAddToCart();
+  const { addProductToCart, loading: cartLoading, cartItems } = useAddToCart();
 
   // Notification state
   const [notification, setNotification] = useState({

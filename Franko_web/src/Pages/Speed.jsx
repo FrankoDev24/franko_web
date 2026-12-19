@@ -22,13 +22,14 @@ import {
 } from "@heroicons/react/24/solid";
 
 import { fetchProductsByShowroom } from "../Redux/Slice/productSlice";
-import { CircularPagination } from "../Component/CircularPagination";
+import { useIncrementalList } from "../hooks/useIncrementalList";
+import { elementTop, scrollToY } from "../utils/scrollTo";
 import useAddToCart from "../Component/Cart";
 
 /* ============================ CONFIG ============================ */
 
 const SHOWROOM_ID = "b9a77018-7097-4132-9603-b68947c8ff4d";
-const PRODUCTS_PER_PAGE = 10;
+const PRODUCTS_PER_PAGE = 12;
 const MAX_PRICE = 200000;
 const BROWSE_ALL_URL = "/";
 
@@ -39,10 +40,10 @@ const LAUNCH_LABEL = "3 days only: December 23rd–25th, 2026";
 
 // Palette sampled from the supplied Bronya Akyɛdeɛ artwork.
 const COLORS = {
-  green: "#006830",
-  greenDark: "#005A2B",
-  greenLight: "#007A3D",
-  red: "#E81820",
+  green: "#006738",
+  greenDark: "#004727",
+  greenLight: "#006738",
+  red: "#BF1E30",
   gold: "#F8C050",
   goldLight: "#FFD77A",
   white: "#FFFFFF",
@@ -204,7 +205,7 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
   <div className={`relative ${className}`}>
     <label htmlFor={id} className="sr-only">Sort products</label>
     <ArrowsUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none pl-8 pr-8 py-2 rounded-lg bg-white border border-neutral-200 text-xs sm:text-sm font-medium text-[#181818] outline-none focus:border-[#006830] cursor-pointer">
+    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none pl-8 pr-8 py-2 rounded-lg bg-white border border-neutral-200 text-xs sm:text-sm font-medium text-[#181818] outline-none focus:border-[#006738] cursor-pointer">
       {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
     <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
@@ -226,7 +227,7 @@ const ProductCard = memo(function ProductCard({ product, disabled, loading, just
   const discount = getDiscount(product);
   const name = product.productName || "Unnamed product";
   return (
-    <article className="group flex flex-col bg-white border border-neutral-200/80 rounded-xl overflow-hidden transition hover:border-[#006830]">
+    <article className="group flex flex-col bg-white border border-neutral-200/80 rounded-xl overflow-hidden transition hover:border-[#006738]">
       <div className="relative aspect-[4/3] flex items-center justify-center p-3 cursor-pointer bg-white" onClick={() => onOpen(product)} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(product); } }} aria-label={`View ${name}`}>
         {soldOut && <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[10px] font-semibold rounded text-white" style={{ background: COLORS.charcoal }}>Sold out</span>}
         {discount > 0 && !soldOut && <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 text-[10px] font-extrabold rounded text-white" style={{ background: COLORS.red }}>-{discount}%</span>}
@@ -266,7 +267,6 @@ const Speed = () => {
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [brand, setBrand] = useState("");
   const [sortBy, setSortBy] = useState(DEFAULT_SORT);
-  const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [notice, setNotice] = useState({ message: "", type: "success", visible: false });
@@ -313,8 +313,7 @@ const Speed = () => {
   const scrollToGrid = useCallback(() => {
     const node = gridTopRef.current;
     if (!node) return;
-    const top = node.getBoundingClientRect().top + window.pageYOffset - 84;
-    window.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
+    scrollToY(elementTop(node, 84));
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -325,10 +324,11 @@ const Speed = () => {
     return sortProducts(filtered, sortBy);
   }, [products, priceRange, discountedOnly, brand, sortBy]);
 
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
-  const safePage = Math.min(Math.max(1, page), Math.max(1, totalPages));
-  const currentProducts = filteredProducts.slice((safePage - 1) * PRODUCTS_PER_PAGE, safePage * PRODUCTS_PER_PAGE);
-  useEffect(() => { if (totalPages > 0 && page > totalPages) setPage(totalPages); }, [page, totalPages]);
+    // Pagination removed: the grid reveals products in chunks as the customer
+  // scrolls (infinite scroll) instead of showing numbered pages.
+  const { visibleCount, sentinelRef, hasMore, reset: resetVisible } =
+    useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, `showroom:${SHOWROOM_ID}`);
+  const currentProducts = filteredProducts.slice(0, visibleCount);
 
   const priceIsDefault = priceRange[0] === 0 && priceRange[1] === MAX_PRICE;
   const filtersActive = !priceIsDefault || discountedOnly || Boolean(brand) || sortBy !== DEFAULT_SORT;
@@ -338,16 +338,15 @@ const Speed = () => {
   const hasNoResults = hasLoadedOnce && !loading && filteredProducts.length === 0;
   const dealsLabel = isInitialLoading ? "" : `${filteredProducts.length} ${filteredProducts.length === 1 ? "deal" : "deals"}`;
 
-  const handleSortChange = useCallback((value) => { setSortBy(value); setPage(1); scrollToGrid(); }, [scrollToGrid]);
-  const handlePageChange = useCallback((nextPage) => { setPage(nextPage); scrollToGrid(); }, [scrollToGrid]);
+  const handleSortChange = useCallback((value) => { setSortBy(value); resetVisible(); scrollToGrid(); }, [scrollToGrid, resetVisible]);
 
   const applyPriceFilter = () => {
     const min = Math.max(0, Number(inputPrice.min) || 0);
     const max = Math.min(MAX_PRICE, Number(inputPrice.max) || MAX_PRICE);
     setPriceRange([Math.min(min, max), Math.max(min, max)]);
-    setPage(1); setDrawerOpen(false); scrollToGrid();
+    resetVisible(); setDrawerOpen(false); scrollToGrid();
   };
-  const removePrice = () => { setInputPrice({ min: 0, max: MAX_PRICE }); setPriceRange([0, MAX_PRICE]); setPage(1); };
+  const removePrice = () => { setInputPrice({ min: 0, max: MAX_PRICE }); setPriceRange([0, MAX_PRICE]); resetVisible(); };
   const resetFilters = () => { removePrice(); setDiscountedOnly(false); setBrand(""); setSortBy(DEFAULT_SORT); setDrawerOpen(false); };
   const goBrowse = useCallback(() => navigate(BROWSE_ALL_URL), [navigate]);
   const openProduct = useCallback((product) => navigate(getProductUrl(product)), [navigate]);
@@ -368,10 +367,10 @@ const Speed = () => {
   }, [addProductToCart, showNotice]);
 
   const panel = "bg-white border border-neutral-200/80 rounded-xl p-4";
-  const priceInputClass = "w-full pl-6 pr-2 py-2 border border-neutral-200 rounded-lg text-sm outline-none focus:border-[#006830]";
+  const priceInputClass = "w-full pl-6 pr-2 py-2 border border-neutral-200 rounded-lg text-sm outline-none focus:border-[#006738]";
   const renderFilters = () => (
     <div className="flex flex-col gap-3">
-      <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Sort by</h3><SortSelect id="bronya-sort-drawer" value={sortBy} onChange={(value) => { setSortBy(value); setPage(1); }} /></div>
+      <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Sort by</h3><SortSelect id="bronya-sort-drawer" value={sortBy} onChange={(value) => { setSortBy(value); resetVisible(); }} /></div>
       <div className={panel}>
         <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Price range</h3>
         <div className="grid grid-cols-2 gap-2 mb-3">{["min", "max"].map((key) => <label key={key} className="text-[10px] font-semibold uppercase text-neutral-400">{key}<div className="relative mt-1"><span className="absolute left-2.5 top-2 text-xs text-neutral-400">₵</span><input type="number" min="0" inputMode="numeric" value={inputPrice[key]} onChange={(e) => setInputPrice((previous) => ({ ...previous, [key]: e.target.value }))} className={priceInputClass} /></div></label>)}</div>
@@ -379,9 +378,9 @@ const Speed = () => {
       </div>
       <div className={`${panel} flex items-center justify-between gap-3`}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[#181818]"><TagIcon className="h-4 w-4" style={{ color: COLORS.red }} /><span>Discounted only</span></div>
-        <button type="button" role="switch" aria-checked={discountedOnly} onClick={() => { setDiscountedOnly((value) => !value); setPage(1); }} className={`relative w-10 h-5 rounded-full p-0.5 transition-colors ${discountedOnly ? "bg-[#E81820]" : "bg-neutral-200"}`}><span className={`block w-4 h-4 rounded-full bg-white transition-transform ${discountedOnly ? "translate-x-5" : ""}`} /></button>
+        <button type="button" role="switch" aria-checked={discountedOnly} onClick={() => { setDiscountedOnly((value) => !value); resetVisible(); }} className={`relative w-10 h-5 rounded-full p-0.5 transition-colors ${discountedOnly ? "bg-[#BF1E30]" : "bg-neutral-200"}`}><span className={`block w-4 h-4 rounded-full bg-white transition-transform ${discountedOnly ? "translate-x-5" : ""}`} /></button>
       </div>
-      {brands.length > 0 && <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Brands</h3><div className="flex flex-wrap gap-1.5">{brands.map((item) => <button type="button" key={item} onClick={() => { setBrand(brand === item ? "" : item); setPage(1); }} className={`px-2.5 py-1.5 text-xs rounded-lg border font-medium transition ${brand === item ? "text-white border-transparent" : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"}`} style={brand === item ? { background: COLORS.green } : undefined}>{item}</button>)}</div></div>}
+      {brands.length > 0 && <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Brands</h3><div className="flex flex-wrap gap-1.5">{brands.map((item) => <button type="button" key={item} onClick={() => { setBrand(brand === item ? "" : item); resetVisible(); }} className={`px-2.5 py-1.5 text-xs rounded-lg border font-medium transition ${brand === item ? "text-white border-transparent" : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"}`} style={brand === item ? { background: COLORS.green } : undefined}>{item}</button>)}</div></div>}
       {filtersActive && <button type="button" onClick={resetFilters} className="w-full min-h-[40px] text-xs font-semibold hover:underline" style={{ color: COLORS.red }}>Reset all filters</button>}
     </div>
   );
@@ -442,13 +441,13 @@ const Speed = () => {
 
         {hasProducts && <div className="sticky top-0 z-30 lg:hidden -mx-2.5 sm:-mx-6 px-2.5 sm:px-6 py-2 mt-2.5 bg-[#F7F7F5]/95 backdrop-blur-sm border-b border-neutral-200"><div className="flex items-center gap-2"><button type="button" onClick={() => setDrawerOpen(true)} className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-xs font-semibold" style={{ background: COLORS.green }}><FunnelIcon className="w-4 h-4" /><span>Filters</span>{activeFilterCount > 0 && <span className="ml-0.5 px-1.5 rounded-full text-[10px] font-bold text-white" style={{ background: COLORS.red }}>{activeFilterCount}</span>}</button><SortSelect id="bronya-sort-toolbar" value={sortBy} onChange={handleSortChange} className="flex-1 min-w-0" /></div></div>}
 
-        {hasProducts && drawerOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters"><div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} /><div className="ba-sheet absolute inset-x-0 bottom-0 max-h-[82vh] bg-[#F7F7F5] rounded-t-2xl overflow-hidden flex flex-col"><div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-neutral-200"><span className="text-sm font-bold text-[#181818]">Filters &amp; Sort</span><button type="button" onClick={() => setDrawerOpen(false)} className="p-1 text-neutral-500 hover:text-[#181818]" aria-label="Close filters"><XMarkIcon className="w-5 h-5" /></button></div><div className="flex-1 overflow-y-auto p-4">{renderFilters()}</div><div className="grid grid-cols-2 gap-2.5 p-4 bg-white border-t border-neutral-200"><button type="button" onClick={resetFilters} className="min-h-[42px] rounded-lg border border-neutral-200 text-xs font-semibold text-neutral-700">Reset</button><button type="button" onClick={() => { setPage(1); setDrawerOpen(false); scrollToGrid(); }} className="min-h-[42px] rounded-lg text-white text-xs font-bold" style={{ background: COLORS.green }}>Show {filteredProducts.length} deals</button></div></div></div>}
+        {hasProducts && drawerOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters"><div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} /><div className="ba-sheet absolute inset-x-0 bottom-0 max-h-[82vh] bg-[#F7F7F5] rounded-t-2xl overflow-hidden flex flex-col"><div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-neutral-200"><span className="text-sm font-bold text-[#181818]">Filters &amp; Sort</span><button type="button" onClick={() => setDrawerOpen(false)} className="p-1 text-neutral-500 hover:text-[#181818]" aria-label="Close filters"><XMarkIcon className="w-5 h-5" /></button></div><div className="flex-1 overflow-y-auto p-4">{renderFilters()}</div><div className="grid grid-cols-2 gap-2.5 p-4 bg-white border-t border-neutral-200"><button type="button" onClick={resetFilters} className="min-h-[42px] rounded-lg border border-neutral-200 text-xs font-semibold text-neutral-700">Reset</button><button type="button" onClick={() => { resetVisible(); setDrawerOpen(false); scrollToGrid(); }} className="min-h-[42px] rounded-lg text-white text-xs font-bold" style={{ background: COLORS.green }}>Show {filteredProducts.length} deals</button></div></div></div>}
 
         <div className="flex gap-6 mt-4 sm:mt-5">
           {hasProducts && <aside className="hidden lg:block w-60 flex-shrink-0"><div className="sticky top-5">{renderFilters()}</div></aside>}
           <main className="flex-1 min-w-0">
             <div ref={gridTopRef} className="scroll-mt-20" />
-            {hasProducts && <div className="hidden lg:flex items-center justify-between gap-4 mb-4"><p className="text-xs text-neutral-500"><span className="font-bold text-[#181818]">{dealsLabel}</span>{totalPages > 1 && ` · Page ${safePage} of ${totalPages}`}</p><SortSelect id="bronya-sort-desktop" value={sortBy} onChange={handleSortChange} className="w-52" /></div>}
+            {hasProducts && <div className="hidden lg:flex items-center justify-between gap-4 mb-4"><p className="text-xs text-neutral-500"><span className="font-bold text-[#181818]">{dealsLabel}</span></p><SortSelect id="bronya-sort-desktop" value={sortBy} onChange={handleSortChange} className="w-52" /></div>}
             {hasProducts && filtersActive && <div className="flex flex-wrap items-center gap-2 mb-4">
               {!priceIsDefault && <FilterChip label={`${formatPrice(priceRange[0])} – ${formatPrice(priceRange[1])}`} onRemove={removePrice} />}
               {discountedOnly && <FilterChip label="Discounted only" onRemove={() => setDiscountedOnly(false)} />}
@@ -458,7 +457,9 @@ const Speed = () => {
             </div>}
             {!isInitialLoading && currentProducts.length > 0 && <>
               <div className={gridClass}>{currentProducts.map((product) => { const id = product.productID || product.id; return <ProductCard key={id} product={product} disabled={cartLoading || addingIds.has(id)} loading={addingIds.has(id)} justAdded={recentlyAdded.has(id)} onAdd={handleAddToCart} onOpen={openProduct} />; })}</div>
-              {totalPages > 1 && <div className="flex justify-center mt-8"><CircularPagination currentPage={safePage} totalPages={totalPages} onPageChange={handlePageChange} /></div>}
+              {hasMore && (
+                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
+                  )}
             </>}
             {(hasNoResults || isTeaser || isInitialLoading || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded-2xl px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
               <AnimatedTechCart />

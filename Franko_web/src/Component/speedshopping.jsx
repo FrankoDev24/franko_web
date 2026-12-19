@@ -257,7 +257,7 @@ const SpeedShoppingPage = () => {
           --shp-muted: #77717d;
           --shp-border: #e9e1ec;
           --shp-white: #ffffff;
-          --shp-danger: #c62852;
+          --shp-danger: #BF1E30;
         }
 
         .shp-root, .shp-root * {
@@ -422,7 +422,7 @@ const SpeedShoppingPage = () => {
           position: absolute;
           inset: 0;
           border-radius: 50%;
-          background: #34d399;
+          background: #26B36B;
         }
 
         .shp-live-dot::before {

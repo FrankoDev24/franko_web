@@ -235,18 +235,18 @@ const BestSellers = () => {
       <style>{`
         :root {
           --bs-font: 'Plus Jakarta Sans', sans-serif;
-          --bs-green: #14532d;
-          --bs-green-mid: #166534;
-          --bs-green-light: #dcfce7;
-          --bs-green-lighter: #f0fdf4;
-          --bs-green-accent: #22c55e;
+          --bs-green: #006738;
+          --bs-green-mid: #007A41;
+          --bs-green-light: #DAFEEE;
+          --bs-green-lighter: #EFFEF7;
+          --bs-green-accent: #00A057;
           --bs-dark: #1a1a1a;
           --bs-mid: #555;
           --bs-light: #888;
           --bs-border: #e0e0e0;
           --bs-bg-subtle: #f7f7f7;
-          --bs-red: #dc2626;
-          --bs-pink: #e11d48;
+          --bs-red: #BF1E30;
+          --bs-pink: #BF1E30;
           --bs-radius: 4px;
         }
 

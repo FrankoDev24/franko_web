@@ -12,12 +12,12 @@ import Huawei from "../assets/huawel.png";
 
 // Brand data with unique UUIDs
 const brands = [
-  { id: "760af684-7a19-46ab-acc5-7445ef32073a", name: "Samsung", src: Samsung },
-  { id: "c163ee86-1d24-4c97-943b-1f82a09c6066", name: "Infinix", src: infinix },
-  { id: "86cca959-70a4-448e-86f1-3601309f49a6", name: "Tecno", src: tecno },
-  { id: "fb694e59-77be-455f-9573-acf917ffb39d", name: "HMD", src: Hmd },
-  { id: "4c1dba1d-61b2-4ec3-9c03-38036dd02c89", name: "Itel", src: itelImg },
-  { id: "d643698d-f794-4d33-9237-4a913aa463a2", name: "Huawei", src: Huawei },
+  { id: "760af684-7a19-46ab-acc5-7445ef32073a", name: "Samsung", src: Samsung, w: 344, h: 146 },
+  { id: "c163ee86-1d24-4c97-943b-1f82a09c6066", name: "Infinix", src: infinix, w: 249, h: 202 },
+  { id: "86cca959-70a4-448e-86f1-3601309f49a6", name: "Tecno", src: tecno, w: 508, h: 99 },
+  { id: "fb694e59-77be-455f-9573-acf917ffb39d", name: "HMD", src: Hmd, w: 300, h: 168 },
+  { id: "4c1dba1d-61b2-4ec3-9c03-38036dd02c89", name: "Itel", src: itelImg, w: 628, h: 397 },
+  { id: "d643698d-f794-4d33-9237-4a913aa463a2", name: "Huawei", src: Huawei, w: 180, h: 168 },
 ];
 
 const BrandsBanner = () => {
@@ -32,11 +32,11 @@ const BrandsBanner = () => {
       <style>{`
         :root {
           --bb-font: 'Plus Jakarta Sans', sans-serif;
-          --bb-green: #14532d;
-          --bb-green-mid: #166534;
-          --bb-green-light: #dcfce7;
-          --bb-green-lighter: #f0fdf4;
-          --bb-green-accent: #22c55e;
+          --bb-green: #006738;
+          --bb-green-mid: #007A41;
+          --bb-green-light: #DAFEEE;
+          --bb-green-lighter: #EFFEF7;
+          --bb-green-accent: #00A057;
           --bb-dark: #1a1a1a;
           --bb-mid: #555;
           --bb-light: #888;
@@ -184,9 +184,11 @@ const BrandsBanner = () => {
                 onClick={() => handleBrandClick(brand.id)}
                 className="bb-card"
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={brand.src}
                   alt={brand.name}
+                  width={brand.w}
+                  height={brand.h}
                 />
               </div>
             ))}

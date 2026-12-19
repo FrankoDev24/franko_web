@@ -99,7 +99,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
           }
 
           .header {
-            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            background: linear-gradient(135deg, #00914E 0%, #00914E 100%);
             color: white;
             padding: 30px;
             text-align: center;
@@ -123,7 +123,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             font-weight: bold;
             margin: 30px 0;
             text-align: center;
-            color: #4CAF50;
+            color: #00914E;
             text-transform: uppercase;
             letter-spacing: 2px;
           }
@@ -144,11 +144,11 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             background: #f8f9fa;
             padding: 20px;
             border-radius: 8px;
-            border-left: 4px solid #4CAF50;
+            border-left: 4px solid #00914E;
           }
 
           .section-title {
-            color: #4CAF50;
+            color: #00914E;
             font-size: 18px;
             font-weight: bold;
             margin-bottom: 12px;
@@ -183,7 +183,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
           }
 
           thead {
-            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            background: linear-gradient(135deg, #00914E 0%, #00914E 100%);
           }
 
           th {
@@ -232,9 +232,9 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             justify-content: space-between;
             font-weight: bold;
             font-size: 20px;
-            color: #4CAF50;
+            color: #00914E;
             padding: 15px 0;
-            border-top: 2px solid #4CAF50;
+            border-top: 2px solid #00914E;
             margin-top: 10px;
           }
 
@@ -249,7 +249,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
 
           .thank-you {
             font-size: 16px;
-            color: #4CAF50;
+            color: #00914E;
             font-weight: 600;
             margin-bottom: 10px;
           }
@@ -279,12 +279,12 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             }
 
             .header {
-              background: #4CAF50 !important;
+              background: #00914E !important;
               -webkit-print-color-adjust: exact;
             }
 
             thead {
-              background: #4CAF50 !important;
+              background: #00914E !important;
               -webkit-print-color-adjust: exact;
             }
 
@@ -354,7 +354,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 </div>
                 <div class="info-row">
                   <span class="info-label">Status:</span>
-                  <span class="info-value" style="color: #28a745; font-weight: 600;">Confirmed</span>
+                  <span class="info-value" style="color: #00914E; font-weight: 600;">Confirmed</span>
                 </div>
               </div>
 
@@ -617,7 +617,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             position: 'absolute',
             top: '-4px',
             right: '-4px',
-            backgroundColor: '#10b981',
+            backgroundColor: '#00A057',
             boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
             fontSize: '10px',
             height: '18px',
@@ -696,7 +696,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 <Divider type="vertical" style={{ height: '36px', margin: '0 6px', borderColor: '#d1d5db' }} />
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '10px', color: '#6b7280', marginBottom: '2px', fontWeight: 500 }}>Total Amount</div>
-                  <div style={{ fontSize: '18px', fontWeight: 700, color: '#10b981' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 700, color: '#00A057' }}>
                     ₵{formatPrice(totalAmount)}
                   </div>
                 </div>
@@ -710,7 +710,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                   loading={isDownloading}
                   style={{
                     flex: 1,
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    background: 'linear-gradient(135deg, #00A057 0%, #00914E 100%)',
                     border: 'none',
                     boxShadow: '0 3px 10px rgba(16, 185, 129, 0.3)',
                     height: '40px',
@@ -755,14 +755,14 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
             <div style={{
               width: '56px',
               height: '56px',
-              background: '#fee2e2',
+              background: '#FFE1E5',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 12px'
             }}>
-              <ShoppingOutlined style={{ color: '#ef4444', fontSize: '24px' }} />
+              <ShoppingOutlined style={{ color: '#D6263B', fontSize: '24px' }} />
             </div>
             <Title level={5} type="danger" style={{ fontSize: '15px', marginBottom: '6px' }}>Unable to load order</Title>
             <Text type="secondary" style={{ fontSize: '12px' }}>
@@ -826,8 +826,8 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 className="summary-card"
                 style={{
                   textAlign: 'center',
-                  background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
-                  border: '1px solid #6ee7b7',
+                  background: 'linear-gradient(135deg, #CCF0DF 0%, #A8E3C4 100%)',
+                  border: '1px solid #5EC98F',
                   borderRadius: '8px'
                 }}
                 bodyStyle={{ padding: '10px 8px' }}
@@ -835,7 +835,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 <div style={{
                   width: '32px',
                   height: '32px',
-                  background: '#10b981',
+                  background: '#00A057',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
@@ -845,7 +845,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                   <ShoppingCartOutlined style={{ color: 'white', fontSize: '14px' }} />
                 </div>
                 <div style={{ fontSize: '9px', color: '#6b7280', marginBottom: '2px', fontWeight: 500 }}>Total Items</div>
-                <div style={{ fontSize: '16px', fontWeight: 700, color: '#065f46' }}>{totalItems}</div>
+                <div style={{ fontSize: '16px', fontWeight: 700, color: '#004727' }}>{totalItems}</div>
               </Card>
 
               <Card
@@ -935,7 +935,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                   background: '#f9fafb',
                   borderRadius: '6px'
                 }}>
-                  <PhoneOutlined style={{ color: '#10b981', fontSize: '13px' }} />
+                  <PhoneOutlined style={{ color: '#00A057', fontSize: '13px' }} />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '9px', color: '#6b7280', marginBottom: '1px', fontWeight: 500 }}>
                       Contact
@@ -996,7 +996,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                     <div style={{
                       width: '26px',
                       height: '26px',
-                      background: '#10b981',
+                      background: '#00A057',
                       borderRadius: '6px',
                       display: 'flex',
                       alignItems: 'center',
@@ -1011,7 +1011,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                   <Badge
                     count={salesOrder.length}
                     style={{
-                      backgroundColor: '#10b981',
+                      backgroundColor: '#00A057',
                       boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
                       fontSize: '10px'
                     }}
@@ -1020,7 +1020,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
               }
               style={{
                 background: 'white',
-                borderLeft: '3px solid #10b981',
+                borderLeft: '3px solid #00A057',
                 borderRadius: '8px',
                 border: '1px solid #e5e7eb'
               }}
@@ -1080,13 +1080,13 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                         <div style={{
                           textAlign: 'center',
                           padding: '6px 4px',
-                          background: '#d1fae5',
+                          background: '#CCF0DF',
                           borderRadius: '6px'
                         }}>
                           <div style={{ fontSize: '8px', color: '#6b7280', marginBottom: '1px', fontWeight: 500 }}>
                             Price
                           </div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#065f46' }}>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#004727' }}>
                             ₵{formatPrice(item?.price || 0)}
                           </div>
                         </div>

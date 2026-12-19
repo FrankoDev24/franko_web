@@ -32,18 +32,18 @@ function Cancellation() {
       <style>{`
         :root {
           --cn-font: 'Plus Jakarta Sans', sans-serif;
-          --cn-green: #14532d;
-          --cn-green-mid: #166534;
-          --cn-green-600: #16a34a;
-          --cn-green-light: #dcfce7;
-          --cn-green-lighter: #f0fdf4;
+          --cn-green: #006738;
+          --cn-green-mid: #007A41;
+          --cn-green-600: #00914E;
+          --cn-green-light: #DAFEEE;
+          --cn-green-lighter: #EFFEF7;
           --cn-dark: #1a1a1a;
           --cn-mid: #555;
           --cn-light: #888;
           --cn-border: #e0e0e0;
           --cn-bg: #f7f7f7;
-          --cn-red: #dc2626;
-          --cn-red-dark: #991b1b;
+          --cn-red: #BF1E30;
+          --cn-red-dark: #8F1624;
           --cn-radius: 4px;
           --cn-radius-lg: 8px;
         }
@@ -292,7 +292,7 @@ function Cancellation() {
             {/* Status Banner */}
             <div className="cn-status-banner">
               <div className="cn-status-icon-wrap">
-                <XCircle style={{ width: 36, height: 36, color: "#dc2626" }} />
+                <XCircle style={{ width: 36, height: 36, color: "#BF1E30" }} />
               </div>
               <h2 className="cn-status-title">Payment Unsuccessful</h2>
               <p className="cn-status-subtitle">

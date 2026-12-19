@@ -29,8 +29,8 @@ const AnimatedCheck = () => (
       @keyframes or-stroke-circle { to { stroke-dashoffset: 0; } }
       @keyframes or-stroke-check { to { stroke-dashoffset: 0; } }
     `}</style>
-    <circle className="or-check-circle" cx="26" cy="26" r="25" stroke="#16a34a" strokeWidth="2" fill="none" />
-    <path className="or-check-mark" d="M14.5 26.5l8 8 15-16" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    <circle className="or-check-circle" cx="26" cy="26" r="25" stroke="#00914E" strokeWidth="2" fill="none" />
+    <path className="or-check-mark" d="M14.5 26.5l8 8 15-16" stroke="#00914E" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </svg>
 );
 
@@ -91,12 +91,12 @@ const OrderSuccess = () => {
       <style>{`
        :root {
           --or-font: 'Plus Jakarta Sans', sans-serif;
-          --or-green: #14532d;
-          --or-green-mid: #166534;
-          --or-green-600: #16a34a;
-          --or-green-accent: #22c55e;
-          --or-green-light: #dcfce7;
-          --or-green-lighter: #f0fdf4;
+          --or-green: #006738;
+          --or-green-mid: #007A41;
+          --or-green-600: #00914E;
+          --or-green-accent: #00A057;
+          --or-green-light: #DAFEEE;
+          --or-green-lighter: #EFFEF7;
           --or-dark: #1a1a1a;
           --or-mid: #555;
           --or-light: #888;
@@ -210,7 +210,7 @@ const OrderSuccess = () => {
 
         .or-ref-card {
           background: var(--or-green-lighter);
-          border: 1px solid #bbf7d0; border-radius: var(--or-radius);
+          border: 1px solid #B8FADC; border-radius: var(--or-radius);
           padding: 16px 20px; margin-bottom: 24px;
           display: flex; align-items: center; justify-content: space-between; gap: 16px;
         }
@@ -250,7 +250,7 @@ const OrderSuccess = () => {
 
         .or-step-line {
           width: 2px; flex: 1; min-height: 12px; margin: 4px 0;
-          border-radius: 1px; background: #d1fae5;
+          border-radius: 1px; background: #CCF0DF;
         }
 
         .or-step-text {
@@ -324,7 +324,7 @@ const OrderSuccess = () => {
           height={height}
           numberOfPieces={200}
           recycle={false}
-          colors={["#14532d", "#16a34a", "#22c55e", "#dcfce7", "#fcd34d", "#fca5a5"]}
+          colors={["#006738", "#00914E", "#00A057", "#DAFEEE", "#fcd34d", "#FEA3AD"]}
         />
       )}
 

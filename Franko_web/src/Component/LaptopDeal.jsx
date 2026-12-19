@@ -224,18 +224,18 @@ const LaptopDeals = () => {
       <style>{`
         :root {
           --ld-font: 'Plus Jakarta Sans', sans-serif;
-          --ld-green: #14532d;
-          --ld-green-mid: #166534;
-          --ld-green-light: #dcfce7;
-          --ld-green-lighter: #f0fdf4;
-          --ld-green-accent: #22c55e;
+          --ld-green: #006738;
+          --ld-green-mid: #007A41;
+          --ld-green-light: #DAFEEE;
+          --ld-green-lighter: #EFFEF7;
+          --ld-green-accent: #00A057;
           --ld-dark: #1a1a1a;
           --ld-mid: #555;
           --ld-light: #888;
           --ld-border: #e0e0e0;
           --ld-bg-subtle: #f7f7f7;
-          --ld-red: #dc2626;
-          --ld-pink: #e11d48;
+          --ld-red: #BF1E30;
+          --ld-pink: #BF1E30;
           --ld-radius: 4px;
         }
 
@@ -664,7 +664,7 @@ const LaptopDeals = () => {
             style={{ paddingBottom: 4, paddingLeft: 1, paddingRight: 1 }}
           >
             {(sortedProducts
-            ).map((product, index) => {
+            ).map((product, _index) => {
               if (!product) return null;
 
               const {

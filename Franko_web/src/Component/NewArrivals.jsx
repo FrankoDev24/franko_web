@@ -86,7 +86,7 @@ const NewArrivals = () => {
   const navigate = useNavigate();
   const { products } = useSelector((state) => state.products);
   const wishlist = useSelector((state) => state.wishlist.items || []);
-  const { addProductToCart, loading: cartLoading } = useAddToCart();
+  const { addProductToCart, loading: cartLoading, cartItems } = useAddToCart();
 
   const [notification, setNotification] = useState({
     message: "",
@@ -190,18 +190,18 @@ const NewArrivals = () => {
       <style>{`
 :root {
           --na-font: 'Plus Jakarta Sans', sans-serif;
-          --na-green: #14532d;
-          --na-green-mid: #166534;
-          --na-green-light: #dcfce7;
-          --na-green-lighter: #f0fdf4;
-          --na-green-accent: #22c55e;
+          --na-green: #006738;
+          --na-green-mid: #007A41;
+          --na-green-light: #DAFEEE;
+          --na-green-lighter: #EFFEF7;
+          --na-green-accent: #00A057;
           --na-dark: #1a1a1a;
           --na-mid: #555;
           --na-light: #888;
           --na-border: #e0e0e0;
           --na-bg-subtle: #f7f7f7;
-          --na-red: #dc2626;
-          --na-pink: #e11d48;
+          --na-red: #BF1E30;
+          --na-pink: #BF1E30;
           --na-radius: 4px;
         }
 
@@ -538,7 +538,7 @@ const NewArrivals = () => {
         {/* ==================== GRID ==================== */}
         <div className="na-grid">
           {(recentProducts).map(
-            (product, index) => {
+            (product, _index) => {
               if (!product) return null;
 
               const {

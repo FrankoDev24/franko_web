@@ -79,7 +79,7 @@ const Footer = () => {
           align-items: center;
           gap: 5px;
           padding: 5px 12px;
-          background: #166534;
+          background: #007A41;
           color: #fff;
           border: none;
           border-radius: 4px;
@@ -89,7 +89,7 @@ const Footer = () => {
           text-decoration: none;
           transition: background 0.15s;
         }
-        .ft-wa-btn-sm:hover { background: #14532d; color: #fff; }
+        .ft-wa-btn-sm:hover { background: #006738; color: #fff; }
 
         .ft-call-btn-sm {
           display: inline-flex;
@@ -99,11 +99,11 @@ const Footer = () => {
           background: #1f2937;
           border: 1px solid #374151;
           border-radius: 4px;
-          color: #22c55e;
+          color: #00A057;
           text-decoration: none;
           transition: all 0.15s;
         }
-        .ft-call-btn-sm:hover { background: #166534; color: #fff; border-color: #166534; }
+        .ft-call-btn-sm:hover { background: #007A41; color: #fff; border-color: #007A41; }
 
         /* ==================== MOBILE: COMPACT LINKS ==================== */
 
@@ -156,7 +156,7 @@ const Footer = () => {
           display: block;
           padding: 1px 0;
         }
-        .ft-mobile-link:hover { color: #22c55e; }
+        .ft-mobile-link:hover { color: #00A057; }
 
         /* ==================== MOBILE: APP ROW ==================== */
 
@@ -228,7 +228,7 @@ const Footer = () => {
 
         .ft-contact-icon {
           width: 13px; height: 13px;
-          color: #22c55e;
+          color: #00A057;
           flex-shrink: 0;
         }
 
@@ -244,7 +244,7 @@ const Footer = () => {
           text-decoration: none;
           transition: color 0.15s;
         }
-        .ft-contact-link:hover { color: #22c55e; }
+        .ft-contact-link:hover { color: #00A057; }
 
         .ft-wa-btn {
           display: inline-flex;
@@ -252,7 +252,7 @@ const Footer = () => {
           gap: 6px;
           margin-top: 8px;
           padding: 6px 14px;
-          background: #166534;
+          background: #007A41;
           color: #fff;
           border: none;
           border-radius: 4px;
@@ -262,7 +262,7 @@ const Footer = () => {
           text-decoration: none;
           transition: background 0.15s;
         }
-        .ft-wa-btn:hover { background: #14532d; color: #fff; }
+        .ft-wa-btn:hover { background: #006738; color: #fff; }
 
         .ft-col-title {
           font-size: 11px;
@@ -272,7 +272,7 @@ const Footer = () => {
           letter-spacing: 0.06em;
           margin: 0 0 12px;
           padding-bottom: 6px;
-          border-bottom: 2px solid #166534;
+          border-bottom: 2px solid #007A41;
           display: inline-block;
         }
 
@@ -296,7 +296,7 @@ const Footer = () => {
           transition: all 0.15s;
         }
         .ft-link:hover {
-          color: #22c55e;
+          color: #00A057;
           transform: translateX(2px);
         }
 
@@ -306,7 +306,7 @@ const Footer = () => {
           flex-shrink: 0;
           transition: color 0.15s;
         }
-        .ft-link:hover .ft-link-chevron { color: #22c55e; }
+        .ft-link:hover .ft-link-chevron { color: #00A057; }
 
         .ft-app-title {
           font-size: 11px;
@@ -397,9 +397,9 @@ const Footer = () => {
           border: 1px solid #374151;
         }
         .ft-social-link:hover {
-          background: #166534;
+          background: #007A41;
           color: #fff;
-          border-color: #166534;
+          border-color: #007A41;
         }
       `}</style>
 
@@ -408,7 +408,7 @@ const Footer = () => {
 
           {/* ==================== MOBILE: Brand + Contact ==================== */}
           <div className="ft-brand-row">
-            <img src={logo} alt="Franko Trading" className="ft-brand-logo-sm" />
+            <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="ft-brand-logo-sm" />
             <div className="ft-brand-contact-sm">
               <a href="tel:+233503607980" className="ft-call-btn-sm" title="Call us">
                 <Phone style={{ width: 14, height: 14 }} />
@@ -458,14 +458,14 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img src={app} alt="App Store" className="ft-mobile-app-img" />
+                <img loading="lazy" decoding="async" src={app} alt="App Store" className="ft-mobile-app-img" />
               </a>
               <a
                 href="https://play.google.com/store/apps/details?id=com.poldark.mrfranky2"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img src={play} alt="Google Play" className="ft-mobile-app-img" />
+                <img loading="lazy" decoding="async" src={play} alt="Google Play" className="ft-mobile-app-img" />
               </a>
             </div>
           </div>
@@ -474,7 +474,7 @@ const Footer = () => {
           <div className="ft-desktop-grid">
             {/* Brand */}
             <div>
-              <img src={logo} alt="Franko Trading" className="ft-brand-logo" />
+              <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="ft-brand-logo" />
               <p className="ft-brand-desc">
                 Ghana's premier destination for phones, electronics, and accessories at unbeatable prices.
               </p>
@@ -538,7 +538,7 @@ const Footer = () => {
                   rel="noopener noreferrer"
                   className="ft-app-link"
                 >
-                  <img src={app} alt="App Store" className="ft-app-img" />
+                  <img loading="lazy" decoding="async" src={app} alt="App Store" className="ft-app-img" />
                 </a>
                 <a
                   href="https://play.google.com/store/apps/details?id=com.poldark.mrfranky2"
@@ -546,7 +546,7 @@ const Footer = () => {
                   rel="noopener noreferrer"
                   className="ft-app-link"
                 >
-                  <img src={play} alt="Google Play" className="ft-app-img" />
+                  <img loading="lazy" decoding="async" src={play} alt="Google Play" className="ft-app-img" />
                 </a>
               </div>
             </div>

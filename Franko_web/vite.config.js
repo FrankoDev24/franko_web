@@ -1,5 +1,10 @@
+import process from "node:process";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { visualizer } from "rollup-plugin-visualizer";
+
+// Bundle analysis only when requested: `ANALYZE=1 vite build` writes stats.html.
+const analyze = process.env.ANALYZE === "1";
 
 export default defineConfig(({ command }) => ({
   // Production builds (`vite build`) intentionally ignore any local `.env` files
@@ -7,7 +12,18 @@ export default defineConfig(({ command }) => ({
   // hosting provider or CI/CD pipeline. Local `vite` dev server still reads an
   // untracked `.env` file if you create one from `.env.example`.
   envDir: command === "build" ? false : process.cwd(),
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(analyze
+      ? [
+          visualizer({
+            filename: "stats.html",
+            gzipSize: true,
+            brotliSize: true,
+          }),
+        ]
+      : []),
+  ],
   server: {
     allowedHosts: true,
     proxy: {

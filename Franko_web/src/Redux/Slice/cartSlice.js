@@ -2,8 +2,28 @@ import { appStorage as localStorage } from "../../utils/secureLocalStorageInit";
 // src/Redux/Slice/cartSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "./AxiosInstance";
-import { message } from "antd";
 const pendingProducts = new Set();
+
+/* antd's `message` toast is loaded on first use. A static `import { message }
+   from "antd"` drags the whole antd component library (~1.4 MB rendered)
+   into the initial bundle — it measured633 kB of the entry chunk before this
+   change. The visual result is identical; only the first warning may appear
+   a few ms later while the chunk loads. */
+let antdMessagePromise = null;
+const showToastWarning = (text) => {
+  if (!antdMessagePromise) {
+    antdMessagePromise = import("antd/es/message")
+      .then((mod) => mod.message || mod.default)
+      .catch(() => null);
+  }
+  antdMessagePromise.then((m) => {
+    try {
+      m?.warning?.(text);
+    } catch {
+      /* toast is cosmetic — never break the cart flow over it */
+    }
+  });
+};
 import {
   extractCartItems,
   normalizeCartItem,
@@ -16,6 +36,7 @@ import {
   cartTotals,
   resolveCartIdValue,
   getCartProductId,
+  MAX_CART_QUANTITY,
 } from "../../utils/cartItems.mjs";
 
 /* ============================================================================
@@ -178,7 +199,7 @@ const postCartItem = async (item, { rejectWithValue, getState }) => {
   const productKey = String(getCartProductId(item) ?? '');
   if (productKey && (pendingProducts.has(productKey) || (getState().cart?.cart || []).some(line => String(getCartProductId(line)) === productKey))) {
     const msg = 'This product already exists in your cart. Update its quantity on the cart page.';
-    message.warning(msg);
+    showToastWarning(msg);
     return rejectWithValue({ message: msg });
   }
   if (productKey) pendingProducts.add(productKey);
@@ -258,7 +279,12 @@ export const updateCartItem = createAsyncThunk(
     try {
       const cartId = getOrCreateCartId(params?.CartId ?? params?.cartId);
       const productId = resolveCartIdValue(getCartProductId(params)) || params?.ProductId || params?.productId;
-      const quantity = parseInt(params?.Quantity ?? params?.quantity, 10);
+      // 10 pcs max per product — cap before the request so the server never
+      // receives (and never echoes back) a quantity above the limit.
+      const quantity = Math.min(
+        MAX_CART_QUANTITY,
+        parseInt(params?.Quantity ?? params?.quantity, 10)
+      );
       if (!productId) throw new Error("ProductId is required");
       if (Number.isNaN(quantity)) throw new Error("Quantity is required");
 

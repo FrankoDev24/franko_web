@@ -228,18 +228,18 @@ const FridgeDeals = () => {
       <style>{`
         :root {
           --fd-font: 'Plus Jakarta Sans', sans-serif;
-          --fd-green: #14532d;
-          --fd-green-mid: #166534;
-          --fd-green-light: #dcfce7;
-          --fd-green-lighter: #f0fdf4;
-          --fd-green-accent: #22c55e;
+          --fd-green: #006738;
+          --fd-green-mid: #007A41;
+          --fd-green-light: #DAFEEE;
+          --fd-green-lighter: #EFFEF7;
+          --fd-green-accent: #00A057;
           --fd-dark: #1a1a1a;
           --fd-mid: #555;
           --fd-light: #888;
           --fd-border: #e0e0e0;
           --fd-bg-subtle: #f7f7f7;
-          --fd-red: #dc2626;
-          --fd-pink: #e11d48;
+          --fd-red: #BF1E30;
+          --fd-pink: #BF1E30;
           --fd-radius: 4px;
         }
 
@@ -670,7 +670,7 @@ const FridgeDeals = () => {
             style={{ paddingBottom: 4, paddingLeft: 1, paddingRight: 1 }}
           >
             {(sortedProducts).map(
-              (product, index) => {
+              (product, _index) => {
                 if (!product) return null;
 
                 const {

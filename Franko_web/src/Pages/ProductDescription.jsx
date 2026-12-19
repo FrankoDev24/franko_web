@@ -3,6 +3,7 @@ import { rememberedProduct, freshProductDetails } from "../utils/productMemory.m
 import { displayProductTag } from "../utils/productPresentation.mjs";
 import { indexedProduct } from "../utils/productRouteIndex.mjs";
 import { appStorage as localStorage } from "../utils/secureLocalStorageInit";
+import { MAX_CART_QUANTITY } from "../utils/cartItems.mjs";
 import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
@@ -735,6 +736,8 @@ const ProductDescription = () => {
 
   const handleQuantityChange = async (productId, newQuantity) => {
     if (newQuantity < 1) return;
+    // 10 pcs max per product — never send (or optimistically show) more.
+    if (newQuantity > MAX_CART_QUANTITY) return;
     const activeCartId = getActiveCartId();
     if (!activeCartId) {
       setCartSyncError("Cart ID not found. Please refresh the page.");
@@ -915,7 +918,7 @@ const ProductDescription = () => {
       return (
         <div className="pd-root max-w-7xl mx-auto px-4 py-12 text-center">
           <Helmet><meta name="robots" content="noindex" /></Helmet>
-          <ExclamationTriangleIcon className="w-12 h-12 mx-auto mb-4" style={{ color: "#dc2626" }} />
+          <ExclamationTriangleIcon className="w-12 h-12 mx-auto mb-4" style={{ color: "#BF1E30" }} />
           <h1 className="text-2xl font-bold mb-2">Product not found</h1>
           <p className="text-gray-500 mb-6">
             Please check the product link or try again. <code className="bg-gray-100 px-2 py-1 rounded">{rawParam}</code>
@@ -955,18 +958,18 @@ const ProductDescription = () => {
       <style>{`
         :root {
           --pd-font: 'Plus Jakarta Sans', sans-serif;
-          --pd-green: #14532d;
-          --pd-green-mid: #166534;
-          --pd-green-light: #dcfce7;
-          --pd-green-lighter: #f0fdf4;
-          --pd-green-accent: #22c55e;
+          --pd-green: #006738;
+          --pd-green-mid: #007A41;
+          --pd-green-light: #DAFEEE;
+          --pd-green-lighter: #EFFEF7;
+          --pd-green-accent: #00A057;
           --pd-dark: #1a1a1a;
           --pd-mid: #555;
           --pd-light: #888;
           --pd-border: #e0e0e0;
           --pd-bg-subtle: #f7f7f7;
-          --pd-red: #dc2626;
-          --pd-pink: #e11d48;
+          --pd-red: #BF1E30;
+          --pd-pink: #BF1E30;
           --pd-radius: 4px;
         }
         .pd-root, .pd-root * {
@@ -1082,9 +1085,9 @@ const ProductDescription = () => {
           border-color: var(--pd-green-light);
         }
         .pd-stock-out {
-          background: #fef2f2;
+          background: #FEF2F3;
           color: var(--pd-red);
-          border-color: #fecaca;
+          border-color: #FFC9CF;
         }
         .pd-description-header {
           display: flex;
@@ -1563,7 +1566,7 @@ const ProductDescription = () => {
         .pd-cart-item-remove {
           width: 28px;
           height: 28px;
-          background: #fef2f2;
+          background: #FEF2F3;
           border: none;
           border-radius: var(--pd-radius);
           cursor: pointer;
@@ -1573,7 +1576,7 @@ const ProductDescription = () => {
           transition: all 0.15s ease;
           margin-left: 8px;
         }
-        .pd-cart-item-remove:hover { background: #fecaca; }
+        .pd-cart-item-remove:hover { background: #FFC9CF; }
         .pd-cart-footer { border-top: 1px solid var(--pd-border); background: #fff; padding: 16px; }
         .pd-cart-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .pd-cart-total-label { font-size: 14px; font-weight: 600; color: var(--pd-mid); }
@@ -2284,7 +2287,12 @@ const ProductDescription = () => {
                                 <button
                                   className="pd-qty-btn"
                                   onClick={() => handleQuantityChange(item.productId, (item.quantity || 1) + 1)}
-                                  disabled={isUpdating || isRemoving}
+                                  disabled={isUpdating || isRemoving || (item.quantity || 1) >= MAX_CART_QUANTITY}
+                                  aria-label={
+                                    (item.quantity || 1) >= MAX_CART_QUANTITY
+                                      ? `Maximum ${MAX_CART_QUANTITY} per product`
+                                      : "Increase quantity"
+                                  }
                                 >
                                   <PlusIcon className="w-3 h-3" />
                                 </button>

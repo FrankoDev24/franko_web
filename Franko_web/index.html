@@ -14,10 +14,29 @@
     <!-- Favicon and Icons -->
     <link rel="icon" href="/frankoIcon.png" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/frankoIcon.png" />
+   <!-- Fonts load without blocking first paint (media swap trick + noscript fallback). -->
    <link
-  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-  rel="stylesheet"
->
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
 
     <!-- SEO Meta Tags -->
     <meta name="description" content="Shop premium quality phones, laptops, refrigerators, TVs, air conditioners and electronic products at Franko Trading Enterprise Ghana. Best prices, genuine products, fast delivery across Accra and nationwide. Your trusted electronics store since inception." />
@@ -223,7 +242,7 @@
       }
 
       .tawk-option .chat-option-icon {
-        background-color: #4CAF50;
+        background-color: #00914E;
       }
 
       .chat-option-icon svg {

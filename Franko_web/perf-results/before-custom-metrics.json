@@ -1,0 +1,94 @@
+[
+  {
+    "route": "/",
+    "cold": {
+      "ttfb": 5.699999999953434,
+      "domContentLoaded": 180,
+      "load": 396.19999999995343,
+      "fcp": 132,
+      "lcp": 0,
+      "requests": 63,
+      "transferBytes": 0,
+      "externalBlocked": 10
+    },
+    "warm": {
+      "ttfb": 5,
+      "domContentLoaded": 73.60000000009313,
+      "load": 160,
+      "fcp": 60,
+      "lcp": 0,
+      "requests": 63,
+      "transferBytes": 0,
+      "externalBlocked": 10
+    }
+  },
+  {
+    "route": "/phones",
+    "cold": {
+      "ttfb": 4.699999999953434,
+      "domContentLoaded": 181.39999999990687,
+      "load": 315.39999999990687,
+      "fcp": 60,
+      "lcp": 0,
+      "requests": 16,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 6.300000000046566,
+      "domContentLoaded": 119.9000000001397,
+      "load": 266,
+      "fcp": 88,
+      "lcp": 0,
+      "requests": 16,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  },
+  {
+    "route": "/products",
+    "cold": {
+      "ttfb": 4.5,
+      "domContentLoaded": 154,
+      "load": 336.10000000009313,
+      "fcp": 68,
+      "lcp": 0,
+      "requests": 26,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 5.400000000139698,
+      "domContentLoaded": 83,
+      "load": 155.4000000001397,
+      "fcp": 68,
+      "lcp": 0,
+      "requests": 26,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  },
+  {
+    "route": "/checkout",
+    "cold": {
+      "ttfb": 4.600000000093132,
+      "domContentLoaded": 172.69999999995343,
+      "load": 359,
+      "fcp": 64,
+      "lcp": 0,
+      "requests": 28,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    },
+    "warm": {
+      "ttfb": 4.300000000046566,
+      "domContentLoaded": 66,
+      "load": 168.20000000018626,
+      "fcp": 52,
+      "lcp": 0,
+      "requests": 27,
+      "transferBytes": 0,
+      "externalBlocked": 7
+    }
+  }
+]

@@ -18,13 +18,14 @@ import {
 } from "@heroicons/react/24/solid";
 
 import { fetchProductsByCategory } from "../Redux/Slice/productSlice";
-import { CircularPagination } from "../Component/CircularPagination";
+import { useIncrementalList } from "../hooks/useIncrementalList";
+import { elementTop, scrollToY } from "../utils/scrollTo";
 import useAddToCart from "../Component/Cart";
 
 /* ============================ CONFIG ============================ */
 
 const CATEGORY_ID = "9170b363-bb16-4980-83a1-7e3a3bbba964";
-const PRODUCTS_PER_PAGE = 10;
+const PRODUCTS_PER_PAGE = 12;
 const MAX_PRICE = 200000;
 
 const SORT_OPTIONS = [
@@ -104,7 +105,7 @@ const Notification = ({ message, type, visible, onClose }) => {
     >
       <div
         className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-semibold ${
-          type === "success" ? "bg-[#2C5E48]" : "bg-[#BB1420]"
+          type === "success" ? "bg-[#006738]" : "bg-[#A51A28]"
         }`}
       >
         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -124,11 +125,11 @@ const Notification = ({ message, type, visible, onClose }) => {
 
 const SkeletonCard = () => (
   <div className="bg-white border border-[#e6e1dc] rounded-xl overflow-hidden">
-    <div className="aspect-[4/3] bg-gradient-to-r from-[#e7f0eb] via-[#f7faf8] to-[#e7f0eb] animate-pulse" />
+    <div className="aspect-[4/3] bg-gradient-to-r from-[#E6F1EC] via-[#F7FAF9] to-[#E6F1EC] animate-pulse" />
     <div className="p-2.5 space-y-2">
-      <div className="h-3 w-4/5 rounded bg-[#d7e6de] animate-pulse" />
-      <div className="h-4 w-2/5 rounded bg-[#d7e6de] animate-pulse" />
-      <div className="h-9 w-full rounded-lg bg-[#d7e6de] animate-pulse" />
+      <div className="h-3 w-4/5 rounded bg-[#D5E8DF] animate-pulse" />
+      <div className="h-4 w-2/5 rounded bg-[#D5E8DF] animate-pulse" />
+      <div className="h-9 w-full rounded-lg bg-[#D5E8DF] animate-pulse" />
     </div>
   </div>
 );
@@ -137,10 +138,10 @@ const FilterChip = ({ label, onRemove }) => (
   <button
     type="button"
     onClick={onRemove}
-    className="group inline-flex items-center gap-1.5 pl-3 pr-2 py-2 sm:py-1.5 rounded-full bg-[#e7f0eb] border border-[#c9d9cf] text-xs font-semibold text-[#2C5E48] hover:bg-[#dce8e1] active:scale-[0.97] transition"
+    className="group inline-flex items-center gap-1.5 pl-3 pr-2 py-2 sm:py-1.5 rounded-full bg-[#E6F1EC] border border-[#C7DBD2] text-xs font-semibold text-[#006738] hover:bg-[#DAEAE3] active:scale-[0.97] transition"
   >
     <span className="max-w-[45vw] truncate">{label}</span>
-    <XMarkIcon className="w-3.5 h-3.5 text-[#6e947e] group-hover:text-[#2C5E48]" />
+    <XMarkIcon className="w-3.5 h-3.5 text-[#699983] group-hover:text-[#006738]" />
   </button>
 );
 
@@ -149,12 +150,12 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
     <label htmlFor={id} className="sr-only">
       Sort products
     </label>
-    <ArrowsUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#2C5E48]" />
+    <ArrowsUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#006738]" />
     <select
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full appearance-none pl-8 pr-8 py-2.5 rounded-lg bg-white border border-[#c9d9cf] text-xs sm:text-sm font-semibold text-[#2C5E48] outline-none focus:border-[#2C5E48] focus:ring-2 focus:ring-[#2C5E48]/15 cursor-pointer"
+      className="w-full appearance-none pl-8 pr-8 py-2.5 rounded-lg bg-white border border-[#C7DBD2] text-xs sm:text-sm font-semibold text-[#006738] outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15 cursor-pointer"
     >
       {SORT_OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
@@ -162,7 +163,7 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
         </option>
       ))}
     </select>
-    <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#2C5E48]" />
+    <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#006738]" />
   </div>
 );
 
@@ -184,7 +185,7 @@ const ProductCard = memo(function ProductCard({
   const name = product.productName || "Unnamed product";
 
   return (
-    <article className="group flex flex-col bg-white border border-[#e6e1dc] rounded-xl overflow-hidden transition hover:border-[#c9d9cf] hover:shadow-sm">
+    <article className="group flex flex-col bg-white border border-[#e6e1dc] rounded-xl overflow-hidden transition hover:border-[#C7DBD2] hover:shadow-sm">
       <div
         className="relative aspect-[4/3] flex items-center justify-center p-2 cursor-pointer"
         onClick={() => onOpen(product)}
@@ -199,12 +200,12 @@ const ProductCard = memo(function ProductCard({
         aria-label={`View ${name}`}
       >
         {discount > 0 && !soldOut && (
-          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#BB1420] text-white">
+          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#A51A28] text-white">
             -{discount}%
           </span>
         )}
         {soldOut && (
-          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-[#234A39] text-white">
+          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-[#00502C] text-white">
             Sold out
           </span>
         )}
@@ -228,7 +229,7 @@ const ProductCard = memo(function ProductCard({
         </h3>
 
         <div className="flex items-baseline flex-wrap gap-x-2">
-          <span className="text-[15px] sm:text-base font-semibold text-[#2C5E48]">
+          <span className="text-[15px] sm:text-base font-semibold text-[#006738]">
             {formatPrice(price)}
           </span>
           {discount > 0 && (
@@ -247,8 +248,8 @@ const ProductCard = memo(function ProductCard({
             soldOut
               ? "bg-[#f1eeea] text-[#9aa29d] border border-[#e6e1dc]"
               : justAdded
-              ? "bg-[#2C5E48] text-white"
-              : "bg-[#BB1420] text-white hover:bg-[#A80F1B]"
+              ? "bg-[#006738] text-white"
+              : "bg-[#A51A28] text-white hover:bg-[#8F1624]"
           }`}
         >
           {soldOut ? (
@@ -289,7 +290,6 @@ const Appliances = () => {
   const [discountedOnly, setDiscountedOnly] = useState(false);
   const [brand, setBrand] = useState("");
   const [sortBy, setSortBy] = useState(DEFAULT_SORT);
-  const [page, setPage] = useState(1);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
@@ -321,7 +321,6 @@ const Appliances = () => {
   /* ---------- effects ---------- */
 
   useEffect(() => {
-    window.scrollTo?.({ top: 0, behavior: "smooth" });
     const request = dispatch(fetchProductsByCategory(CATEGORY_ID));
     if (request?.then) request.then(() => setHasLoadedOnce(true));
     else setHasLoadedOnce(true);
@@ -343,8 +342,7 @@ const Appliances = () => {
   const scrollToGrid = useCallback(() => {
     const node = gridTopRef.current;
     if (!node) return;
-    const top = node.getBoundingClientRect().top + window.pageYOffset - 84;
-    window.scrollTo?.({ top: Math.max(0, top), behavior: "smooth" });
+    scrollToY(elementTop(node, 84));
   }, []);
 
   /* ---------- derived data ---------- */
@@ -362,16 +360,12 @@ const Appliances = () => {
     return sortProducts(result, sortBy);
   }, [products, priceRange, discountedOnly, brand, sortBy]);
 
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
-  const safePage = Math.min(Math.max(1, page), Math.max(1, totalPages));
-  const currentProducts = filteredProducts.slice(
-    (safePage - 1) * PRODUCTS_PER_PAGE,
-    safePage * PRODUCTS_PER_PAGE
-  );
+    // Pagination removed: the grid reveals products in chunks as the customer
+  // scrolls (infinite scroll) instead of showing numbered pages.
+  const { visibleCount, sentinelRef, hasMore, reset: resetVisible } =
+    useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, `category:${CATEGORY_ID}`);
+  const currentProducts = filteredProducts.slice(0, visibleCount);
 
-  useEffect(() => {
-    if (totalPages > 0 && page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
 
   const priceIsDefault = priceRange[0] === 0 && priceRange[1] === MAX_PRICE;
   const filtersActive =
@@ -393,25 +387,18 @@ const Appliances = () => {
   const handleSortChange = useCallback(
     (value) => {
       setSortBy(value);
-      setPage(1);
+      resetVisible();
       scrollToGrid();
     },
-    [scrollToGrid]
+    [scrollToGrid, resetVisible]
   );
 
-  const handlePageChange = useCallback(
-    (p) => {
-      setPage(p);
-      scrollToGrid();
-    },
-    [scrollToGrid]
-  );
 
   const applyPriceFilter = () => {
     const min = Math.max(0, Number(inputPrice.min) || 0);
     const max = Math.min(MAX_PRICE, Number(inputPrice.max) || MAX_PRICE);
     setPriceRange([Math.min(min, max), Math.max(min, max)]);
-    setPage(1);
+    resetVisible();
     setDrawerOpen(false);
     scrollToGrid();
   };
@@ -419,7 +406,7 @@ const Appliances = () => {
   const removePrice = () => {
     setInputPrice({ min: 0, max: MAX_PRICE });
     setPriceRange([0, MAX_PRICE]);
-    setPage(1);
+    resetVisible();
   };
 
   const resetFilters = () => {
@@ -464,7 +451,7 @@ const Appliances = () => {
 
   const panel = "bg-white border border-[#e6e1dc] rounded-lg p-4";
   const priceInput =
-    "w-full pl-6 pr-2 py-2.5 border border-[#e6e1dc] rounded-lg text-sm outline-none focus:border-[#2C5E48] focus:ring-2 focus:ring-[#2C5E48]/15";
+    "w-full pl-6 pr-2 py-2.5 border border-[#e6e1dc] rounded-lg text-sm outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15";
 
   const renderFilters = () => (
     <div className="flex flex-col gap-3">
@@ -475,7 +462,7 @@ const Appliances = () => {
           value={sortBy}
           onChange={(v) => {
             setSortBy(v);
-            setPage(1);
+            resetVisible();
           }}
         />
       </div>
@@ -506,7 +493,7 @@ const Appliances = () => {
         <button
           type="button"
           onClick={applyPriceFilter}
-          className="w-full min-h-[44px] bg-[#2C5E48] text-white text-sm font-semibold rounded-lg hover:bg-[#234A39] active:scale-[0.98] transition"
+          className="w-full min-h-[44px] bg-[#006738] text-white text-sm font-semibold rounded-lg hover:bg-[#00502C] active:scale-[0.98] transition"
         >
           Apply price
         </button>
@@ -514,7 +501,7 @@ const Appliances = () => {
 
       <div className={`${panel} flex items-center justify-between gap-3`}>
         <div className="flex items-center gap-2 text-sm font-semibold min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#e7f0eb] flex items-center justify-center text-[#2C5E48] flex-shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-[#E6F1EC] flex items-center justify-center text-[#006738] flex-shrink-0">
             <TagIcon className="h-4 w-4" />
           </span>
           <span className="truncate">Discounted only</span>
@@ -526,10 +513,10 @@ const Appliances = () => {
           aria-label="Show discounted products only"
           onClick={() => {
             setDiscountedOnly((v) => !v);
-            setPage(1);
+            resetVisible();
           }}
           className={`relative w-11 h-6 rounded-full p-0.5 transition-colors flex-shrink-0 ${
-            discountedOnly ? "bg-[#2C5E48]" : "bg-[#ddd8d2]"
+            discountedOnly ? "bg-[#006738]" : "bg-[#ddd8d2]"
           }`}
         >
           <span
@@ -551,12 +538,12 @@ const Appliances = () => {
                 aria-pressed={brand === b}
                 onClick={() => {
                   setBrand(brand === b ? "" : b);
-                  setPage(1);
+                  resetVisible();
                 }}
                 className={`px-3 py-2 min-h-[38px] text-xs rounded-full border font-medium transition active:scale-[0.97] ${
                   brand === b
-                    ? "bg-[#2C5E48] text-white border-[#2C5E48]"
-                    : "bg-white text-[#5c6661] border-[#e6e1dc] hover:border-[#8aaf98]"
+                    ? "bg-[#006738] text-white border-[#006738]"
+                    : "bg-white text-[#5c6661] border-[#e6e1dc] hover:border-[#85B49F]"
                 }`}
               >
                 {b}
@@ -570,7 +557,7 @@ const Appliances = () => {
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full min-h-[44px] bg-white text-[#8C3D45] border border-[#e4cfd1] rounded-lg text-sm font-semibold hover:bg-[#f6eeee] active:scale-[0.98] transition"
+          className="w-full min-h-[44px] bg-white text-[#96333E] border border-[#E7CCCF] rounded-lg text-sm font-semibold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
         >
           Reset all filters
         </button>
@@ -735,7 +722,7 @@ const Appliances = () => {
           {/* ---------- Page Header ---------- */}
           <header className="flex items-center justify-between gap-3 bg-white border border-[#e6e1dc] rounded-xl px-4 py-3.5 md:px-5">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-1.5 h-8 rounded-full bg-[#2C5E48] flex-shrink-0" />
+              <span className="w-1.5 h-8 rounded-full bg-[#006738] flex-shrink-0" />
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-xl lg:text-2xl font-semibold text-[#2c3330] leading-tight truncate">
                   {brand ? `${brand} Appliances` : "Appliances"}
@@ -758,12 +745,12 @@ const Appliances = () => {
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open filters"
-                className="relative flex-shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-4 rounded-lg bg-[#2C5E48] text-white text-xs sm:text-sm font-semibold active:scale-[0.98] transition"
+                className="relative flex-shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-4 rounded-lg bg-[#006738] text-white text-xs sm:text-sm font-semibold active:scale-[0.98] transition"
               >
                 <FunnelIcon className="w-4 h-4" />
                 <span className="hidden xs:inline">Filters</span>
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFD400] text-[10px] font-bold text-[#234A39] flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFD400] text-[10px] font-bold text-[#00502C] flex items-center justify-center">
                     {activeFilterCount}
                   </span>
                 )}
@@ -781,7 +768,7 @@ const Appliances = () => {
                 <button
                   type="button"
                   onClick={() => handleSortChange(DEFAULT_SORT)}
-                  className="font-semibold text-[#8C3D45] hover:underline"
+                  className="font-semibold text-[#96333E] hover:underline"
                 >
                   Reset sort
                 </button>
@@ -825,18 +812,18 @@ const Appliances = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="min-h-[46px] rounded-lg border border-[#e4cfd1] text-[#8C3D45] text-sm font-semibold hover:bg-[#f6eeee] active:scale-[0.98] transition"
+                    className="min-h-[46px] rounded-lg border border-[#E7CCCF] text-[#96333E] text-sm font-semibold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
                   >
                     Reset
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setPage(1);
+                      resetVisible();
                       setDrawerOpen(false);
                       scrollToGrid();
                     }}
-                    className="min-h-[46px] rounded-lg bg-[#2C5E48] text-white text-sm font-semibold hover:bg-[#234A39] active:scale-[0.98] transition"
+                    className="min-h-[46px] rounded-lg bg-[#006738] text-white text-sm font-semibold hover:bg-[#00502C] active:scale-[0.98] transition"
                   >
                     Show {filteredProducts.length} results
                   </button>
@@ -865,12 +852,7 @@ const Appliances = () => {
                       </span>{" "}
                       {filteredProducts.length === 1 ? "appliance" : "appliances"}{" "}
                       found
-                      {totalPages > 1 && (
-                        <span className="text-[#8a928e]">
-                          {" "}
-                          · page {safePage} of {totalPages}
-                        </span>
-                      )}
+                      
                     </>
                   )}
                 </p>
@@ -906,7 +888,7 @@ const Appliances = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="text-xs font-semibold text-[#8C3D45] hover:underline ml-1 py-1"
+                    className="text-xs font-semibold text-[#96333E] hover:underline ml-1 py-1"
                   >
                     Clear all
                   </button>
@@ -940,21 +922,15 @@ const Appliances = () => {
                     })}
                   </div>
 
-                  {totalPages > 1 && (
-                    <div className="flex justify-center mt-6 sm:mt-8">
-                      <CircularPagination
-                        currentPage={safePage}
-                        totalPages={totalPages}
-                        onPageChange={handlePageChange}
-                      />
-                    </div>
+                  {hasMore && (
+                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
                   )}
                 </>
               )}
 
               {hasNoResults && (
                 <div className="bg-white border border-[#e6e1dc] rounded-xl p-8 sm:p-12 text-center">
-                  <h2 className="text-xl sm:text-2xl font-semibold text-[#2C5E48] mb-2">
+                  <h2 className="text-xl sm:text-2xl font-semibold text-[#006738] mb-2">
                     {filtersActive
                       ? "No matches for these filters"
                       : "No appliances available"}
@@ -969,7 +945,7 @@ const Appliances = () => {
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="min-h-[46px] px-6 rounded-lg bg-[#2C5E48] text-white text-sm font-semibold hover:bg-[#234A39] active:scale-[0.98] transition"
+                        className="min-h-[46px] px-6 rounded-lg bg-[#006738] text-white text-sm font-semibold hover:bg-[#00502C] active:scale-[0.98] transition"
                       >
                         Clear all filters
                       </button>

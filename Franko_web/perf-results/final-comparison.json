@@ -1,0 +1,134 @@
+{
+  "before": {
+    "home": {
+      "perf": 27,
+      "fcp": 1386,
+      "lcp": 7168,
+      "cls": 0.301,
+      "tbt": 3678,
+      "si": 5194,
+      "bytes": 1433,
+      "reqs": 64
+    },
+    "phones": {
+      "perf": 49,
+      "fcp": 1391,
+      "lcp": 5728,
+      "cls": 0.0,
+      "tbt": 2310,
+      "si": 3592,
+      "bytes": 732,
+      "reqs": 16
+    },
+    "products": {
+      "perf": 49,
+      "fcp": 1440,
+      "lcp": 6457,
+      "cls": 0.166,
+      "tbt": 839,
+      "si": 3512,
+      "bytes": 768,
+      "reqs": 26
+    },
+    "checkout": {
+      "perf": 62,
+      "fcp": 1410,
+      "lcp": 6941,
+      "cls": 0,
+      "tbt": 540,
+      "si": 2764,
+      "bytes": 809,
+      "reqs": 28
+    }
+  },
+  "after": {
+    "home": {
+      "after": {
+        "perf": 46,
+        "fcp": 909,
+        "lcp": 5169,
+        "cls": 0.064,
+        "tbt": 4446,
+        "si": 5246,
+        "bytes": 1177,
+        "reqs": 73
+      },
+      "after2": {
+        "perf": 44,
+        "fcp": 2288,
+        "lcp": 5189,
+        "cls": 0.064,
+        "tbt": 2912,
+        "si": 5579,
+        "bytes": 1177,
+        "reqs": 73
+      }
+    },
+    "phones": {
+      "after": {
+        "perf": 53,
+        "fcp": 910,
+        "lcp": 4781,
+        "cls": 0,
+        "tbt": 2653,
+        "si": 3032,
+        "bytes": 475,
+        "reqs": 28
+      },
+      "after2": {
+        "perf": 54,
+        "fcp": 909,
+        "lcp": 4768,
+        "cls": 0,
+        "tbt": 2513,
+        "si": 2763,
+        "bytes": 475,
+        "reqs": 28
+      }
+    },
+    "products": {
+      "after": {
+        "perf": 58,
+        "fcp": 919,
+        "lcp": 5838,
+        "cls": 0,
+        "tbt": 819,
+        "si": 3140,
+        "bytes": 581,
+        "reqs": 42
+      },
+      "after2": {
+        "perf": 59,
+        "fcp": 984,
+        "lcp": 6036,
+        "cls": 0,
+        "tbt": 776,
+        "si": 3016,
+        "bytes": 581,
+        "reqs": 42
+      }
+    },
+    "checkout": {
+      "after": {
+        "perf": 60,
+        "fcp": 913,
+        "lcp": 6220,
+        "cls": 0,
+        "tbt": 708,
+        "si": 2078,
+        "bytes": 690,
+        "reqs": 46
+      },
+      "after2": {
+        "perf": 64,
+        "fcp": 969,
+        "lcp": 6624,
+        "cls": 0,
+        "tbt": 503,
+        "si": 2097,
+        "bytes": 690,
+        "reqs": 46
+      }
+    }
+  }
+}

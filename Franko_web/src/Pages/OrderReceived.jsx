@@ -88,12 +88,12 @@ const OrderReceived = () => {
       <style>{`
        :root {
           --ov-font: 'Plus Jakarta Sans', sans-serif;
-          --ov-green: #14532d;
-          --ov-green-mid: #166534;
-          --ov-green-600: #16a34a;
-          --ov-green-accent: #22c55e;
-          --ov-green-light: #dcfce7;
-          --ov-green-lighter: #f0fdf4;
+          --ov-green: #006738;
+          --ov-green-mid: #007A41;
+          --ov-green-600: #00914E;
+          --ov-green-accent: #00A057;
+          --ov-green-light: #DAFEEE;
+          --ov-green-lighter: #EFFEF7;
           --ov-dark: #1a1a1a;
           --ov-mid: #555;
           --ov-light: #888;
@@ -207,7 +207,7 @@ const OrderReceived = () => {
 
         .ov-message-box {
           background: var(--ov-green-lighter);
-          border: 1px solid #bbf7d0; border-radius: var(--ov-radius);
+          border: 1px solid #B8FADC; border-radius: var(--ov-radius);
           padding: 16px; margin-bottom: 24px; text-align: center;
         }
 
@@ -280,7 +280,7 @@ const OrderReceived = () => {
         height={dimensions.height}
         recycle={false}
         numberOfPieces={600}
-        colors={["#14532d", "#16a34a", "#22c55e", "#dcfce7", "#fcd34d", "#fca5a5"]}
+        colors={["#006738", "#00914E", "#00A057", "#DAFEEE", "#fcd34d", "#FEA3AD"]}
         style={{ position: "fixed", top: 0, left: 0, zIndex: 100, pointerEvents: "none" }}
       />
 
@@ -300,7 +300,7 @@ const OrderReceived = () => {
               <div className="ov-banner-icon-wrap">
                 <div className="ov-banner-icon-glow" />
                 <div className="ov-banner-icon-inner">
-                  <CheckCircle style={{ width: 36, height: 36, color: "#16a34a" }} />
+                  <CheckCircle style={{ width: 36, height: 36, color: "#00914E" }} />
                 </div>
               </div>
 

@@ -250,19 +250,19 @@ const Deals = () => {
       <style>{`
        :root {
           --deals-font: 'Plus Jakarta Sans', sans-serif;
-          --deals-green: #14532d;
-          --deals-green-mid: #166534;
-          --deals-green-light: #dcfce7;
-          --deals-green-lighter: #f0fdf4;
-          --deals-green-accent: #22c55e;
+          --deals-green: #006738;
+          --deals-green-mid: #007A41;
+          --deals-green-light: #DAFEEE;
+          --deals-green-lighter: #EFFEF7;
+          --deals-green-accent: #00A057;
           --deals-dark: #1a1a1a;
           --deals-mid: #555;
           --deals-light: #888;
           --deals-border: #e0e0e0;
           --deals-bg-subtle: #f7f7f7;
-          --deals-red: #dc2626;
-          --deals-red-dark: #b91c1c;
-          --deals-pink: #e11d48;
+          --deals-red: #BF1E30;
+          --deals-red-dark: #A51A28;
+          --deals-pink: #BF1E30;
           --deals-radius: 4px;
         }
 
@@ -277,7 +277,7 @@ const Deals = () => {
 
         .deals-header {
           background: var(--deals-green-lighter);
-          border: 1px solid #bbf7d0;
+          border: 1px solid #B8FADC;
           border-left: 4px solid var(--deals-green);
           border-radius: var(--deals-radius);
           padding: 12px 16px;
@@ -321,7 +321,7 @@ const Deals = () => {
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          border: 1px solid #bbf7d0;
+          border: 1px solid #B8FADC;
         }
 
         @media (max-width: 480px) {
@@ -370,7 +370,7 @@ const Deals = () => {
           letter-spacing: 0.04em;
           text-transform: uppercase;
           line-height: 1.4;
-          border: 1px solid #86efac;
+          border: 1px solid #5EC98F;
         }
 
         .deals-badge-dot {
@@ -397,7 +397,7 @@ const Deals = () => {
         .deals-header-sep {
           width: 1px;
           height: 28px;
-          background: #86efac;
+          background: #5EC98F;
           flex-shrink: 0;
           display: none;
         }
@@ -499,7 +499,7 @@ const Deals = () => {
           text-decoration: none;
           transition: all 0.15s;
           white-space: nowrap;
-          border: 1px solid #bbf7d0;
+          border: 1px solid #B8FADC;
           flex-shrink: 0;
         }
 

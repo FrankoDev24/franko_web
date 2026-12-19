@@ -224,18 +224,18 @@ const PhoneDeals = () => {
       <style>{`
        :root {
           --pd-font: 'Plus Jakarta Sans', sans-serif;
-          --pd-green: #14532d;
-          --pd-green-mid: #166534;
-          --pd-green-light: #dcfce7;
-          --pd-green-lighter: #f0fdf4;
-          --pd-green-accent: #22c55e;
+          --pd-green: #006738;
+          --pd-green-mid: #007A41;
+          --pd-green-light: #DAFEEE;
+          --pd-green-lighter: #EFFEF7;
+          --pd-green-accent: #00A057;
           --pd-dark: #1a1a1a;
           --pd-mid: #555;
           --pd-light: #888;
           --pd-border: #e0e0e0;
           --pd-bg-subtle: #f7f7f7;
-          --pd-red: #dc2626;
-          --pd-pink: #e11d48;
+          --pd-red: #BF1E30;
+          --pd-pink: #BF1E30;
           --pd-radius: 4px;
         }
 
@@ -664,7 +664,7 @@ const PhoneDeals = () => {
             style={{ paddingBottom: 4, paddingLeft: 1, paddingRight: 1 }}
           >
             {(sortedProducts
-            ).map((product, index) => {
+            ).map((product, _index) => {
               if (!product) return null;
 
               const {

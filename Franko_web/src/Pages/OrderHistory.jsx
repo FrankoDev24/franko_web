@@ -139,26 +139,26 @@ const getStatusConfig = (status) => {
       label: "Wrong Number",
     },
     Delivery: {
-      bg: "#f0fdf4",
-      color: "#166534",
-      border: "#bbf7d0",
-      dot: "#22c55e",
+      bg: "#EFFEF7",
+      color: "#007A41",
+      border: "#B8FADC",
+      dot: "#00A057",
       icon: PackageCheck,
       label: "Delivered",
     },
     Completed: {
-      bg: "#f0fdf4",
-      color: "#14532d",
-      border: "#86efac",
-      dot: "#16a34a",
+      bg: "#EFFEF7",
+      color: "#006738",
+      border: "#5EC98F",
+      dot: "#00914E",
       icon: CheckCircle,
       label: "Completed",
     },
     Cancelled: {
-      bg: "#fef2f2",
-      color: "#991b1b",
-      border: "#fecaca",
-      dot: "#ef4444",
+      bg: "#FEF2F3",
+      color: "#8F1624",
+      border: "#FFC9CF",
+      dot: "#D6263B",
       icon: Ban,
       label: "Cancelled",
     },
@@ -469,11 +469,11 @@ const OrderHistoryPage = () => {
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         body{font-family:'Plus Jakarta Sans',sans-serif;margin:24px;color:#1a1a1a}
         .header{text-align:center;margin-bottom:32px;padding-bottom:16px;border-bottom:2px solid #e0e0e0}
-        .header h1{font-size:24px;font-weight:800;margin:0 0 4px;color:#14532d}
+        .header h1{font-size:24px;font-weight:800;margin:0 0 4px;color:#006738}
         .header p{font-size:13px;color:#888;margin:0}
         .date-range{text-align:center;margin-bottom:24px;font-size:13px;color:#555}
         table{width:100%;border-collapse:collapse}
-        th{background:#14532d;color:#fff;text-align:left;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+        th{background:#006738;color:#fff;text-align:left;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
         td{padding:10px 14px;border-bottom:1px solid #e0e0e0;font-size:13px}
         tr:last-child td{border-bottom:none}
         .footer{text-align:center;margin-top:32px;font-size:11px;color:#888}
@@ -678,9 +678,9 @@ const OrderHistoryPage = () => {
                   onClick={() => openCancelModal(record)}
                   disabled={isThisCancelling}
                   style={{
-                    background: "#dc2626",
+                    background: "#BF1E30",
                     color: "#fff",
-                    borderColor: "#dc2626",
+                    borderColor: "#BF1E30",
                     fontWeight: 700,
                     boxShadow: "0 2px 8px rgba(220,38,38,0.2)",
                   }}
@@ -799,9 +799,9 @@ const OrderHistoryPage = () => {
               onClick={() => openCancelModal(order)}
               disabled={isThisCancelling}
               style={{
-                background: "#dc2626",
+                background: "#BF1E30",
                 color: "#fff",
-                borderColor: "#dc2626",
+                borderColor: "#BF1E30",
                 fontWeight: 800,
               }}
             >
@@ -902,7 +902,7 @@ const OrderHistoryPage = () => {
   const ErrorState = () => (
     <div className="oh-empty-state">
       <div className="oh-empty-icon-wrap oh-empty-icon-red">
-        <AlertCircle style={{ width: 32, height: 32, color: "#dc2626" }} />
+        <AlertCircle style={{ width: 32, height: 32, color: "#BF1E30" }} />
       </div>
       <h3 className="oh-empty-title">Unable to load orders</h3>
       <p className="oh-empty-desc">
@@ -1004,8 +1004,8 @@ const OrderHistoryPage = () => {
                 value={stats.completed}
                 label="Completed"
                 icon={CheckCircle}
-                color="#16a34a"
-                bg="#f0fdf4"
+                color="#00914E"
+                bg="#EFFEF7"
               />
               <StatCard
                 value={stats.inProgress}
@@ -1018,8 +1018,8 @@ const OrderHistoryPage = () => {
                 value={stats.cancelled}
                 label="Cancelled"
                 icon={XCircle}
-                color="#dc2626"
-                bg="#fef2f2"
+                color="#BF1E30"
+                bg="#FEF2F3"
               />
             </div>
           )}
@@ -1107,16 +1107,8 @@ const OrderHistoryPage = () => {
                     onRow={(record) => ({
                       onMouseEnter: () => prefetchOrderDetails(record.orderId),
                     })}
-                    pagination={{
-                      pageSize: 10,
-                      showSizeChanger: true,
-                      pageSizeOptions: ["10", "20", "50"],
-                      showTotal: (total, range) => (
-                        <span className="oh-pagination-total">
-                          {range[0]}–{range[1]} of {total} orders
-                        </span>
-                      ),
-                    }}
+                    // Pagination removed: the whole order history renders as one list.
+                    pagination={false}
                     size="middle"
                     scroll={{ x: 740 }}
                     rowClassName="oh-table-row"
@@ -1253,7 +1245,7 @@ const OrderHistoryPage = () => {
               <div className="oh-cancel-icon-wrap">
                 <div className="oh-cancel-icon-bg">
                   <AlertCircle
-                    style={{ width: 28, height: 28, color: "#dc2626" }}
+                    style={{ width: 28, height: 28, color: "#BF1E30" }}
                   />
                 </div>
                 <button
@@ -1349,7 +1341,7 @@ const OrderHistoryPage = () => {
           title={
             <div className="oh-drawer-title">
               <SlidersHorizontal
-                style={{ width: 18, height: 18, color: "#14532d" }}
+                style={{ width: 18, height: 18, color: "#006738" }}
               />
               Filters & Export
             </div>
@@ -1426,7 +1418,7 @@ const OrderHistoryPage = () => {
                 size="large"
                 block
                 onClick={() => setFiltersDrawerOpen(false)}
-                style={{ background: "#14532d", borderColor: "#14532d" }}
+                style={{ background: "#006738", borderColor: "#006738" }}
               >
                 Apply Filters
               </Button>
@@ -1441,11 +1433,11 @@ const OrderHistoryPage = () => {
 const styles = `
   :root {
     --oh-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --oh-green: #14532d;
-    --oh-green-mid: #166534;
-    --oh-green-light: #dcfce7;
-    --oh-green-lighter: #f0fdf4;
-    --oh-green-accent: #16a34a;
+    --oh-green: #006738;
+    --oh-green-mid: #007A41;
+    --oh-green-light: #DAFEEE;
+    --oh-green-lighter: #EFFEF7;
+    --oh-green-accent: #00914E;
     --oh-dark: #111827;
     --oh-mid: #4b5563;
     --oh-light: #9ca3af;
@@ -1453,7 +1445,7 @@ const styles = `
     --oh-border-light: #f3f4f6;
     --oh-bg: #f9fafb;
     --oh-bg-card: #ffffff;
-    --oh-red: #dc2626;
+    --oh-red: #BF1E30;
     --oh-radius: 12px;
     --oh-radius-sm: 8px;
     --oh-radius-xs: 6px;
@@ -1508,8 +1500,8 @@ const styles = `
   .oh-action-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: var(--oh-radius-xs); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1px solid; line-height: 1; }
   .oh-action-view { background: #fff; border-color: var(--oh-border); color: var(--oh-mid); }
   .oh-action-view:hover { background: var(--oh-green-lighter); border-color: var(--oh-green-light); color: var(--oh-green); }
-  .oh-action-track { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
-  .oh-action-track:hover { background: #dcfce7; border-color: #86efac; color: #14532d; }
+  .oh-action-track { background: #EFFEF7; border-color: #B8FADC; color: #007A41; }
+  .oh-action-track:hover { background: #DAFEEE; border-color: #5EC98F; color: #006738; }
   .oh-action-cancel-active { padding: 5px 8px !important; gap: 4px !important; min-height: 26px; font-size: 11px !important; line-height: 1 !important; }
   .oh-mobile-list { display: block; } @media (min-width: 768px) { .oh-mobile-list { display: none; } }
   .oh-mobile-list-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f9fafb; border-bottom: 1px solid var(--oh-border-light); font-size: 12px; font-weight: 600; color: var(--oh-mid); }
@@ -1526,33 +1518,33 @@ const styles = `
   .oh-mobile-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .oh-mobile-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: var(--oh-radius-xs); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: 1px solid; }
   .oh-mobile-btn-view { flex: 1; background: var(--oh-green); color: #fff; border-color: var(--oh-green); }
-  .oh-mobile-btn-track { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
-  .oh-mobile-btn-cancel-active { flex: 0 0 auto !important; padding: 10px 12px !important; gap: 4px !important; font-size: 12px !important; white-space: nowrap; background: #dc2626; color: #fff; border-color: #dc2626; }
+  .oh-mobile-btn-track { background: #EFFEF7; color: #007A41; border-color: #B8FADC; }
+  .oh-mobile-btn-cancel-active { flex: 0 0 auto !important; padding: 10px 12px !important; gap: 4px !important; font-size: 12px !important; white-space: nowrap; background: #BF1E30; color: #fff; border-color: #BF1E30; }
   .oh-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 20px; }
   @media (min-width: 768px) { .oh-empty-state { padding: 64px 32px; } }
   .oh-empty-icon-wrap { width: 72px; height: 72px; border-radius: 20px; background: #f9fafb; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 1px solid var(--oh-border-light); box-shadow: var(--oh-shadow-sm); }
   .oh-empty-icon-amber { background: #fffbeb; border-color: #fde68a; }
-  .oh-empty-icon-red { background: #fef2f2; border-color: #fecaca; }
+  .oh-empty-icon-red { background: #FEF2F3; border-color: #FFC9CF; }
   .oh-empty-title { font-size: 18px; font-weight: 800; color: var(--oh-dark); margin: 0 0 8px; letter-spacing: -0.01em; }
   .oh-empty-desc { font-size: 14px; color: var(--oh-light); max-width: 380px; line-height: 1.6; margin: 0 0 20px; }
   .oh-empty-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; }
   @media (min-width: 480px) { .oh-empty-actions { flex-direction: row; justify-content: center; } }
   .oh-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; background: var(--oh-green); color: #fff; border: none; border-radius: var(--oh-radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; box-shadow: 0 2px 8px rgba(20,83,45,0.15); }
   .oh-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; background: #fff; color: var(--oh-dark); border: 1px solid var(--oh-border); border-radius: var(--oh-radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; }
-  .oh-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; background: #dc2626; color: #fff; border: 1px solid #dc2626; border-radius: var(--oh-radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .oh-btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; background: #BF1E30; color: #fff; border: 1px solid #BF1E30; border-radius: var(--oh-radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; }
   .oh-btn-block { width: 100%; }
   .oh-loading-wrap { position: relative; width: 56px; height: 56px; }
   .oh-spinner { position: absolute; inset: 0; border: 3px solid #f3f4f6; border-top-color: var(--oh-green); border-radius: 50%; animation: oh-spin 0.8s linear infinite; }
-  .oh-spinner-ring { position: absolute; inset: 8px; border: 2px solid #f0fdf4; border-radius: 50%; }
-  .oh-info-banner { display: flex; gap: 12px; padding: 14px 16px; margin-top: 16px; background: linear-gradient(135deg, #f0fdf4, #f7fef9); border: 1px solid #bbf7d0; border-radius: var(--oh-radius); }
-  .oh-info-icon { width: 32px; height: 32px; border-radius: 8px; background: #fff; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center; color: var(--oh-green); flex-shrink: 0; }
+  .oh-spinner-ring { position: absolute; inset: 8px; border: 2px solid #EFFEF7; border-radius: 50%; }
+  .oh-info-banner { display: flex; gap: 12px; padding: 14px 16px; margin-top: 16px; background: linear-gradient(135deg, #EFFEF7, #F7FEFB); border: 1px solid #B8FADC; border-radius: var(--oh-radius); }
+  .oh-info-icon { width: 32px; height: 32px; border-radius: 8px; background: #fff; border: 1px solid #B8FADC; display: flex; align-items: center; justify-content: center; color: var(--oh-green); flex-shrink: 0; }
   .oh-info-content { flex: 1; min-width: 0; }
   .oh-info-title { font-size: 13px; font-weight: 800; color: var(--oh-green); margin: 0 0 2px; }
-  .oh-info-text { font-size: 12px; font-weight: 500; color: #166534; margin: 0; line-height: 1.5; }
+  .oh-info-text { font-size: 12px; font-weight: 500; color: #007A41; margin: 0; line-height: 1.5; }
   .oh-cancel-modal .ant-modal-content { border-radius: 16px !important; overflow: hidden; padding: 0 !important; }
   .oh-cancel-content { padding: 0; }
   .oh-cancel-icon-wrap { position: relative; padding: 20px 20px 0; display: flex; align-items: flex-start; justify-content: space-between; }
-  .oh-cancel-icon-bg { width: 48px; height: 48px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; display: flex; align-items: center; justify-content: center; }
+  .oh-cancel-icon-bg { width: 48px; height: 48px; border-radius: 12px; background: #FEF2F3; border: 1px solid #FFC9CF; display: flex; align-items: center; justify-content: center; }
   .oh-cancel-close { width: 32px; height: 32px; border-radius: 8px; background: #f9fafb; border: 1px solid var(--oh-border-light); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--oh-light); }
   .oh-cancel-title { font-size: 18px; font-weight: 900; color: var(--oh-dark); margin: 16px 20px 8px; }
   .oh-cancel-desc { font-size: 13px; color: var(--oh-mid); margin: 0 20px 16px; line-height: 1.5; }
@@ -1574,9 +1566,9 @@ const styles = `
   .order-status-text { font-weight: 650 !important; }
   .order-status-text.placed, .order-status-text.shipping { color: #526fb4; }
   .order-status-text.delivered { color: #3b8151; }
-  .order-status-text.cancelled { color: #bb4249; }
+  .order-status-text.cancelled { color: #CA3344; }
   .tracking-content { padding: 4px 2px 2px; font-family: var(--oh-font); }
-  .tracking-summary { display: flex; align-items: center; gap: 13px; background: #fbfbfb; border: 1px solid #eee; border-radius: 14px; padding: 16px; margin-bottom: 22px; color: #a6323e; }
+  .tracking-summary { display: flex; align-items: center; gap: 13px; background: #fbfbfb; border: 1px solid #eee; border-radius: 14px; padding: 16px; margin-bottom: 22px; color: #A92F3D; }
   .tracking-summary > div { display: flex; flex-direction: column; gap: 5px; flex: 1; color: #171717; }
   .tracking-summary > div span { font-size: 13px; color: #888; }
   .tracking-summary > strong { font-size: 13px; }
@@ -1591,7 +1583,7 @@ const styles = `
   .tracking-step span { font-size: 13px; color: #777; }
   .tracking-step.done b { color: #287c3d; }
   .tracking-footnote { font-size: 12px; color: #888; line-height: 1.5; border-top: 1px solid #eee; padding-top: 12px; margin: 5px 0 0; }
-  .tracking-cancelled { padding: 20px; text-align: center; border-radius: 12px; background: #fff4f4; color: #b33b46; font-weight: 700; }
+  .tracking-cancelled { padding: 20px; text-align: center; border-radius: 12px; background: #FFF4F5; color: #B63846; font-weight: 700; }
 `;
 
 export default OrderHistoryPage;

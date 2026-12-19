@@ -30,7 +30,7 @@ import {
   selectCartItems,
   selectCartId,
 } from "../Redux/Slice/cartSlice";
-import { cartTotals } from "../utils/cartItems.mjs";
+import { cartTotals, MAX_CART_QUANTITY } from "../utils/cartItems.mjs";
 import useCustomer, { persistCustomer, getCustomerId } from "../hooks/useCustomer";
 import AuthModal from "./AuthModal";
 import telecelWhite from "../assets/Telecel White.png";
@@ -45,7 +45,7 @@ import speedLogo from "../assets/speed-logo.png";
    the slice thunks, which update the store directly.
 
    Theme: Black Friday (matches the announcement bar)
-   black #080808 / #171717 · red #E50914 · orange #FF9F0F
+   black #080808 / #171717 · red #BF1E30 · orange #FF9F0F
    yellow #FFD400 · white #FFFFFF
    ========================================================================== */
 
@@ -352,7 +352,7 @@ const TelCartSidebar = ({
           {loading && items.length === 0 ? (
             <div className="telcart-loading">
               <div className="telcart-spinner" />
-              <p>Loading your cart…</p>
+              <p>Preparing your cart…</p>
             </div>
           ) : items.length === 0 ? (
             <div className="telcart-empty">
@@ -396,8 +396,12 @@ const TelCartSidebar = ({
                         <button
                           type="button"
                           onClick={() => handleQuantityChange(item.productId, quantity + 1)}
-                          disabled={busy}
-                          aria-label="Increase quantity"
+                          disabled={busy || quantity >= MAX_CART_QUANTITY}
+                          aria-label={
+                            quantity >= MAX_CART_QUANTITY
+                              ? `Maximum ${MAX_CART_QUANTITY} per product`
+                              : "Increase quantity"
+                          }
                         >
                           <PlusIcon className="h-3.5 w-3.5" />
                         </button>
@@ -468,7 +472,7 @@ const TelCartSidebar = ({
 
 const sidebarStyles = `
   /* ══════════════ Black Friday cart drawer ══════════════
-     Palette: black #080808/#171717 · red #E50914 · orange #FF9F0F
+     Palette: black #080808/#171717 · red #BF1E30 · orange #FF9F0F
      yellow #FFD400 · white #FFFFFF                                  */
 
   .telcart-backdrop { position: fixed; inset: 0; border: 0; padding: 0; background: rgba(8,8,8,.55); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 9000; }
@@ -480,7 +484,7 @@ const sidebarStyles = `
 
   /* ── Header: midnight gradient + Black Friday accent bar ── */
   .telcart-header { position: relative; padding: 14px 18px 18px; background: radial-gradient(130% 170% at 50% -70%, #3a3a3a 0%, #171717 45%, #080808 100%); color: #fff; }
-  .telcart-accent-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg,#FFD400 0%,#FF9F0F 50%,#E50914 100%); }
+  .telcart-accent-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg,#FFD400 0%,#FF9F0F 50%,#BF1E30 100%); }
 
   .telcart-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .telcart-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -512,7 +516,7 @@ const sidebarStyles = `
   .telcart-auth-strip p { margin: 0; }
   .telcart-auth-strip svg { color: #A87D00; margin-top: 1px; }
   .telcart-notice { display: flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 12px; font-weight: 600; }
-  .telcart-notice-error { background: #FDECEC; color: #A3111B; }
+  .telcart-notice-error { background: #FDECEE; color: #8F1624; }
 
   /* ── Body / line items ── */
   .telcart-body { flex: 1; overflow-y: auto; padding: 14px 18px; background: #fcfbfa; }
@@ -527,7 +531,7 @@ const sidebarStyles = `
   .telcart-item-no-image span { color: #888; font-size: 11px; }
   .telcart-item-main { flex: 1; min-width: 0; }
   .telcart-item-name { margin: 0 0 4px; color: #1a1a1a; font-size: 15px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .telcart-item-price { margin: 0; color: #E50914; font-size: 15px; font-weight: 900; }
+  .telcart-item-price { margin: 0; color: #BF1E30; font-size: 15px; font-weight: 900; }
 
   .telcart-item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .telcart-qty { display: flex; align-items: center; background: #f7f7f7; border: 1px solid #e0e0e0; border-radius: 4px; overflow: hidden; }
@@ -536,21 +540,21 @@ const sidebarStyles = `
   .telcart-qty button:disabled { opacity: .35; cursor: not-allowed; }
   .telcart-qty span { min-width: 30px; text-align: center; font-size: 12px; font-weight: 700; color: #1a1a1a; }
   .telcart-line-total { margin: 0; min-width: 84px; text-align: right; font-size: 14px; font-weight: 800; color: #1a1a1a; }
-  .telcart-remove { width: 30px; height: 30px; border: 0; border-radius: 4px; cursor: pointer; background: #FDECEC; color: #E50914; display: flex; align-items: center; justify-content: center; transition: background .15s ease; }
-  .telcart-remove:hover:not(:disabled) { background: #FBD0D0; }
+  .telcart-remove { width: 30px; height: 30px; border: 0; border-radius: 4px; cursor: pointer; background: #FDECEE; color: #BF1E30; display: flex; align-items: center; justify-content: center; transition: background .15s ease; }
+  .telcart-remove:hover:not(:disabled) { background: #FCCFD4; }
   .telcart-remove:disabled { opacity: .4; cursor: not-allowed; }
 
-  /* ── Loading / empty states ── */
+  /* ── Progress / empty states ── */
   .telcart-loading,.telcart-empty { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 16px; gap: 6px; background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; }
   .telcart-loading p { margin: 0; font-size: 13px; color: #6d7a74; }
-  .telcart-spinner { width: 34px; height: 34px; border: 3px solid #f1f1f1; border-top-color: #E50914; border-radius: 50%; animation: telcart-spin .8s linear infinite; margin-bottom: 10px; }
+  .telcart-spinner { width: 34px; height: 34px; border: 3px solid #f1f1f1; border-top-color: #BF1E30; border-radius: 50%; animation: telcart-spin .8s linear infinite; margin-bottom: 10px; }
   @keyframes telcart-spin { to { transform: rotate(360deg); } }
   .telcart-empty-icon { width: 64px; height: 64px; border-radius: 50%; background: #080808; color: #FFD400; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 6px 16px rgba(8,8,8,.22); }
   .telcart-empty h3 { margin: 0; font-size: 17px; font-weight: 800; color: #2c3330; }
   .telcart-empty p { margin: 0 0 14px; font-size: 13px; color: #6d7a74; line-height: 1.5; }
 
   /* ── Footer: dark total card + red CTA ── */
-  .telcart-footer { border-top: 1px solid #eee6e7; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+  .telcart-footer { border-top: 1px solid #EFE5E6; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
   .telcart-total-card { border-radius: 12px; padding: 12px 14px 10px; background: linear-gradient(135deg,#1c1c1c 0%,#080808 100%); border: 1px solid rgba(255,212,0,.28); }
   .telcart-total-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,.72); }
   .telcart-total-row strong { font-size: 20px; font-weight: 900; color: #FFD400; }
@@ -559,8 +563,8 @@ const sidebarStyles = `
 
   .telcart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: all .2s ease; font-family: inherit; }
   .telcart-btn-block { width: 100%; }
-  .telcart-btn-primary { background: #E50914; border-color: #E50914; color: #fff; box-shadow: 0 6px 16px rgba(229,9,20,.28); }
-  .telcart-btn-primary:hover:not(:disabled) { background: #C00812; border-color: #C00812; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(229,9,20,.36); }
+  .telcart-btn-primary { background: #BF1E30; border-color: #BF1E30; color: #fff; box-shadow: 0 6px 16px rgba(229,9,20,.28); }
+  .telcart-btn-primary:hover:not(:disabled) { background: #A51A28; border-color: #A51A28; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(229,9,20,.36); }
   .telcart-btn:disabled { opacity: .5; cursor: not-allowed; }
   .telcart-btn-ghost { background: #fff; border-color: #e3ded9; color: #5c6661; }
   .telcart-btn-ghost:hover { background: #f7f5f3; border-color: #d8cfc9; }

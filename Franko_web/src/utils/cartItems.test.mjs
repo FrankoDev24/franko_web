@@ -148,3 +148,35 @@ test('resolveCartIdValue accepts strings, payloads and quoted storage values', (
   assert.equal(resolveCartIdValue(null, '"Tel-7"'), 'Tel-7');
   assert.equal(resolveCartIdValue(undefined, ''), null);
 });
+
+/* ---------- 10 pcs maximum per cart line ---------- */
+
+test('normalizeCartItem caps a line at MAX_CART_QUANTITY (10) without inflating the unit price', () => {
+  const capped = normalizeCartItem({ productId: 1, productName: 'Big', price: 50, quantity: 25 });
+  assert.equal(capped.quantity, 10);
+  assert.equal(capped.total, 500);
+
+  // No explicit price: unit price is backed out of the ORIGINAL quantity,
+  // so capping the line does not change what one piece costs.
+  const fromTotal = normalizeCartItem({ productId: 2, productName: 'Pack', lineTotal: 1500, quantity: 15 });
+  assert.equal(fromTotal.quantity, 10);
+  assert.equal(fromTotal.unitPrice, 100);
+  assert.equal(fromTotal.total, 1000);
+});
+
+test('upsertCartItem never pushes a line above the cap', () => {
+  const cart = upsertCartItem([line(1, 8, 100)], line(1, 5, 100));
+  assert.equal(cart[0].quantity, 10);
+  assert.equal(cart[0].total, 1000);
+});
+
+test('dedupeCartItems caps merged duplicate rows at the limit', () => {
+  const cart = dedupeCartItems([line(1, 7), line(1, 6)]);
+  assert.equal(cart.length, 1);
+  assert.equal(cart[0].quantity, 10);
+});
+
+test('setCartItemQuantity clamps above-cap requests to the cap', () => {
+  const cart = setCartItemQuantity([line(1)], 1, 99);
+  assert.equal(cart[0].quantity, 10);
+});

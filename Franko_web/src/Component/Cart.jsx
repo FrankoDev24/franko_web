@@ -8,7 +8,12 @@ import { appStorage as localStorage } from "../utils/secureLocalStorageInit";
 import { useCallback, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, getOrCreateCartId, selectCartItems } from "../Redux/Slice/cartSlice";
-import { getCartProductId, getCartProductName, getCartImagePath } from "../utils/cartItems.mjs";
+import {
+  getCartProductId,
+  getCartProductName,
+  getCartImagePath,
+  MAX_CART_QUANTITY,
+} from "../utils/cartItems.mjs";
 
 const getErrorMessage = (error) => {
   if (typeof error === "string" && error.trim()) return error;
@@ -57,7 +62,11 @@ const useAddToCart = () => {
           ProductName: getCartProductName(product),
           ImagePath: getCartImagePath(product),
           Price: Number.parseFloat(product?.price ?? product?.Price ?? 0) || 0,
-          Quantity: Math.max(1, parseInt(quantity, 10) || 1),
+          // 10 pcs max per product — clamp before the request.
+          Quantity: Math.min(
+            MAX_CART_QUANTITY,
+            Math.max(1, parseInt(quantity, 10) || 1)
+          ),
           CustomerId:
             customer?.customerAccountNumber ??
             customer?.CustomerAccountNumber ??

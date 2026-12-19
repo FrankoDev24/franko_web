@@ -1,0 +1,54 @@
+[
+  {
+    "route": "/",
+    "perf": 27,
+    "fcp": 1386.2129999999997,
+    "lcp": 7167.638999999999,
+    "cls": 0.30074601855228406,
+    "tbt": 3677.8935,
+    "si": 5193.706543256044,
+    "tti": 7523.818875,
+    "bytes": 1467688,
+    "requests": 64,
+    "report": "perf-results/before-home.report.json"
+  },
+  {
+    "route": "/phones",
+    "perf": 49,
+    "fcp": 1391.4243,
+    "lcp": 5727.848600000001,
+    "cls": 0.00009570358796682349,
+    "tbt": 2309.7878499999997,
+    "si": 3591.890397820308,
+    "tti": 5907.598600000001,
+    "bytes": 749401,
+    "requests": 16,
+    "report": "perf-results/before-phones.report.json"
+  },
+  {
+    "route": "/products",
+    "perf": 49,
+    "fcp": 1439.6971999999998,
+    "lcp": 6457.2887999999975,
+    "cls": 0.1658625204968797,
+    "tbt": 839,
+    "si": 3511.6342905146985,
+    "tti": 6562.538799999998,
+    "bytes": 785982,
+    "requests": 26,
+    "report": "perf-results/before-products.report.json"
+  },
+  {
+    "route": "/checkout",
+    "perf": 62,
+    "fcp": 1409.6814,
+    "lcp": 6941.3628,
+    "cls": 0,
+    "tbt": 540,
+    "si": 2764.186472818289,
+    "tti": 6969.9628,
+    "bytes": 828859,
+    "requests": 28,
+    "report": "perf-results/before-checkout.report.json"
+  }
+]

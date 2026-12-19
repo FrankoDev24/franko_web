@@ -2,10 +2,16 @@ import PendingPlaceholder from "../PendingPlaceholder";
 import { appStorage as localStorage } from "../../utils/secureLocalStorageInit";
 import { getBrandUrl, getProductUrl } from "../../utils/productSlug";
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
-import Drawer from "@material-tailwind/react/components/Drawer";
-import Dialog from "@material-tailwind/react/components/Dialog";
-import DialogHeader from "@material-tailwind/react/components/Dialog/DialogHeader";
-import DialogBody from "@material-tailwind/react/components/Dialog/DialogBody";
+// Drawer/Dialog pull framer-motion + floating-ui (~500 kB rendered) into the
+// bundle — load them on demand so they never block the initial page load.
+const Drawer = lazy(() => import("@material-tailwind/react/components/Drawer"));
+const Dialog = lazy(() => import("@material-tailwind/react/components/Dialog"));
+const DialogHeader = lazy(() =>
+  import("@material-tailwind/react/components/Dialog/DialogHeader")
+);
+const DialogBody = lazy(() =>
+  import("@material-tailwind/react/components/Dialog/DialogBody")
+);
 import {
   ShoppingBagIcon,
   UserCircleIcon,
@@ -368,9 +374,9 @@ const Nav = () => {
           --nav-font: 'Plus Jakarta Sans', sans-serif;
           --nav-dark: #1a1a1a; --nav-mid: #555; --nav-light: #888;
           --nav-border: #e0e0e0; --nav-bg-subtle: #f7f7f7;
-          --nav-green: #14532d; --nav-green-mid: #166534;
-          --nav-green-light: #dcfce7; --nav-green-accent: #22c55e;
-          --nav-pink: #e11d48; --nav-radius: 4px; --nav-radius-sm: 4px;
+          --nav-green: #006738; --nav-green-mid: #007A41;
+          --nav-green-light: #DAFEEE; --nav-green-accent: #00A057;
+          --nav-pink: #BF1E30; --nav-radius: 4px; --nav-radius-sm: 4px;
         }
         .nav-classic, .nav-classic *, .drawer-classic, .drawer-classic * {
           font-family: var(--nav-font); -webkit-font-smoothing: antialiased;
@@ -410,7 +416,7 @@ const Nav = () => {
         .n-action { display: flex; align-items: center; gap: 15px; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 600; border: none; border-radius: var(--nav-radius-sm); cursor: pointer; transition: opacity 0.15s; white-space: nowrap; font-family: var(--nav-font); }
         .n-action:hover { opacity: 0.88; }
         .n-action-green { background: var(--nav-green); color: #fff; }
-        .n-action-radio { background: #dc2626; color: #fff; }
+        .n-action-radio { background: #BF1E30; color: #fff; }
         .n-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--nav-green) 0%, var(--nav-green-mid) 100%); cursor: pointer; transition: all 0.15s; margin-left: 12px; border: none; font-family: var(--nav-font); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
         .n-avatar:hover { transform: scale(1.05); }
         .n-avatar-sm { width: 28px; height: 28px; font-size: 12px; }
@@ -467,17 +473,17 @@ const Nav = () => {
         .d-brands { border-left: 2px solid #e5e5e5; margin: 2px 0 6px 28px; animation: n-fade 0.15s ease; }
         .d-brand { padding: 8px 14px; font-size: 13px; font-weight: 450; color: var(--nav-mid); cursor: pointer; transition: all 0.1s; display: flex; align-items: center; justify-content: space-between; }
         .d-brand:active { background: #f5f5f5; color: var(--nav-dark); }
-        .d-user { margin: 8px 14px; padding: 12px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); }
+        .d-user { margin: 8px 14px; padding: 12px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #EFFEF7 0%, #E9F8F0 100%); }
         .d-welcome { margin: 8px 14px; padding: 14px; border: 1px solid #eee; border-radius: var(--nav-radius); background: #fafafa; }
         .d-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; line-height: 1.3; font-family: var(--nav-font); }
-        .d-radio { margin: 8px 14px; padding: 12px 14px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; background: linear-gradient(135deg, #fef2f2 0%, #fff 100%); }
-        .d-radio:active { background: #fef2f2; border-color: #fca5a5; }
+        .d-radio { margin: 8px 14px; padding: 12px 14px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; background: linear-gradient(135deg, #FEF2F3 0%, #fff 100%); }
+        .d-radio:active { background: #FEF2F3; border-color: #FEA3AD; }
         .d-sep { height: 1px; background: #eee; margin: 6px 14px; }
         .d-user-actions { margin: 8px 14px; display: flex; gap: 8px; }
         .d-user-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--nav-border); border-radius: var(--nav-radius-sm); background: #fff; cursor: pointer; transition: all 0.15s; font-family: var(--nav-font); }
         .d-user-btn:active { transform: scale(0.98); }
-        .d-user-btn-danger { color: #dc2626; border-color: #fecaca; }
-        .d-user-btn-danger:hover { background: #fef2f2; }
+        .d-user-btn-danger { color: #BF1E30; border-color: #FFC9CF; }
+        .d-user-btn-danger:hover { background: #FEF2F3; }
         .logout-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; animation: fade-in 0.2s ease; padding: 16px; }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         .logout-modal { background: #fff; border-radius: var(--nav-radius); max-width: 360px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modal-in 0.2s ease; }
@@ -489,8 +495,8 @@ const Nav = () => {
         .logout-btn { padding: 9px 18px; border-radius: var(--nav-radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; font-family: var(--nav-font); }
         .logout-btn-cancel { background: #f3f4f6; color: var(--nav-mid); }
         .logout-btn-cancel:hover { background: #e5e7eb; }
-        .logout-btn-confirm { background: #dc2626; color: #fff; }
-        .logout-btn-confirm:hover { background: #b91c1c; }
+        .logout-btn-confirm { background: #BF1E30; color: #fff; }
+        .logout-btn-confirm:hover { background: #A51A28; }
         .logout-btn:active { transform: scale(0.97); }
       `}</style>
 
@@ -583,7 +589,7 @@ const Nav = () => {
                             <UserCircleIcon style={{ width: 16, height: 16 }} /> My Account
                           </button>
                           <div className="n-profile-sep" />
-                          <button onClick={() => { setShowProfileDropdown(false); setShowLogoutModal(true); }} className="n-profile-item" style={{ color: "#dc2626" }}>
+                          <button onClick={() => { setShowProfileDropdown(false); setShowLogoutModal(true); }} className="n-profile-item" style={{ color: "#BF1E30" }}>
                             <LogOut style={{ width: 16, height: 16 }} /> Logout
                           </button>
                         </div>
@@ -634,11 +640,11 @@ const Nav = () => {
                       <button onClick={() => { setShowMobileProfileDropdown(false); navigate("/wishlist"); }} className="n-profile-item">
                         <Heart style={{ width: 16, height: 16, color: "var(--nav-pink)" }} /> Wishlist
                         {wishlistCount > 0 && (
-                          <span style={{ marginLeft: "auto", background: "#fef2f2", color: "var(--nav-pink)", fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 3 }}>{wishlistCount}</span>
+                          <span style={{ marginLeft: "auto", background: "#FEF2F3", color: "var(--nav-pink)", fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 3 }}>{wishlistCount}</span>
                         )}
                       </button>
                       <div className="n-profile-sep" />
-                      <button onClick={() => { setShowMobileProfileDropdown(false); setShowLogoutModal(true); }} className="n-profile-item" style={{ color: "#dc2626" }}>
+                      <button onClick={() => { setShowMobileProfileDropdown(false); setShowLogoutModal(true); }} className="n-profile-item" style={{ color: "#BF1E30" }}>
                         <LogOut style={{ width: 16, height: 16 }} /> Logout
                       </button>
                     </div>
@@ -708,6 +714,7 @@ const Nav = () => {
       )}
 
       {/* Drawer */}
+      <Suspense fallback={null}>
       <Drawer open={openDrawer} onClose={toggleDrawer} placement="right" className="p-0 drawer-classic" style={{ fontFamily: "var(--nav-font)", maxWidth: 290 }}>
         <div style={{ height: "100%", display: "flex", flexDirection: "column", background: "#fff" }}>
           <div className="d-head">
@@ -802,7 +809,7 @@ const Nav = () => {
                 <div onClick={() => closeDrawerAndNavigate("/wishlist")} className={`d-item ${isActive("/wishlist") ? "d-item-on" : ""}`}>
                   <Heart style={{ width: 17, height: 17, color: "var(--nav-pink)", flexShrink: 0 }} />
                   <span style={{ flex: 1 }}>Wishlist</span>
-                  {wishlistCount > 0 && <span className="d-badge" style={{ background: "#fef2f2", color: "var(--nav-pink)" }}>{wishlistCount}</span>}
+                  {wishlistCount > 0 && <span className="d-badge" style={{ background: "#FEF2F3", color: "var(--nav-pink)" }}>{wishlistCount}</span>}
                 </div>
                 <div onClick={() => closeDrawerAndNavigate(`/cart/${localStorage.getItem("cartId")}`)} className={`d-item ${location.pathname.includes("/cart") ? "d-item-on" : ""}`}>
                   <ShoppingBagIcon style={{ width: 17, height: 17, color: location.pathname.includes("/cart") ? "var(--nav-green)" : "#bbb", flexShrink: 0 }} />
@@ -810,7 +817,7 @@ const Nav = () => {
                   {totalItems > 0 && <span className="d-badge" style={{ background: "var(--nav-green-light)", color: "var(--nav-green)" }}>{totalItems}</span>}
                 </div>
                 <div onClick={() => { setOpenDrawer(false); toggleRadio(); }} className="d-radio">
-                  <div style={{ width: 36, height: 36, borderRadius: "var(--nav-radius)", background: "#dc2626", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: "var(--nav-radius)", background: "#BF1E30", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <Headphones style={{ width: 16, height: 16, color: "#fff" }} />
                   </div>
                   <div>
@@ -823,8 +830,10 @@ const Nav = () => {
           </div>
         </div>
       </Drawer>
+      </Suspense>
 
       {/* Radio Dialog */}
+      <Suspense fallback={null}>
       <Dialog open={isRadioOpen} handler={toggleRadio} size="sm">
         <DialogHeader style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--nav-font)", fontSize: 15, fontWeight: 700, color: "#333", padding: "14px 18px", borderBottom: "1px solid #eee" }}>
           Franko Radio Live 🎙️
@@ -839,6 +848,7 @@ const Nav = () => {
           </div>
         </DialogBody>
       </Dialog>
+      </Suspense>
     </>
   );
 };

@@ -224,18 +224,18 @@ const TeleDeals = () => {
       <style>{`
 :root {
           --td-font: 'Plus Jakarta Sans', sans-serif;
-          --td-green: #14532d;
-          --td-green-mid: #166534;
-          --td-green-light: #dcfce7;
-          --td-green-lighter: #f0fdf4;
-          --td-green-accent: #22c55e;
+          --td-green: #006738;
+          --td-green-mid: #007A41;
+          --td-green-light: #DAFEEE;
+          --td-green-lighter: #EFFEF7;
+          --td-green-accent: #00A057;
           --td-dark: #1a1a1a;
           --td-mid: #555;
           --td-light: #888;
           --td-border: #e0e0e0;
           --td-bg-subtle: #f7f7f7;
-          --td-red: #dc2626;
-          --td-pink: #e11d48;
+          --td-red: #BF1E30;
+          --td-pink: #BF1E30;
           --td-radius: 4px;
         }
 
@@ -664,7 +664,7 @@ const TeleDeals = () => {
             style={{ paddingBottom: 4, paddingLeft: 1, paddingRight: 1 }}
           >
             {(sortedProducts
-            ).map((product, index) => {
+            ).map((product, _index) => {
               if (!product) return null;
 
               const {

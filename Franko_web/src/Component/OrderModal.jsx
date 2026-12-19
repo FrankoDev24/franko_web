@@ -64,9 +64,9 @@ const getStatusConfig = (status) => {
     Processing: { color: "#2563eb", bg: "#eff6ff", border: "#bfdbfe", label: "Processing", icon: ClockCircleOutlined },
     "Order Placement": { color: "#4f46e5", bg: "#eef2ff", border: "#c7d2fe", label: "Order Placement", icon: FileTextOutlined },
     "Wrong Number": { color: "#7c3aed", bg: "#f5f3ff", border: "#ddd6fe", label: "Wrong Number", icon: ExclamationCircleOutlined },
-    Delivery: { color: "#059669", bg: "#ecfdf5", border: "#a7f3d0", label: "Delivered", icon: CheckCircleOutlined },
-    Completed: { color: "#14532d", bg: "#f0fdf4", border: "#bbf7d0", label: "Completed", icon: CheckCircleOutlined },
-    Cancelled: { color: "#dc2626", bg: "#fef2f2", border: "#fecaca", label: "Cancelled", icon: StopOutlined },
+    Delivery: { color: "#00914E", bg: "#E9F8F0", border: "#A8E3C4", label: "Delivered", icon: CheckCircleOutlined },
+    Completed: { color: "#006738", bg: "#EFFEF7", border: "#B8FADC", label: "Completed", icon: CheckCircleOutlined },
+    Cancelled: { color: "#BF1E30", bg: "#FEF2F3", border: "#FFC9CF", label: "Cancelled", icon: StopOutlined },
     Unreachable: { color: "#4b5563", bg: "#f9fafb", border: "#e5e7eb", label: "Unreachable", icon: ExclamationCircleOutlined },
     "Not Answered": { color: "#ea580c", bg: "#fff7ed", border: "#fed7aa", label: "Not Answered", icon: ExclamationCircleOutlined },
     "Multiple order": { color: "#0e7490", bg: "#ecfeff", border: "#a5f3fc", label: "Multiple Order", icon: ShoppingOutlined },
@@ -185,7 +185,7 @@ const formatDateTime = (dateString) => {
             <div style="font-weight:700;font-size:13px;color:#111827;">${item.productName || "Product"}</div>
             <div style="font-size:11px;color:#6b7280;margin-top:2px;">SKU: ${(item.productCode || `PRD${String(index + 1).padStart(4, "0")}`).toString().substring(0, 40)}</div>
           </td>
-          <td style="text-align:center;padding:12px;border-bottom:1px solid #f3f4f6;"><span style="display:inline-flex;min-width:28px;height:22px;padding:0 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:100px;font-size:11px;font-weight:800;color:#14532d;align-items:center;justify-content:center;">${item.quantity || 0}</span></td>
+          <td style="text-align:center;padding:12px;border-bottom:1px solid #f3f4f6;"><span style="display:inline-flex;min-width:28px;height:22px;padding:0 8px;background:#EFFEF7;border:1px solid #B8FADC;border-radius:100px;font-size:11px;font-weight:800;color:#006738;align-items:center;justify-content:center;">${item.quantity || 0}</span></td>
           <td style="text-align:right;padding:12px;border-bottom:1px solid #f3f4f6;font-size:12px;">GH₵ ${formatPrice(item.price)}</td>
           <td style="text-align:right;padding:12px;border-bottom:1px solid #f3f4f6;font-weight:700;font-size:12px;">GH₵ ${formatPrice((item.price || 0) * (item.quantity || 0))}</td>
         </tr>
@@ -206,40 +206,40 @@ const formatDateTime = (dateString) => {
           *{margin:0;padding:0;box-sizing:border-box}
           body{font-family:'Plus Jakarta Sans',sans-serif;color:#111827;background:#fff;line-height:1.6;padding:0}
           .page{max-width:850px;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #f3f4f6}
-          .top-bar{height:6px;background:linear-gradient(90deg,#14532d,#16a34a,#22c55e)}
+          .top-bar{height:6px;background:linear-gradient(90deg,#006738,#00914E,#00A057)}
           .header{padding:28px 32px 22px;display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #f3f4f6;align-items:flex-start;flex-wrap:wrap}
           .brand{display:flex;gap:14px;align-items:center}
-          .brand-logo-wrap{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#fff;border:2px solid #f0fdf4;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(20,83,45,0.08)}
+          .brand-logo-wrap{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#fff;border:2px solid #EFFEF7;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(20,83,45,0.08)}
           .brand-logo-wrap img{width:100%;height:100%;object-fit:contain;padding:4px}
           .brand-text{}
-          .brand-name{font-size:20px;font-weight:900;letter-spacing:-0.02em;color:#14532d;line-height:1.1}
-          .brand-tagline{font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px}
+          .brand-name{font-size:20px;font-weight:900;letter-spacing:-0.02em;color:#006738;line-height:1.1}
+          .brand-tagline{font-size:11px;font-weight:700;color:#00914E;text-transform:uppercase;letter-spacing:0.06em;margin-top:3px}
           .brand-contacts{margin-top:10px;font-size:11px;color:#4b5563;line-height:1.6}
           .brand-contacts strong{color:#111827}
           .invoice-meta{text-align:right;min-width:220px}
-          .invoice-type{font-size:32px;font-weight:900;color:#14532d;letter-spacing:-0.02em;line-height:1}
+          .invoice-type{font-size:32px;font-weight:900;color:#006738;letter-spacing:-0.02em;line-height:1}
           .invoice-id{font-family:'SF Mono',monospace;font-size:12px;font-weight:700;background:#f3f4f6;border:1px solid #e5e7eb;padding:5px 12px;border-radius:8px;display:inline-block;margin-top:10px;color:#111827}
           .meta-details{margin-top:14px;font-size:11px;color:#6b7280;line-height:1.7;text-align:right}
           .meta-details strong{color:#374151}
           .content{padding:26px 32px}
           .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
           .info-card{background:#f9fafb;border:1px solid #f3f4f6;border-radius:12px;padding:16px}
-          .info-card.highlight{border-left:4px solid #14532d;background:linear-gradient(135deg,#f9fafb,#f0fdf4)}
-          .info-title{font-size:11px;font-weight:800;color:#14532d;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+          .info-card.highlight{border-left:4px solid #006738;background:linear-gradient(135deg,#f9fafb,#EFFEF7)}
+          .info-title{font-size:11px;font-weight:800;color:#006738;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
           .info-row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px dashed #f3f4f6}
           .info-row:last-child{border-bottom:none}
           .info-label{color:#6b7280;font-weight:500}.info-value{font-weight:700;text-align:right;max-width:65%;color:#111827}
           .section-title{font-size:13px;font-weight:800;margin:20px 0 12px;display:flex;align-items:center;gap:8px;color:#111827}
-          .section-title::before{content:'';width:4px;height:16px;background:#14532d;border-radius:2px;display:inline-block}
+          .section-title::before{content:'';width:4px;height:16px;background:#006738;border-radius:2px;display:inline-block}
           table{width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin:12px 0 18px}
           thead{background:#f9fafb}th{padding:12px;font-size:10px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;text-align:left;border-bottom:1px solid #e5e7eb}
           .totals{margin-left:auto;max-width:320px;margin-top:10px;background:#f9fafb;border:1px solid #f3f4f6;border-radius:12px;padding:14px}
           .total-row{display:flex;justify-content:space-between;padding:7px 0;font-size:12px}
           .total-row.grand{font-size:16px;font-weight:900;border-top:2px solid #111827;margin-top:8px;padding-top:12px}
-          .total-row.grand span:last-child{color:#14532d}
-          .payment-box{margin-top:20px;padding:14px 16px;background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1px solid #bbf7d0;border-radius:10px;font-size:11px;color:#166534;line-height:1.6}
+          .total-row.grand span:last-child{color:#006738}
+          .payment-box{margin-top:20px;padding:14px 16px;background:linear-gradient(135deg,#EFFEF7,#E9F8F0);border:1px solid #B8FADC;border-radius:10px;font-size:11px;color:#007A41;line-height:1.6}
           .footer{margin-top:30px;padding:20px 32px;background:#f9fafb;border-top:1px solid #f3f4f6;text-align:center}
-          .footer .thank{font-size:14px;font-weight:800;color:#14532d;margin-bottom:6px}
+          .footer .thank{font-size:14px;font-weight:800;color:#006738;margin-bottom:6px}
           .footer p{font-size:11px;color:#6b7280;margin:3px 0}
           .watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:110px;font-weight:900;color:rgba(20,83,45,0.035);z-index:-1;white-space:nowrap;pointer-events:none}
           @media print{body{padding:0}.page{box-shadow:none;border:none}.top-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -253,7 +253,7 @@ const formatDateTime = (dateString) => {
             <div class="brand">
               <div class="brand-logo-wrap">
                 <img src="${COMPANY_INFO.logoPath}" alt="Franko Trading Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
-                <div style="display:none;width:100%;height:100%;background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;font-weight:900;font-size:28px;align-items:center;justify-content:center;">F</div>
+                <div style="display:none;width:100%;height:100%;background:linear-gradient(135deg,#006738,#00914E);color:#fff;font-weight:900;font-size:28px;align-items:center;justify-content:center;">F</div>
               </div>
               <div class="brand-text">
                 <div class="brand-name">${COMPANY_INFO.name}</div>
@@ -291,7 +291,7 @@ const formatDateTime = (dateString) => {
                 <div class="info-row"><span class="info-label">Order Code</span><span class="info-value" style="font-family:monospace;">${order?.orderCode || activeCode}</span></div>
                 <div class="info-row"><span class="info-label">Total Items</span><span class="info-value">${totalItems} items (${totalUnique} types)</span></div>
                 <div class="info-row"><span class="info-label">Delivery Fee</span><span class="info-value">GH₵ 0.00</span></div>
-                <div class="info-row"><span class="info-label">Total Amount</span><span class="info-value" style="font-weight:900;color:#14532d;font-size:13px;">GH₵ ${formatPrice(totalAmount)}</span></div>
+                <div class="info-row"><span class="info-label">Total Amount</span><span class="info-value" style="font-weight:900;color:#006738;font-size:13px;">GH₵ ${formatPrice(totalAmount)}</span></div>
               </div>
             </div>
 
@@ -447,7 +447,7 @@ const formatDateTime = (dateString) => {
             </div>
           )}
         </div>
-        <Badge count={item?.quantity || 0} size="small" style={{ position: "absolute", top: -6, right: -6, backgroundColor: "#14532d", fontSize: 10, height: 18, minWidth: 18, lineHeight: 18 }} />
+        <Badge count={item?.quantity || 0} size="small" style={{ position: "absolute", top: -6, right: -6, backgroundColor: "#006738", fontSize: 10, height: 18, minWidth: 18, lineHeight: 18 }} />
       </div>
     );
   };
@@ -479,8 +479,8 @@ const formatDateTime = (dateString) => {
         title={
           <div style={{ padding: "14px 18px", borderBottom: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, overflow: "hidden", background: "#fff", border: "1px solid #f0fdf4", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src={COMPANY_INFO.logoPath} alt="Franko" style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={(e) => { e.target.style.display='none'; e.target.parentElement.innerHTML='<div style="width:100%;height:100%;background:linear-gradient(135deg,#14532d,#16a34a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;">F</div>' }} />
+              <div style={{ width: 36, height: 36, borderRadius: 10, overflow: "hidden", background: "#fff", border: "1px solid #EFFEF7", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <img src={COMPANY_INFO.logoPath} alt="Franko" style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={(e) => { e.target.style.display='none'; e.target.parentElement.innerHTML='<div style="width:100%;height:100%;background:linear-gradient(135deg,#006738,#00914E);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;">F</div>' }} />
               </div>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -512,10 +512,10 @@ const formatDateTime = (dateString) => {
           </div>
         ) : error ? (
           <div style={{ textAlign: "center", padding: 48 }}>
-            <div style={{ width: 56, height: 56, background: "#fef2f2", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", border: "1px solid #fecaca" }}>
-              <ExclamationCircleOutlined style={{ color: "#ef4444", fontSize: 26 }} />
+            <div style={{ width: 56, height: 56, background: "#FEF2F3", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px", border: "1px solid #FFC9CF" }}>
+              <ExclamationCircleOutlined style={{ color: "#D6263B", fontSize: 26 }} />
             </div>
-            <Title level={5} style={{ fontSize: 15, color: "#991b1b" }}>Unable to load order</Title>
+            <Title level={5} style={{ fontSize: 15, color: "#8F1624" }}>Unable to load order</Title>
             <Text type="secondary" style={{ fontSize: 12 }}>{typeof error === "string" && error.toLowerCase().includes("datareader") ? "Something went wrong. Please try again." : typeof error === "string" ? error : "Failed to load order details."}</Text>
             <div style={{ marginTop: 16 }}><Button onClick={onClose} style={{ borderRadius: 8 }}>Close</Button></div>
           </div>
@@ -530,10 +530,10 @@ const formatDateTime = (dateString) => {
                   <div style={{ fontSize: 10, color: "#6b7280", fontWeight: 600, textTransform: "uppercase" }}>Order Date</div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#1e40af", marginTop: 2 }}>{firstItem.orderDate ? new Date(firstItem.orderDate).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" }) : "N/A"}</div>
                 </Card>
-                <Card bodyStyle={{ padding: "10px 12px", textAlign: "center" }} style={{ borderRadius: 12, background: "linear-gradient(135deg,#f0fdf4,#dcfce7)", border: "1px solid #bbf7d0" }}>
-                  <ShoppingOutlined style={{ color: "#16a34a", fontSize: 16, marginBottom: 4 }} />
+                <Card bodyStyle={{ padding: "10px 12px", textAlign: "center" }} style={{ borderRadius: 12, background: "linear-gradient(135deg,#EFFEF7,#DAFEEE)", border: "1px solid #B8FADC" }}>
+                  <ShoppingOutlined style={{ color: "#00914E", fontSize: 16, marginBottom: 4 }} />
                   <div style={{ fontSize: 10, color: "#6b7280", fontWeight: 600, textTransform: "uppercase" }}>Total Items</div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: "#14532d", marginTop: 2 }}>{totalItems}</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: "#006738", marginTop: 2 }}>{totalItems}</div>
                 </Card>
                 <Card bodyStyle={{ padding: "10px 12px", textAlign: "center" }} style={{ borderRadius: 12, background: "linear-gradient(135deg,#fef3c7,#fde68a)", border: "1px solid #fcd34d" }}>
                   <DollarOutlined style={{ color: "#d97706", fontSize: 16, marginBottom: 4 }} />
@@ -547,7 +547,7 @@ const formatDateTime = (dateString) => {
                 bodyStyle={{ padding: 12 }}
                 title={
                   <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
-                    <div style={{ width: 26, height: 26, background: "#14532d", borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: 26, height: 26, background: "#006738", borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <EnvironmentOutlined style={{ color: "#fff", fontSize: 13 }} />
                     </div>
                     Delivery Information
@@ -557,11 +557,11 @@ const formatDateTime = (dateString) => {
               >
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   <div style={{ display: "flex", gap: 8, padding: "8px 10px", background: "#f9fafb", borderRadius: 8 }}>
-                    <UserOutlined style={{ color: "#14532d" }} />
+                    <UserOutlined style={{ color: "#006738" }} />
                     <div><div style={{ fontSize: 9, color: "#9ca3af", fontWeight: 600, textTransform: "uppercase" }}>Recipient</div><div style={{ fontSize: 12, fontWeight: 700 }}>{addressInfo.recipientName || "N/A"}</div></div>
                   </div>
                   <div style={{ display: "flex", gap: 8, padding: "8px 10px", background: "#f9fafb", borderRadius: 8 }}>
-                    <PhoneOutlined style={{ color: "#059669" }} />
+                    <PhoneOutlined style={{ color: "#00914E" }} />
                     <div><div style={{ fontSize: 9, color: "#9ca3af", fontWeight: 600, textTransform: "uppercase" }}>Contact</div><div style={{ fontSize: 12, fontWeight: 700 }}>{addressInfo.recipientContactNumber || "N/A"}</div></div>
                   </div>
                   <div style={{ gridColumn: "1 / -1", display: "flex", gap: 8, padding: "8px 10px", background: "#f9fafb", borderRadius: 8 }}>
@@ -578,7 +578,7 @@ const formatDateTime = (dateString) => {
               </Card>
 
               <Card
-                title={<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}><div style={{ width: 26, height: 26, background: "#16a34a", borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center" }}><ShoppingOutlined style={{ color: "#fff", fontSize: 13 }} /></div>Order Items</div><Badge count={totalUnique} style={{ backgroundColor: "#14532d" }} /></div>}
+                title={<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}><div style={{ width: 26, height: 26, background: "#00914E", borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center" }}><ShoppingOutlined style={{ color: "#fff", fontSize: 13 }} /></div>Order Items</div><Badge count={totalUnique} style={{ backgroundColor: "#006738" }} /></div>}
                 style={{ borderRadius: 12, border: "1px solid #e5e7eb" }}
                 bodyStyle={{ padding: 10 }}
                 headStyle={{ padding: "8px 12px", minHeight: "auto" }}
@@ -592,7 +592,7 @@ const formatDateTime = (dateString) => {
                         <div style={{ fontSize: 10, color: "#9ca3af" }}>SKU: {item?.productCode || `ITEM-${index + 1}`}</div>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginTop: 8 }}>
                           <div style={{ textAlign: "center", padding: "5px 4px", background: "#eff6ff", borderRadius: 6 }}><div style={{ fontSize: 9, color: "#6b7280", fontWeight: 600 }}>QTY</div><div style={{ fontSize: 12, fontWeight: 800, color: "#1e40af" }}>{item?.quantity || 0}</div></div>
-                          <div style={{ textAlign: "center", padding: "5px 4px", background: "#f0fdf4", borderRadius: 6 }}><div style={{ fontSize: 9, color: "#6b7280", fontWeight: 600 }}>PRICE</div><div style={{ fontSize: 11, fontWeight: 800, color: "#14532d" }}>GH₵ {formatPrice(item?.price)}</div></div>
+                          <div style={{ textAlign: "center", padding: "5px 4px", background: "#EFFEF7", borderRadius: 6 }}><div style={{ fontSize: 9, color: "#6b7280", fontWeight: 600 }}>PRICE</div><div style={{ fontSize: 11, fontWeight: 800, color: "#006738" }}>GH₵ {formatPrice(item?.price)}</div></div>
                           <div style={{ textAlign: "center", padding: "5px 4px", background: "#fffbeb", borderRadius: 6 }}><div style={{ fontSize: 9, color: "#6b7280", fontWeight: 600 }}>TOTAL</div><div style={{ fontSize: 11, fontWeight: 800, color: "#92400e" }}>GH₵ {formatPrice((item?.price || 0) * (item?.quantity || 0))}</div></div>
                         </div>
                       </div>
@@ -602,20 +602,20 @@ const formatDateTime = (dateString) => {
               </Card>
 
               {cancellable && (
-                <div style={{ marginTop: 14, borderRadius: 12, overflow: "hidden", border: "2px solid #fecaca", background: "#fff", boxShadow: "0 4px 16px rgba(220,38,38,0.08)" }}>
-                  <div style={{ padding: "10px 14px", background: "linear-gradient(90deg,#fef2f2,#fff1f2)", borderBottom: "1px solid #fecaca", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ marginTop: 14, borderRadius: 12, overflow: "hidden", border: "2px solid #FFC9CF", background: "#fff", boxShadow: "0 4px 16px rgba(220,38,38,0.08)" }}>
+                  <div style={{ padding: "10px 14px", background: "linear-gradient(90deg,#FEF2F3,#FFF1F3)", borderBottom: "1px solid #FFC9CF", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ width: 28, height: 28, borderRadius: 8, background: "#dc2626", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}><StopOutlined style={{ fontSize: 14 }} /></div>
-                      <div><div style={{ fontSize: 12, fontWeight: 900, color: "#991b1b" }}>Danger Zone • Cancel Order</div><div style={{ fontSize: 10, color: "#9ca3af", fontWeight: 600 }}>Only Order Placement can be cancelled</div></div>
+                      <div style={{ width: 28, height: 28, borderRadius: 8, background: "#BF1E30", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}><StopOutlined style={{ fontSize: 14 }} /></div>
+                      <div><div style={{ fontSize: 12, fontWeight: 900, color: "#8F1624" }}>Danger Zone • Cancel Order</div><div style={{ fontSize: 10, color: "#9ca3af", fontWeight: 600 }}>Only Order Placement can be cancelled</div></div>
                     </div>
                     <Tag color="red" style={{ margin: 0, borderRadius: 100, fontWeight: 700, fontSize: 10 }}>CANCELLABLE</Tag>
                   </div>
                   <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", display: "flex", alignItems: "center", justifyContent: "center", color: "#dc2626" }}><SafetyCertificateOutlined /></div>
-                      <div style={{ flex: 1 }}><div style={{ fontSize: 12, fontWeight: 800, color: "#991b1b" }}>Cancel Order #{activeCode}?</div><div style={{ fontSize: 11, color: "#6b7280", lineHeight: 1.5, marginTop: 3 }}>This order is at <strong>Order Placement</strong> stage and can be cancelled. Refund 24-48h for MoMo. Cannot be undone.</div></div>
+                      <div style={{ width: 32, height: 32, borderRadius: 8, background: "#FEF2F3", border: "1px solid #FFC9CF", display: "flex", alignItems: "center", justifyContent: "center", color: "#BF1E30" }}><SafetyCertificateOutlined /></div>
+                      <div style={{ flex: 1 }}><div style={{ fontSize: 12, fontWeight: 800, color: "#8F1624" }}>Cancel Order #{activeCode}?</div><div style={{ fontSize: 11, color: "#6b7280", lineHeight: 1.5, marginTop: 3 }}>This order is at <strong>Order Placement</strong> stage and can be cancelled. Refund 24-48h for MoMo. Cannot be undone.</div></div>
                     </div>
-                    <Button danger type="primary" icon={<StopOutlined />} onClick={() => setCancelConfirmVisible(true)} loading={isCancelling} block style={{ height: 44, borderRadius: 10, fontWeight: 800, fontSize: 13, background: "#dc2626", borderColor: "#dc2626", boxShadow: "0 6px 16px rgba(220,38,38,0.25)" }}>
+                    <Button danger type="primary" icon={<StopOutlined />} onClick={() => setCancelConfirmVisible(true)} loading={isCancelling} block style={{ height: 44, borderRadius: 10, fontWeight: 800, fontSize: 13, background: "#BF1E30", borderColor: "#BF1E30", boxShadow: "0 6px 16px rgba(220,38,38,0.25)" }}>
                       {isCancelling ? "Cancelling..." : `Cancel Order #${activeCode}`}
                     </Button>
                   </div>
@@ -629,7 +629,7 @@ const formatDateTime = (dateString) => {
                 <div style={{ display: "flex", gap: 16 }}>
                   <div style={{ textAlign: "center" }}><div style={{ fontSize: 10, color: "#6b7280", fontWeight: 600, textTransform: "uppercase" }}>Items</div><div style={{ fontSize: 14, fontWeight: 800 }}>{totalItems}</div></div>
                   <div style={{ width: 1, background: "#e5e7eb" }} />
-                  <div style={{ textAlign: "center" }}><div style={{ fontSize: 10, color: "#6b7280", fontWeight: 600, textTransform: "uppercase" }}>Total</div><div style={{ fontSize: 16, fontWeight: 900, color: "#14532d" }}>GH₵ {formatPrice(totalAmount)}</div></div>
+                  <div style={{ textAlign: "center" }}><div style={{ fontSize: 10, color: "#6b7280", fontWeight: 600, textTransform: "uppercase" }}>Total</div><div style={{ fontSize: 16, fontWeight: 900, color: "#006738" }}>GH₵ {formatPrice(totalAmount)}</div></div>
                 </div>
                 <Tag color={orderStatus === "Cancelled" ? "red" : "green"} style={{ margin: 0, borderRadius: 100, fontWeight: 700, fontSize: 11 }}>{statusCfg.label}</Tag>
               </div>
@@ -638,7 +638,7 @@ const formatDateTime = (dateString) => {
                 <Button icon={<EyeOutlined />} onClick={handleViewInvoice} loading={isDownloading} style={{ height: 44, borderRadius: 10, fontWeight: 700, fontSize: 13, background: "#fff", border: "1px solid #e5e7eb" }}>
                   View Invoice
                 </Button>
-                <Button icon={<DownloadOutlined />} onClick={handleDownloadInvoice} loading={isDownloading} type="primary" style={{ height: 44, borderRadius: 10, fontWeight: 700, fontSize: 13, background: "linear-gradient(135deg,#14532d,#16a34a)", border: "none" }}>
+                <Button icon={<DownloadOutlined />} onClick={handleDownloadInvoice} loading={isDownloading} type="primary" style={{ height: 44, borderRadius: 10, fontWeight: 700, fontSize: 13, background: "linear-gradient(135deg,#006738,#00914E)", border: "none" }}>
                   Download Invoice
                 </Button>
               </div>
@@ -659,15 +659,15 @@ const formatDateTime = (dateString) => {
       {/* Cancel Confirmation */}
       <Modal open={cancelConfirmVisible} onCancel={() => !isCancelling && setCancelConfirmVisible(false)} footer={null} centered width={420} closeIcon={null} className="order-modal-pro" styles={{ content: { borderRadius: 16, padding: 0, overflow: "hidden" } }}>
         <div style={{ padding: "20px 20px 0", display: "flex", justifyContent: "space-between" }}>
-          <div style={{ width: 48, height: 48, borderRadius: 12, background: "#fef2f2", border: "1px solid #fecaca", display: "flex", alignItems: "center", justifyContent: "center" }}><WarningOutlined style={{ fontSize: 24, color: "#dc2626" }} /></div>
+          <div style={{ width: 48, height: 48, borderRadius: 12, background: "#FEF2F3", border: "1px solid #FFC9CF", display: "flex", alignItems: "center", justifyContent: "center" }}><WarningOutlined style={{ fontSize: 24, color: "#BF1E30" }} /></div>
           <Button type="text" size="small" icon={<CloseOutlined />} onClick={() => !isCancelling && setCancelConfirmVisible(false)} style={{ width: 32, height: 32, borderRadius: 8, background: "#f9fafb", border: "1px solid #f3f4f6" }} />
         </div>
         <div style={{ padding: "16px 20px" }}>
           <Title level={5} style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 800 }}>Cancel Order #{activeCode}?</Title>
-          <Text style={{ fontSize: 13, color: "#6b7280", lineHeight: 1.5 }}>This will cancel your order. <Text strong style={{ color: "#dc2626" }}>Cannot be undone</Text>. MoMo refund takes 24-48h.</Text>
+          <Text style={{ fontSize: 13, color: "#6b7280", lineHeight: 1.5 }}>This will cancel your order. <Text strong style={{ color: "#BF1E30" }}>Cannot be undone</Text>. MoMo refund takes 24-48h.</Text>
           <div style={{ marginTop: 16, background: "#f9fafb", border: "1px solid #f3f4f6", borderRadius: 10, padding: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px dashed #f3f4f6", fontSize: 12 }}><span style={{ color: "#9ca3af", fontWeight: 600, fontSize: 10, textTransform: "uppercase" }}>Order ID</span><span style={{ fontWeight: 700, fontFamily: "monospace" }}>#{activeCode}</span></div>
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px dashed #f3f4f6", fontSize: 12 }}><span style={{ color: "#9ca3af", fontWeight: 600, fontSize: 10, textTransform: "uppercase" }}>Amount</span><span style={{ fontWeight: 800, color: "#14532d" }}>GH₵ {formatPrice(totalAmount)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px dashed #f3f4f6", fontSize: 12 }}><span style={{ color: "#9ca3af", fontWeight: 600, fontSize: 10, textTransform: "uppercase" }}>Amount</span><span style={{ fontWeight: 800, color: "#006738" }}>GH₵ {formatPrice(totalAmount)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: 12 }}><span style={{ color: "#9ca3af", fontWeight: 600, fontSize: 10, textTransform: "uppercase" }}>Status</span><Tag style={{ margin: 0, fontSize: 11, borderRadius: 100, background: statusCfg.bg, color: statusCfg.color, borderColor: statusCfg.border }}>{statusCfg.label}</Tag></div>
           </div>
         </div>
@@ -682,14 +682,14 @@ const formatDateTime = (dateString) => {
         <div style={{ padding: "24px 24px 20px", textAlign: "center" }}>
           <Result
             status="success"
-            icon={<CheckCircleOutlined style={{ color: "#16a34a" }} />}
-            title={<span style={{ fontWeight: 900, fontSize: 20, color: "#14532d" }}>Order Cancelled Successfully!</span>}
+            icon={<CheckCircleOutlined style={{ color: "#00914E" }} />}
+            title={<span style={{ fontWeight: 900, fontSize: 20, color: "#006738" }}>Order Cancelled Successfully!</span>}
             subTitle={
               <div style={{ marginTop: 8 }}>
                 <div style={{ fontSize: 14, color: "#374151", fontWeight: 600 }}>
                   Order <span style={{ fontFamily: "monospace", background: "#f3f4f6", padding: "2px 8px", borderRadius: 6, border: "1px solid #e5e7eb" }}>#{cancelSuccess.orderCode}</span> has been cancelled.
                 </div>
-                <div style={{ fontSize: 12, color: "#6b7280", marginTop: 10, lineHeight: 1.6, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: "10px 12px" }}>
+                <div style={{ fontSize: 12, color: "#6b7280", marginTop: 10, lineHeight: 1.6, background: "#EFFEF7", border: "1px solid #B8FADC", borderRadius: 10, padding: "10px 12px" }}>
                   ✅ Your order has been cancelled successfully.<br />
                   💰 Refund will be processed within <strong>24-48 hours</strong> for Mobile Money payments.<br />
                   📞 Need help? Contact us at <strong>{COMPANY_INFO.phone}</strong> or <strong>{COMPANY_INFO.email}</strong>
@@ -703,7 +703,7 @@ const formatDateTime = (dateString) => {
           />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 8 }}>
             <Button onClick={handleCancelSuccessClose} style={{ height: 44, borderRadius: 10, fontWeight: 600 }}>Close</Button>
-            <Button type="primary" onClick={handleCancelSuccessClose} style={{ height: 44, borderRadius: 10, fontWeight: 700, background: "#14532d", borderColor: "#14532d" }}>
+            <Button type="primary" onClick={handleCancelSuccessClose} style={{ height: 44, borderRadius: 10, fontWeight: 700, background: "#006738", borderColor: "#006738" }}>
               Continue Shopping
             </Button>
           </div>
