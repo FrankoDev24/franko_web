@@ -28,7 +28,7 @@ import {
   completedOrderRoute,
   assertOrderAccepted,
   readJSON,
-  removeDraft,
+
 } from '../utils/checkoutFlow.mjs';
 
 const CASH_ON_DELIVERY = 'Cash on Delivery';
@@ -101,7 +101,9 @@ export default function CheckoutShared({ telecel = false }) {
   }, [isAgent, loggedIn]);
   const [delivery, setDelivery] = useState(initialDelivery);
   const defaultDeliveryAddressRef = useRef(initialDelivery.address);
-  const [method, setMethod] = useState(CASH_ON_DELIVERY);
+  // Non-agents use Cash on Delivery exclusively. Agents retain the original
+  // payment selection behavior and can choose their applicable order method.
+  const [method, setMethod] = useState(() => isAgent ? (telecel ? 'Mobile Money' : '') : CASH_ON_DELIVERY);
   const [stage, setStage] = useState('form');
   const [busy, setBusy] = useState(false);
   const [auth, setAuth] = useState(false);
@@ -246,9 +248,10 @@ export default function CheckoutShared({ telecel = false }) {
     const name = String(recipient || '').trim();
     const contact = String(phone || '').trim();
     const addressText = String(delivery?.address || '').trim();
-    if (!items.length || !cartId || !name || isGuestValue(name) || !contact || !addressText || isGuestValue(addressText)) {
+    const paymentMode = isAgent ? method : CASH_ON_DELIVERY;
+    if (!items.length || !cartId || !name || isGuestValue(name) || !contact || !addressText || isGuestValue(addressText) || !paymentMode) {
       setError(isAgent
-        ? "Enter your customer's name, contact number and delivery address."
+        ? "Enter your customer's name, contact number, delivery address and select a payment method."
         : 'Check your cart, recipient name, contact number and delivery address.');
       return;
     }
@@ -256,13 +259,13 @@ export default function CheckoutShared({ telecel = false }) {
     submitting.current = true;
     setBusy(true);
     setError('');
-    setMethod(CASH_ON_DELIVERY);
+    if (!isAgent) setMethod(CASH_ON_DELIVERY);
     const orderId = generateOrderCode(telecel);
     const { checkout, delivery: address } = buildOrderDetails({
       cartId,
       customerId: customerId(account),
       orderId,
-      paymentMode: CASH_ON_DELIVERY,
+      paymentMode,
       contact,
       accountType: account.accountType,
       subtotal,
@@ -283,8 +286,8 @@ export default function CheckoutShared({ telecel = false }) {
         cartId,
         customerid: customerId(account),
         orderDate: checkout.orderDate,
-        paymentMode: CASH_ON_DELIVERY,
-        paymentService: 'N/A',
+        paymentMode,
+        paymentService: isAgent && telecel ? 'VODAFONE' : 'N/A',
         paymentAccountNumber: contact,
         customerAccountType: checkout.customerAccountType,
         items: items.map(item => ({
@@ -329,7 +332,7 @@ export default function CheckoutShared({ telecel = false }) {
 
   const flow = {
     items, customer, loggedIn, different, toggleRecipient, recipient, setRecipient,
-    phone, setPhone, note, setNote, delivery, setDelivery, method: CASH_ON_DELIVERY,
+    phone, setPhone, note, setNote, delivery, setDelivery, method, setMethod,
     subtotal, shipping, error, stage, busy, begin, auth, setAuth, handleAuthSuccess,
     isAgent, telecel,
   };
@@ -533,10 +536,28 @@ function CheckoutView({ flow }) {
                     <div className="co-payment-section">
                       <p className="co-payment-title">Payment Method</p>
                       <div className="co-payment-options">
-                        <label className="co-payment-option co-payment-option-active">
-                          <Radio checked disabled />
-                          <span className="co-payment-option-text">Cash on Delivery</span>
-                        </label>
+                        {!isAgent ? (
+                          <label className="co-payment-option co-payment-option-active">
+                            <Radio checked disabled />
+                            <span className="co-payment-option-text">Cash on Delivery</span>
+                          </label>
+                        ) : (
+                          <Radio.Group
+                            value={flow.method}
+                            onChange={event => flow.setMethod(event.target.value)}
+                            style={{ width: '100%' }}
+                          >
+                            <div className="co-payment-options">
+                              {!telecel && ['Cash on Delivery', 'Pick Up', 'Paid Already'].map(option => (
+                                <label className={`co-payment-option ${flow.method === option ? 'co-payment-option-active' : ''}`} key={option}>
+                                  <Radio value={option} />
+                                  <span className="co-payment-option-text">{option}</span>
+                                </label>
+                              ))}
+                              {telecel && <p className="co-payment-option-text">Telecel checkout payment is managed separately.</p>}
+                            </div>
+                          </Radio.Group>
+                        )}
                       </div>
                      
                     </div>
