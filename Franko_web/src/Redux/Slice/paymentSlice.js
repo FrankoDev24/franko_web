@@ -2,8 +2,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "./AxiosInstance";
 
-const PSP = "fte";
-const COMPANY_CODE = "fte";
+const PSP = "@@fte.com11";
+const COMPANY_CODE = "@@fte.com11";
 const LAMBDA_TARGET = "payment";
 
 export const CUSTOMER_SERVICE_ASSISTANCE_MSG =
