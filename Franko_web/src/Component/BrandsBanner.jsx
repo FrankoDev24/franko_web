@@ -7,8 +7,8 @@ import Samsung from "../assets/samsung.webp";
 import infinix from "../assets/infinix.webp";
 import tecno from "../assets/tec.webp";
 import Hmd from "../assets/hmd.webp";
-import itelImg from "../assets/itel.webp";
-import Huawei from "../assets/huawel.webp";
+import itelImg from "../assets/itel.png";
+import Huawei from "../assets/huawel.png";
 
 // Brand data with unique UUIDs
 const brands = [

@@ -4,12 +4,12 @@ import { useNavigate } from "react-router-dom";
 
 import phone from "../assets/phone.webp";
 import laptop from "../assets/lap.webp";
-import fridge from "../assets/fridge.webp";
+import fridge from "../assets/fridge.jpg";
 import tv from "../assets/tv.webp";
 import speaker from "../assets/speaker.webp";
 import blender from "../assets/blender.webp";
 import ac from "../assets/ac.webp";
-import accessories from "../assets/acce.webp";
+import accessories from "../assets/acce.png";
 import machine from "../assets/machine.webp";
 
 const categories = [
