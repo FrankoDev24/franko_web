@@ -42,7 +42,7 @@ import { useDispatch, useSelector } from "react-redux";
 import debounce from "lodash/debounce";
 
 import AnnouncementBar from "./AnnouncentBar";
-import logo from "../../assets/frankoIcon.webp";
+import logo from "../../assets/frankoIcon.png";
 
 import { fetchCategories } from "../../Redux/Slice/categorySlice";
 import { fetchBrands } from "../../Redux/Slice/brandSlice";
