@@ -1,4 +1,5 @@
 
+import { Helmet } from 'react-helmet';
 import { useLocation, Navigate } from 'react-router-dom';
 
 import AgentDashboard from './AgentDashboard';
@@ -28,9 +29,13 @@ const AgentPage = () => {
 
   return (
     <AgentHome>
-      <div style={{ padding: 5, width: '100%' }}>
+      <Helmet>
+        <title>Agent Portal | Franko Trading</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <main style={{ padding: 5, width: '100%' }}>
         {renderContent()}
-      </div>
+      </main>
     </AgentHome>
   );
 };

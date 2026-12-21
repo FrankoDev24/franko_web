@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -87,7 +88,7 @@ const formatPrice = (price) => {
 };
 
 const getImageUrl = (path) => {
-  if (!path) return "https://via.placeholder.com/500";
+  if (!path) return PRODUCT_PLACEHOLDER;
   if (path.includes("\\")) {
     return `https://testing.frankotrading.com/Media/Products_Images/${path.split("\\").pop()}`;
   }
@@ -148,7 +149,7 @@ const Notification = ({ message, type, visible, onClose }) => {
   const Icon = type === "success" ? CheckCircleIcon : XCircleIcon;
   return (
     <div className="fixed top-3 left-3 right-3 sm:left-auto sm:right-4 sm:top-4 z-[9999] sm:max-w-sm animate-[baSlideIn_0.25s_ease-out]" style={{ paddingTop: "env(safe-area-inset-top)" }} role="status" aria-live="polite">
-      <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium text-white" style={{ background: type === "success" ? COLORS.green : COLORS.red }}>
+      <div className="flex items-center gap-2.5 px-4 py-3 rounded shadow-lg text-xs sm:text-sm font-medium text-white" style={{ background: type === "success" ? COLORS.green : COLORS.red }}>
         <Icon className="w-5 h-5 flex-shrink-0" />
         <span className="min-w-0">{message}</span>
         <button type="button" onClick={onClose} className="ml-auto -mr-1 p-1 text-lg leading-none text-white/70 hover:text-white" aria-label="Close notification">×</button>
@@ -205,7 +206,7 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
   <div className={`relative ${className}`}>
     <label htmlFor={id} className="sr-only">Sort products</label>
     <ArrowsUpDownIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none pl-8 pr-8 py-2 rounded-lg bg-white border border-neutral-200 text-xs sm:text-sm font-medium text-[#181818] outline-none focus:border-[#006738] cursor-pointer">
+    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full appearance-none pl-8 pr-8 py-2 rounded bg-white border border-[#e5e7eb] text-[13px] font-semibold text-[#1a1a1a] outline-none focus:border-[#006738] cursor-pointer">
       {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
     <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
@@ -227,19 +228,19 @@ const ProductCard = memo(function ProductCard({ product, disabled, loading, just
   const discount = getDiscount(product);
   const name = product.productName || "Unnamed product";
   return (
-    <article className="group flex flex-col bg-white border border-neutral-200/80 rounded-xl overflow-hidden transition hover:border-[#006738]">
+    <article className="group flex flex-col bg-white border border-[#e5e7eb] rounded overflow-hidden transition hover:border-[#006738] hover:shadow-sm">
       <div className="relative aspect-[4/3] flex items-center justify-center p-3 cursor-pointer bg-white" onClick={() => onOpen(product)} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(product); } }} aria-label={`View ${name}`}>
         {soldOut && <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[10px] font-semibold rounded text-white" style={{ background: COLORS.charcoal }}>Sold out</span>}
         {discount > 0 && !soldOut && <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 text-[10px] font-extrabold rounded text-white" style={{ background: COLORS.red }}>-{discount}%</span>}
-        <img src={getImageUrl(product.productImage)} alt={name} loading="lazy" className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-50 grayscale" : ""}`} />
+        <img src={getImageUrl(product.productImage)} alt={name} loading="lazy" decoding="async" width={400} height={300} className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-50 grayscale" : ""}`} />
       </div>
       <div className="flex flex-col flex-1 gap-1.5 p-3 border-t border-neutral-100">
-        <h3 className="text-[13px] font-medium text-[#181818] leading-snug line-clamp-2 min-h-[2.5em]">{name}</h3>
+        <h3 className="text-[15px] font-semibold text-[#1a1a1a] leading-[1.35] line-clamp-2 min-h-[40.5px]">{name}</h3>
         <div className="flex items-baseline flex-wrap gap-x-2">
-          <span className="text-sm sm:text-base font-bold" style={{ color: COLORS.red }}>{formatPrice(price)}</span>
-          {discount > 0 && <span className="text-[11px] text-neutral-400 line-through">{formatPrice(oldPrice)}</span>}
+          <span className="text-[15px] font-black" style={{ color: COLORS.red }}>{formatPrice(price)}</span>
+          {discount > 0 && <span className="text-[12px] text-[#9ca3af] line-through">{formatPrice(oldPrice)}</span>}
         </div>
-        <button type="button" onClick={() => onAdd(product)} disabled={disabled || soldOut} aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`} className={`mt-auto min-h-[36px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed ${soldOut ? "bg-neutral-100 text-neutral-400" : justAdded ? "text-white" : "text-white hover:brightness-110"}`} style={!soldOut ? { background: justAdded ? COLORS.greenLight : COLORS.green } : undefined}>
+        <button type="button" onClick={() => onAdd(product)} disabled={disabled || soldOut} aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`} className={`mt-auto min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded px-2 text-[13px] font-bold transition active:scale-[0.98] disabled:cursor-not-allowed ${soldOut ? "bg-neutral-100 text-neutral-400" : justAdded ? "text-white" : "text-white hover:brightness-110"}`} style={!soldOut ? { background: justAdded ? COLORS.greenLight : COLORS.green } : undefined}>
           {soldOut ? "Sold out" : justAdded ? <><CheckIcon className="w-4 h-4" /> Added</> : loading ? "Adding…" : <><ShoppingCartIcon className="w-3.5 h-3.5" style={{ color: COLORS.gold }} /> Add to cart</>}
         </button>
       </div>
@@ -326,14 +327,14 @@ const Speed = () => {
 
     // Pagination removed: the grid reveals products in chunks as the customer
   // scrolls (infinite scroll) instead of showing numbered pages.
-  const { visibleCount, sentinelRef, hasMore, reset: resetVisible } =
+  const { visibleCount, sentinelRef, hasMore, reset: resetVisible, savePosition } =
     useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, `showroom:${SHOWROOM_ID}`);
   const currentProducts = filteredProducts.slice(0, visibleCount);
 
   const priceIsDefault = priceRange[0] === 0 && priceRange[1] === MAX_PRICE;
   const filtersActive = !priceIsDefault || discountedOnly || Boolean(brand) || sortBy !== DEFAULT_SORT;
   const activeFilterCount = [!priceIsDefault, discountedOnly, Boolean(brand)].filter(Boolean).length;
-  const isInitialLoading = loading && !hasLoadedOnce;
+  const isInitialLoading = loading && !hasLoadedOnce && products.length === 0;
   const hasProducts = !isInitialLoading && products.length > 0;
   const hasNoResults = hasLoadedOnce && !loading && filteredProducts.length === 0;
   const dealsLabel = isInitialLoading ? "" : `${filteredProducts.length} ${filteredProducts.length === 1 ? "deal" : "deals"}`;
@@ -349,7 +350,7 @@ const Speed = () => {
   const removePrice = () => { setInputPrice({ min: 0, max: MAX_PRICE }); setPriceRange([0, MAX_PRICE]); resetVisible(); };
   const resetFilters = () => { removePrice(); setDiscountedOnly(false); setBrand(""); setSortBy(DEFAULT_SORT); setDrawerOpen(false); };
   const goBrowse = useCallback(() => navigate(BROWSE_ALL_URL), [navigate]);
-  const openProduct = useCallback((product) => navigate(getProductUrl(product)), [navigate]);
+  const openProduct = useCallback((product) => { savePosition(); navigate(getProductUrl(product)); }, [navigate, savePosition]);
 
   const handleAddToCart = useCallback(async (product) => {
     const id = product.productID || product.id;
@@ -366,21 +367,21 @@ const Speed = () => {
     }
   }, [addProductToCart, showNotice]);
 
-  const panel = "bg-white border border-neutral-200/80 rounded-xl p-4";
-  const priceInputClass = "w-full pl-6 pr-2 py-2 border border-neutral-200 rounded-lg text-sm outline-none focus:border-[#006738]";
+  const panel = "bg-white border border-[#e5e7eb] rounded p-4";
+  const priceInputClass = "w-full pl-6 pr-2 py-2 border border-[#e5e7eb] rounded text-[14px] outline-none focus:border-[#006738]";
   const renderFilters = () => (
     <div className="flex flex-col gap-3">
       <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Sort by</h3><SortSelect id="bronya-sort-drawer" value={sortBy} onChange={(value) => { setSortBy(value); resetVisible(); }} /></div>
       <div className={panel}>
         <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Price range</h3>
         <div className="grid grid-cols-2 gap-2 mb-3">{["min", "max"].map((key) => <label key={key} className="text-[10px] font-semibold uppercase text-neutral-400">{key}<div className="relative mt-1"><span className="absolute left-2.5 top-2 text-xs text-neutral-400">₵</span><input type="number" min="0" inputMode="numeric" value={inputPrice[key]} onChange={(e) => setInputPrice((previous) => ({ ...previous, [key]: e.target.value }))} className={priceInputClass} /></div></label>)}</div>
-        <button type="button" onClick={applyPriceFilter} className="w-full min-h-[40px] rounded-lg text-xs font-bold text-white transition hover:brightness-110" style={{ background: COLORS.green }}>Apply</button>
+        <button type="button" onClick={applyPriceFilter} className="w-full min-h-[40px] rounded text-xs font-bold text-white transition hover:brightness-110" style={{ background: COLORS.green }}>Apply</button>
       </div>
       <div className={`${panel} flex items-center justify-between gap-3`}>
         <div className="flex items-center gap-2 text-xs font-semibold text-[#181818]"><TagIcon className="h-4 w-4" style={{ color: COLORS.red }} /><span>Discounted only</span></div>
         <button type="button" role="switch" aria-checked={discountedOnly} onClick={() => { setDiscountedOnly((value) => !value); resetVisible(); }} className={`relative w-10 h-5 rounded-full p-0.5 transition-colors ${discountedOnly ? "bg-[#BF1E30]" : "bg-neutral-200"}`}><span className={`block w-4 h-4 rounded-full bg-white transition-transform ${discountedOnly ? "translate-x-5" : ""}`} /></button>
       </div>
-      {brands.length > 0 && <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Brands</h3><div className="flex flex-wrap gap-1.5">{brands.map((item) => <button type="button" key={item} onClick={() => { setBrand(brand === item ? "" : item); resetVisible(); }} className={`px-2.5 py-1.5 text-xs rounded-lg border font-medium transition ${brand === item ? "text-white border-transparent" : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"}`} style={brand === item ? { background: COLORS.green } : undefined}>{item}</button>)}</div></div>}
+      {brands.length > 0 && <div className={panel}><h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2.5">Brands</h3><div className="flex flex-wrap gap-1.5">{brands.map((item) => <button type="button" key={item} onClick={() => { setBrand(brand === item ? "" : item); resetVisible(); }} className={`px-2.5 py-1.5 text-xs rounded border font-medium transition ${brand === item ? "text-white border-transparent" : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"}`} style={brand === item ? { background: COLORS.green } : undefined}>{item}</button>)}</div></div>}
       {filtersActive && <button type="button" onClick={resetFilters} className="w-full min-h-[40px] text-xs font-semibold hover:underline" style={{ color: COLORS.red }}>Reset all filters</button>}
     </div>
   );
@@ -412,7 +413,7 @@ const Speed = () => {
     <div className="ba-scroll min-h-screen text-[#181818]" style={{ background: "#F7F7F5" }}>
       <div className="mx-auto w-full max-w-[1600px] px-2.5 sm:px-6 lg:px-8 py-3 sm:py-6">
         {/* Bronya Akyɛdeɛ promotional hero */}
-        <header className="relative overflow-hidden rounded-2xl p-3.5 sm:px-6 sm:py-5 text-white border" style={{ background: `linear-gradient(110deg,${COLORS.greenDark},${COLORS.green},${COLORS.greenLight})`, borderColor: "rgba(255,255,255,.18)" }}>
+        <header className="relative overflow-hidden rounded p-3.5 sm:px-6 sm:py-5 text-white border" style={{ background: `linear-gradient(110deg,${COLORS.greenDark},${COLORS.green},${COLORS.greenLight})`, borderColor: "rgba(255,255,255,.18)" }}>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px]" style={{ background: `linear-gradient(90deg,${COLORS.red},${COLORS.gold},${COLORS.red})` }} />
           <div className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full opacity-10" style={{ background: COLORS.gold }} />
           <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
@@ -422,14 +423,14 @@ const Speed = () => {
                   <span className="px-1.5 py-0.5 rounded text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider" style={{ background: COLORS.red }}>Dec 23–25, 2026</span>
                   <span className="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold uppercase tracking-wider" style={{ background: "rgba(248,192,80,.2)", color: COLORS.gold }}>Up to 40% off</span>
                 </div>
-                <BrowseButton onClick={goBrowse} className="md:hidden px-2.5 py-1 rounded-md text-[11px] flex-shrink-0" style={{ background: COLORS.gold, color: COLORS.charcoal }} />
+                <BrowseButton onClick={goBrowse} className="md:hidden px-2.5 py-1 rounded text-[13px] font-bold flex-shrink-0" style={{ background: COLORS.gold, color: COLORS.charcoal }} />
               </div>
               <h1 className="mt-1.5 text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight leading-snug">Franko <span style={{ color: COLORS.gold }}>Bronya Akyɛdeɛ</span></h1>
               <p className={`mt-0.5 text-[11px] sm:text-xs text-white/85 truncate transition-opacity duration-200 ${teaserVisible ? "opacity-100" : "opacity-0"}`}>{activeLine}</p>
             </div>
             <div className="flex items-center justify-between md:justify-end gap-3 pt-2.5 md:pt-0 border-t border-white/20 md:border-0">
               {phase !== "ended" && <div className="flex items-center justify-between w-full md:w-auto gap-2"><span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white/75">{isEventDay ? "Ends in" : "Starts in"}</span><div className="flex items-center gap-1"><CountdownRow countdown={countdown} /></div></div>}
-              <BrowseButton onClick={goBrowse} className="hidden md:inline-flex px-3.5 py-2 rounded-lg text-xs flex-shrink-0" style={{ background: COLORS.gold, color: COLORS.charcoal }} />
+              <BrowseButton onClick={goBrowse} className="hidden md:inline-flex px-3.5 py-2 rounded text-xs flex-shrink-0" style={{ background: COLORS.gold, color: COLORS.charcoal }} />
             </div>
           </div>
           <div className="relative hidden sm:flex mt-3.5 pt-3 border-t border-white/20 flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-white/90">
@@ -439,9 +440,9 @@ const Speed = () => {
           </div>
         </header>
 
-        {hasProducts && <div className="sticky top-0 z-30 lg:hidden -mx-2.5 sm:-mx-6 px-2.5 sm:px-6 py-2 mt-2.5 bg-[#F7F7F5]/95 backdrop-blur-sm border-b border-neutral-200"><div className="flex items-center gap-2"><button type="button" onClick={() => setDrawerOpen(true)} className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-xs font-semibold" style={{ background: COLORS.green }}><FunnelIcon className="w-4 h-4" /><span>Filters</span>{activeFilterCount > 0 && <span className="ml-0.5 px-1.5 rounded-full text-[10px] font-bold text-white" style={{ background: COLORS.red }}>{activeFilterCount}</span>}</button><SortSelect id="bronya-sort-toolbar" value={sortBy} onChange={handleSortChange} className="flex-1 min-w-0" /></div></div>}
+        {hasProducts && <div className="sticky top-0 z-30 lg:hidden -mx-2.5 sm:-mx-6 px-2.5 sm:px-6 py-2 mt-2.5 bg-[#F7F7F5]/95 backdrop-blur-sm border-b border-neutral-200"><div className="flex items-center gap-2"><button type="button" onClick={() => setDrawerOpen(true)} className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded text-white text-xs font-semibold" style={{ background: COLORS.green }}><FunnelIcon className="w-4 h-4" /><span>Filters</span>{activeFilterCount > 0 && <span className="ml-0.5 px-1.5 rounded-full text-[10px] font-bold text-white" style={{ background: COLORS.red }}>{activeFilterCount}</span>}</button><SortSelect id="bronya-sort-toolbar" value={sortBy} onChange={handleSortChange} className="flex-1 min-w-0" /></div></div>}
 
-        {hasProducts && drawerOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters"><div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} /><div className="ba-sheet absolute inset-x-0 bottom-0 max-h-[82vh] bg-[#F7F7F5] rounded-t-2xl overflow-hidden flex flex-col"><div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-neutral-200"><span className="text-sm font-bold text-[#181818]">Filters &amp; Sort</span><button type="button" onClick={() => setDrawerOpen(false)} className="p-1 text-neutral-500 hover:text-[#181818]" aria-label="Close filters"><XMarkIcon className="w-5 h-5" /></button></div><div className="flex-1 overflow-y-auto p-4">{renderFilters()}</div><div className="grid grid-cols-2 gap-2.5 p-4 bg-white border-t border-neutral-200"><button type="button" onClick={resetFilters} className="min-h-[42px] rounded-lg border border-neutral-200 text-xs font-semibold text-neutral-700">Reset</button><button type="button" onClick={() => { resetVisible(); setDrawerOpen(false); scrollToGrid(); }} className="min-h-[42px] rounded-lg text-white text-xs font-bold" style={{ background: COLORS.green }}>Show {filteredProducts.length} deals</button></div></div></div>}
+        {hasProducts && drawerOpen && <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters"><div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} /><div className="ba-sheet absolute inset-x-0 bottom-0 max-h-[82vh] bg-[#F7F7F5] rounded-t-2xl overflow-hidden flex flex-col"><div className="flex items-center justify-between px-4 py-3.5 bg-white border-b border-neutral-200"><span className="text-sm font-bold text-[#181818]">Filters &amp; Sort</span><button type="button" onClick={() => setDrawerOpen(false)} className="p-1 text-neutral-500 hover:text-[#181818]" aria-label="Close filters"><XMarkIcon className="w-5 h-5" /></button></div><div className="flex-1 overflow-y-auto p-4">{renderFilters()}</div><div className="grid grid-cols-2 gap-2.5 p-4 bg-white border-t border-neutral-200"><button type="button" onClick={resetFilters} className="min-h-[42px] rounded border border-neutral-200 text-xs font-semibold text-neutral-700">Reset</button><button type="button" onClick={() => { resetVisible(); setDrawerOpen(false); scrollToGrid(); }} className="min-h-[42px] rounded text-white text-xs font-bold" style={{ background: COLORS.green }}>Show {filteredProducts.length} deals</button></div></div></div>}
 
         <div className="flex gap-6 mt-4 sm:mt-5">
           {hasProducts && <aside className="hidden lg:block w-60 flex-shrink-0"><div className="sticky top-5">{renderFilters()}</div></aside>}
@@ -458,14 +459,25 @@ const Speed = () => {
             {!isInitialLoading && currentProducts.length > 0 && <>
               <div className={gridClass}>{currentProducts.map((product) => { const id = product.productID || product.id; return <ProductCard key={id} product={product} disabled={cartLoading || addingIds.has(id)} loading={addingIds.has(id)} justAdded={recentlyAdded.has(id)} onAdd={handleAddToCart} onOpen={openProduct} />; })}</div>
               {hasMore && (
-                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
+                    <div
+                      ref={sentinelRef}
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center justify-center gap-2 py-6 text-[13px] font-medium text-[#6b7280]"
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border-2 border-[#e5e7eb] border-t-[#006738] animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>More products below…</span>
+                    </div>
                   )}
             </>}
-            {(hasNoResults || isTeaser || isInitialLoading || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded-2xl px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
+            {(hasNoResults || isTeaser || isInitialLoading || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
               <AnimatedTechCart />
               <h2 className="text-base sm:text-xl font-extrabold text-[#181818]">{filtersActive && hasProducts ? "No matches for these filters" : phase === "ended" ? "Bronya Akyɛdeɛ 2026 has ended" : isTeaser ? "Bronya Akyɛdeɛ is coming soon" : isInitialLoading ? "Bronya Akyɛdeɛ deals are being prepared" : "No deals are available right now"}</h2>
               <p className="text-neutral-500 text-xs sm:text-sm max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">{filtersActive && hasProducts ? "Try adjusting your price range or clearing a filter to see available deals." : phase === "ended" ? "Thank you for celebrating with us. Visit Franko Trading to explore products and upcoming offers." : isTeaser ? "Get ready for three days of Christmas deals, with up to 40% off selected products from December 23rd–25th, 2026." : isInitialLoading ? "Our Bronya Akyɛdeɛ products will be shown here shortly." : "Shop more and pay less this Christmas. Free delivery within Accra and Kumasi on online orders."}</p>
-              <div className="flex items-center justify-center gap-2.5">{filtersActive && hasProducts ? <button type="button" onClick={resetFilters} className="min-h-[38px] px-5 rounded-lg text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.red }}>Clear filters</button> : <BrowseButton onClick={goBrowse} className="min-h-[38px] px-5 rounded-lg text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.green }} />}</div>
+              <div className="flex items-center justify-center gap-2.5">{filtersActive && hasProducts ? <button type="button" onClick={resetFilters} className="min-h-[38px] px-5 rounded text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.red }}>Clear filters</button> : <BrowseButton onClick={goBrowse} className="min-h-[38px] px-5 rounded text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.green }} />}</div>
             </section>}
           </main>
         </div>

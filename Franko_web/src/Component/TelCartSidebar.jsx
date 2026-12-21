@@ -33,8 +33,8 @@ import {
 import { cartTotals, MAX_CART_QUANTITY } from "../utils/cartItems.mjs";
 import useCustomer, { persistCustomer, getCustomerId } from "../hooks/useCustomer";
 import AuthModal from "./AuthModal";
-import telecelWhite from "../assets/Telecel White.png";
-import speedLogo from "../assets/speed-logo.png";
+import telecelWhite from "../assets/telecel-white.webp";
+import speedLogo from "../assets/speed-logo.webp";
 
 /* ============================================================================
    Black Friday cart drawer. It renders the SAME Redux cart as the cart pages
@@ -74,7 +74,7 @@ const CartProductImage = ({ imagePath, productName }) => {
       </div>
     );
   }
-  return <img src={imageUrl} alt={productName || "Product"} loading="lazy" onError={() => setFailed(true)} />;
+  return <img src={imageUrl} alt={productName || "Product"} loading="lazy" decoding="async" width={80} height={80} onError={() => setFailed(true)} />;
 };
 
 /* Provider lets any page open the same Black Friday cart drawer. */
@@ -306,9 +306,9 @@ const TelCartSidebar = ({
         <header className="telcart-header">
           <div className="telcart-brand-row">
             <div className="telcart-brand">
-              <img src={telecelWhite} alt="Telecel" className="telcart-brand-logo telcart-telecel-logo" />
+              <img src={telecelWhite} alt="Telecel" loading="lazy" decoding="async" width={320} height={226} className="telcart-brand-logo telcart-telecel-logo" />
               <span className="telcart-brand-divider" aria-hidden="true" />
-              <img src={speedLogo} alt="Speed Shopping" className="telcart-brand-logo telcart-speed-logo" />
+              <img src={speedLogo} alt="Speed Shopping" loading="lazy" decoding="async" width={360} height={263} className="telcart-brand-logo telcart-speed-logo" />
             </div>
             <button type="button" className="telcart-close" onClick={onClose} aria-label="Close cart">
               <XMarkIcon className="h-5 w-5" />
@@ -495,16 +495,16 @@ const sidebarStyles = `
 
   .telcart-title-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
   .telcart-header-text { min-width: 0; flex: 1; }
-  .telcart-header-icon { width: 36px; height: 36px; border-radius: 12px; background: rgba(255,212,0,.14); box-shadow: inset 0 0 0 1px rgba(255,212,0,.30); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #FFD400; }
+  .telcart-header-icon { width: 36px; height: 36px; border-radius: 4px; background: rgba(255,212,0,.14); box-shadow: inset 0 0 0 1px rgba(255,212,0,.30); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #FFD400; }
   .telcart-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
   .telcart-cartid { margin: 2px 0 0; font: 10px ui-monospace,SFMono-Regular,Menlo,monospace; color: rgba(255,255,255,.6); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .telcart-count-badge { margin-left: 4px; padding: 3px 10px; border-radius: 100px; background: #FFD400; color: #080808; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(255,212,0,.35); }
 
-  .telcart-close { background: rgba(255,255,255,.12); border: 0; color: #fff; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s ease; flex-shrink: 0; }
+  .telcart-close { background: rgba(255,255,255,.12); border: 0; color: #fff; width: 34px; height: 34px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s ease; flex-shrink: 0; }
   .telcart-close:hover { background: rgba(255,255,255,.22); }
 
   /* ── Black Friday promo strip (inside header) ── */
-  .telcart-bf-strip { margin-top: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 9px; background: rgba(255,212,0,.09); border: 1px solid rgba(255,212,0,.22); overflow: hidden; white-space: nowrap; }
+  .telcart-bf-strip { margin-top: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 4px; background: rgba(255,212,0,.09); border: 1px solid rgba(255,212,0,.22); overflow: hidden; white-space: nowrap; }
   .telcart-bf-pulse { width: 7px; height: 7px; border-radius: 50%; background: #FFD400; flex-shrink: 0; animation: telcart-bf-pulse 1.6s ease-out infinite; }
   @keyframes telcart-bf-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,212,0,.5); } 70% { box-shadow: 0 0 0 6px rgba(255,212,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,212,0,0); } }
   .telcart-bf-text { font-size: 10px; font-weight: 900; letter-spacing: .16em; color: #FFD400; flex-shrink: 0; }
@@ -555,13 +555,13 @@ const sidebarStyles = `
 
   /* ── Footer: dark total card + red CTA ── */
   .telcart-footer { border-top: 1px solid #EFE5E6; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
-  .telcart-total-card { border-radius: 12px; padding: 12px 14px 10px; background: linear-gradient(135deg,#1c1c1c 0%,#080808 100%); border: 1px solid rgba(255,212,0,.28); }
+  .telcart-total-card { border-radius: 4px; padding: 12px 14px 10px; background: linear-gradient(135deg,#1c1c1c 0%,#080808 100%); border: 1px solid rgba(255,212,0,.28); }
   .telcart-total-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,.72); }
   .telcart-total-row strong { font-size: 20px; font-weight: 900; color: #FFD400; }
   .telcart-note { margin: 4px 0 0; font-size: 11px; color: rgba(255,255,255,.45); }
-  .telcart-note-warning { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px 10px; font-weight: 600; text-align: center; }
+  .telcart-note-warning { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 4px; padding: 8px 10px; font-weight: 600; text-align: center; }
 
-  .telcart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: all .2s ease; font-family: inherit; }
+  .telcart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 4px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease, transform .2s ease; font-family: inherit; }
   .telcart-btn-block { width: 100%; }
   .telcart-btn-primary { background: #BF1E30; border-color: #BF1E30; color: #fff; box-shadow: 0 6px 16px rgba(229,9,20,.28); }
   .telcart-btn-primary:hover:not(:disabled) { background: #A51A28; border-color: #A51A28; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(229,9,20,.36); }

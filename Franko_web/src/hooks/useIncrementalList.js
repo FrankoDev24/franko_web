@@ -1,30 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getScroller, readScrollTop, scrollToY } from "../utils/scrollTo";
+import { useNavigationType } from "react-router-dom";
+import {
+  getPreviousPath,
+  getScroller,
+  readScrollTop,
+  scrollToY,
+} from "../utils/scrollTo";
 
 /**
- * useIncrementalList — lazy product display: reveal the list in chunks of
- * `step` (default 12) as the customer scrolls (infinite scroll).
+ * useIncrementalList — lazy product display (infinite scroll) with exact
+ * scroll & chunk restoration when returning from a product details page.
  *
- * The full (already fetched) list stays in memory; only `visibleCount` rows
- * are rendered, and an IntersectionObserver sentinel below the grid appends
- * the next chunk whenever the customer approaches the end. Nothing is fetched
- * twice and no page controls are rendered.
+ * Works reliably on both mobile and desktop inside the app's `#root` scroll
+ * container (`height: 100vh; overflow-y: auto`), using both an
+ * IntersectionObserver sentinel and a passive scroll-distance fallback so
+ * fast flick-scrolling never stalls.
  *
- * Sentinel uses a *callback ref* so the observer (re)attaches the moment the
- * node mounts — a plain object ref misses the node when the grid appears in a
- * later commit than the first effect run, leaving the list stuck on chunk one.
- *
- * When `persistKey` is given (brand/category/showroom id), the chunk position
- * and scroll offset are kept in sessionStorage per key, so returning from a
- * product detail page lands the customer exactly where they left instead of
- * restarting at the first chunk. A key change (different brand/category in the
- * same component) adopts that key's saved state, or starts fresh at the top.
+ * On Back/POP navigation (or returning directly from `/product/...`), the
+ * saved `{ visibleCount, scrollTop }` is restored from sessionStorage without
+ * being overwritten by 0 during mount/loading. Fresh forward navigations start
+ * at chunk 1 (`step`) and scroll to the top.
  *
  * @param {number} total          total number of items available
  * @param {number} step           items revealed per chunk (default 12)
- * @param {string} [persistKey]   stable identity of the list (e.g. brand id)
- * @returns {{ visibleCount: number, sentinelRef: (node: HTMLElement|null) => void,
- *             hasMore: boolean, reset: () => void }}
+ * @param {string|null} persistKey stable identity of the list (e.g. `category:${id}`)
  */
 const STORAGE_PREFIX = "franko:list:v1:";
 
@@ -57,119 +56,208 @@ function writeSaved(storageKey, state) {
 }
 
 export function useIncrementalList(total, step = 12, persistKey) {
+  const navigationType = useNavigationType();
   const safeTotal = Number.isFinite(total) && total > 0 ? total : 0;
   const storageKey = persistKey ? STORAGE_PREFIX + persistKey : null;
 
-  const [initialSaved] = useState(() => readSaved(storageKey));
-  const [visibleCount, setVisibleCount] = useState(
-    () =>
-      initialSaved && initialSaved.visibleCount > 0
-        ? initialSaved.visibleCount
-        : step
+  // Read synchronously on initial render before ScrollToTop updates prevPath.
+  const shouldRestoreOnMount =
+    navigationType === "POP" || getPreviousPath().startsWith("/product/");
+  const [initialSaved] = useState(() =>
+    storageKey && shouldRestoreOnMount ? readSaved(storageKey) : null
   );
-  // Scroll position still owed to the customer: a saved offset (restore after
-  // data renders), 0 (fresh list → jump to top), or null (nothing pending).
-  const pendingScroll = useRef(initialSaved ? initialSaved.scrollTop : null);
 
+  const [visibleCount, setVisibleCount] = useState(() =>
+    initialSaved && initialSaved.visibleCount > step
+      ? initialSaved.visibleCount
+      : step
+  );
+
+  // Scroll position still owed to the customer: a saved offset (> 0) awaiting
+  // restoration once data renders, or null when nothing is pending.
+  const pendingScroll = useRef(
+    initialSaved && initialSaved.scrollTop > 0 ? initialSaved.scrollTop : null
+  );
   const countRef = useRef(visibleCount);
+  countRef.current = visibleCount;
+  const lastStorageKeyRef = useRef(storageKey);
+  const latestScrollRef = useRef(initialSaved?.scrollTop || 0);
 
-  // Adopt saved state when the key appears or changes (mount, or a different
-  // brand/category inside the same component instance). A fresh key scrolls to
-  // the top immediately — the old per-page scroll behavior.
+  // Synchronously persist the current chunk + scroll offset (safe to invoke
+  // right before navigating to a product details page).
+  const savePosition = useCallback(() => {
+    if (!storageKey) return;
+    if (pendingScroll.current !== null) return;
+    const top = readScrollTop();
+    latestScrollRef.current = top;
+    writeSaved(storageKey, {
+      visibleCount: countRef.current,
+      scrollTop: top,
+    });
+  }, [storageKey]);
+
+  // Handle persistKey appearing later (e.g. brand slug resolving to brandId)
+  // or switching to a different category/brand/showroom inside the same component.
   useEffect(() => {
     if (!storageKey) return undefined;
-    const saved = readSaved(storageKey);
-    pendingScroll.current = saved ? saved.scrollTop : 0;
-    setVisibleCount(
-      saved && saved.visibleCount > 0 ? saved.visibleCount : step
-    );
-    if (!saved) scrollToY(0, "auto");
+    if (lastStorageKeyRef.current === storageKey) return undefined;
+    const prevKey = lastStorageKeyRef.current;
+    lastStorageKeyRef.current = storageKey;
+
+    const cameBack =
+      navigationType === "POP" || getPreviousPath().startsWith("/product/");
+    const saved = cameBack ? readSaved(storageKey) : null;
+
+    if (saved) {
+      countRef.current = Math.max(step, saved.visibleCount);
+      setVisibleCount(countRef.current);
+      pendingScroll.current = saved.scrollTop > 0 ? saved.scrollTop : null;
+      latestScrollRef.current = saved.scrollTop;
+    } else {
+      pendingScroll.current = null;
+      countRef.current = step;
+      setVisibleCount(step);
+      latestScrollRef.current = 0;
+      // Only force-jump to top when genuinely switching between two loaded lists.
+      if (prevKey) scrollToY(0, "auto");
+    }
     return undefined;
-  }, [storageKey, step]);
+  }, [storageKey, step, navigationType]);
 
   // Sentinel node (callback ref so the observer re-attaches on mount).
   const [sentinelNode, setSentinelNode] = useState(null);
   const sentinelRef = useCallback((node) => setSentinelNode(node), []);
 
+  // Reveal next chunk on IntersectionObserver hit.
   useEffect(() => {
     if (!sentinelNode || visibleCount >= safeTotal) return undefined;
+    const scroller = getScroller();
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           setVisibleCount((current) => Math.min(safeTotal, current + step));
         }
       },
-      // Start revealing the next chunk before the customer hits the very end.
-      { root: null, rootMargin: "600px 0px", threshold: 0 }
+      {
+        root: scroller && scroller !== window ? scroller : null,
+        rootMargin: "400px 0px",
+        threshold: 0,
+      }
     );
     observer.observe(sentinelNode);
     return () => observer.disconnect();
   }, [sentinelNode, visibleCount, safeTotal, step]);
 
-  // Restore the saved scroll offset once the restored chunk has rendered.
-  // Retries across frames until the content is tall enough (data may still be
-  // loading or the skeleton may be showing), giving up after ~1.5s.
+  // Restore saved scroll offset once the restored chunk has rendered.
+  // Retries across frames (~3s) until content height can hold target offset.
   useEffect(() => {
     if (!storageKey) return undefined;
     const target = pendingScroll.current;
     if (target == null || safeTotal <= 0) return undefined;
+
     let raf = 0;
     let frames = 0;
+    let cancelled = false;
+
+    const scroller = getScroller();
+    const cancelOnUserScroll = () => {
+      pendingScroll.current = null;
+      cancelled = true;
+    };
+    if (scroller) {
+      scroller.addEventListener("wheel", cancelOnUserScroll, { passive: true, once: true });
+      scroller.addEventListener("touchmove", cancelOnUserScroll, { passive: true, once: true });
+    }
+
     const attempt = () => {
+      if (cancelled || pendingScroll.current == null) return;
       frames += 1;
-      const scroller = getScroller();
-      const surface = scroller === window ? document.documentElement : scroller;
-      const viewport =
-        scroller === window ? window.innerHeight : scroller.clientHeight;
+      const el = getScroller();
+      if (!el) return;
+      const surface = el === window ? document.documentElement : el;
+      const viewport = el === window ? window.innerHeight : el.clientHeight;
       const maxTop = Math.max(0, surface.scrollHeight - viewport);
-      if (maxTop >= target - 1 || frames > 90) {
-        scrollToY(target, "auto");
+      if (maxTop >= target - 1 || frames > 180) {
+        scrollToY(Math.min(target, maxTop), "auto");
+        latestScrollRef.current = Math.min(target, maxTop);
         pendingScroll.current = null;
         return;
       }
       raf = requestAnimationFrame(attempt);
     };
+
     raf = requestAnimationFrame(attempt);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      if (scroller) {
+        scroller.removeEventListener("wheel", cancelOnUserScroll);
+        scroller.removeEventListener("touchmove", cancelOnUserScroll);
+      }
+    };
   }, [storageKey, safeTotal, visibleCount]);
 
-  // Persist chunk + scroll position: on every chunk change and continuously
-  // (throttled) while scrolling, so returning from a product page can restore.
+  // Track scroll position continuously + fallback lazy-load check for mobile
+  // flick-scrolling inside #root (`100vh; overflow-y: auto`).
   useEffect(() => {
-    if (!storageKey) return undefined;
-    const save = () =>
+    const scroller = getScroller();
+    if (!scroller) return undefined;
+
+    let timer = null;
+    const flushSave = () => {
+      if (!storageKey || pendingScroll.current !== null) return;
       writeSaved(storageKey, {
         visibleCount: countRef.current,
-        scrollTop: readScrollTop(),
+        scrollTop: latestScrollRef.current,
       });
-    save();
-    let timer = null;
+    };
+
     const onScroll = () => {
+      const top = readScrollTop();
+      latestScrollRef.current = top;
+
+      // Fallback distance check guarantees lazy chunks keep loading on mobile
+      // and desktop even if an IntersectionObserver tick is skipped.
+      if (countRef.current < safeTotal) {
+        const surface =
+          scroller === window ? document.documentElement : scroller;
+        const viewport =
+          scroller === window ? window.innerHeight : scroller.clientHeight;
+        if (surface.scrollHeight - (top + viewport) < 600) {
+          setVisibleCount((current) => Math.min(safeTotal, current + step));
+        }
+      }
+
+      if (!storageKey || pendingScroll.current !== null) return;
       if (timer) return;
       timer = setTimeout(() => {
         timer = null;
-        save();
-      }, 200);
+        flushSave();
+      }, 120);
     };
-    const scroller = getScroller();
+
+    const onPageHide = () => flushSave();
+
     scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", onPageHide);
     return () => {
       scroller.removeEventListener("scroll", onScroll);
-      // Do not save here: on unmount the grid is already removed, so reading
-      // scrollTop would persist 0 and lose the customer's position. The
-      // throttled scroll saves above already captured it while the page lived.
+      window.removeEventListener("pagehide", onPageHide);
       if (timer) clearTimeout(timer);
     };
-  }, [storageKey, visibleCount]);
+  }, [storageKey, safeTotal, step]);
 
-  // Start from the first chunk whenever the caller says so (filter/sort change).
+  // Start from the first chunk whenever the caller resets (filter/sort change).
   const reset = useCallback(() => {
     pendingScroll.current = null;
+    latestScrollRef.current = 0;
     setVisibleCount(step);
-  }, [step]);
+    if (storageKey) {
+      writeSaved(storageKey, { visibleCount: step, scrollTop: 0 });
+    }
+  }, [step, storageKey]);
 
   // A shrinking list (filters) must never render more rows than exist.
-  countRef.current = visibleCount;
   const clampedVisible = Math.min(visibleCount, safeTotal);
 
   return {
@@ -177,6 +265,7 @@ export function useIncrementalList(total, step = 12, persistKey) {
     sentinelRef,
     hasMore: clampedVisible < safeTotal,
     reset,
+    savePosition,
   };
 }
 

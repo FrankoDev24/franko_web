@@ -1,55 +1,46 @@
 // ScrollToTop.jsx
-import { useLayoutEffect } from "react";
-import { useLocation } from "react-router-dom";
-
-function findScrollableElement() {
-  const candidates = [
-    document.scrollingElement,
-    document.documentElement,
-    document.body,
-    document.getElementById("root"),
-    document.querySelector(".app-container"),
-    document.querySelector(".scroll-container"),
-  ].filter(Boolean);
-
-  // also check a few top-level body children (limit to 10)
-  Array.from(document.body.children).slice(0, 10).forEach(c => candidates.push(c));
-
-  for (const el of candidates) {
-    try {
-      const style = getComputedStyle(el);
-      const overflowY = style.overflowY;
-      // element is scrollable if content is larger and overflow allows scrolling
-      if (el.scrollHeight > el.clientHeight && /(auto|scroll|overlay)/.test(overflowY)) {
-        return el;
-      }
-    } catch {
-      // ignore cross-origin or weird nodes
-    }
-  }
-  // fallback
-  return document.scrollingElement || document.documentElement;
-}
+import { useEffect, useLayoutEffect } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
+import {
+  getPreviousPath,
+  getScroller,
+  recordRouteChange,
+  scrollToY,
+} from "../utils/scrollTo";
 
 export default function ScrollToTop({ selector } = {}) {
   const location = useLocation();
+  const navigationType = useNavigationType();
+
+  // Disable native scroll restoration so the browser never fights #root.
+  useEffect(() => {
+    if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
 
   useLayoutEffect(() => {
-    const el = selector ? document.querySelector(selector) : findScrollableElement();
-    if (!el) return;
+    const prevPath = getPreviousPath();
+    const isProductReturn =
+      prevPath.startsWith("/product/") && !location.pathname.startsWith("/product/");
+    const shouldPreserve = navigationType === "POP" || isProductReturn;
 
-    // immediate attempt
-    if (el === document.scrollingElement || el === document.documentElement || el === document.body) {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    } else {
-      el.scrollTop = 0;
+    // Update route history after checking previous path (children already read
+    // the previous path synchronously during render before this effect runs).
+    recordRouteChange(location.pathname);
+
+    if (shouldPreserve || location.hash) return;
+
+    if (selector) {
+      const el = document.querySelector(selector);
+      if (el) el.scrollTop = 0;
+      return;
     }
 
-    // extra attempt after paint (safe-guard for transitions)
-    requestAnimationFrame(() => {
-      if (el) el.scrollTop = 0;
-    });
-  }, [location.pathname, location.search, location.hash, selector]);
+    const scroller = getScroller();
+    if (!scroller) return;
+    scrollToY(0, "auto");
+  }, [location.pathname, location.search, location.hash, navigationType, selector]);
 
   return null;
 }

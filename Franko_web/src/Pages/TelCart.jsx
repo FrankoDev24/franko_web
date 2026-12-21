@@ -29,8 +29,11 @@ const TelCartInner = () => {
     <>
       <Helmet>
         <title>Shopping Cart | Franko Trading</title>
+        <meta name="robots" content="noindex" />
       </Helmet>
-      <CartView telecel onOpenSidebar={openSidebar} />
+      <main>
+        <CartView telecel onOpenSidebar={openSidebar} />
+      </main>
     </>
   );
 };

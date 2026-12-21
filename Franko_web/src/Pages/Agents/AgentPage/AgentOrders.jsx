@@ -1242,7 +1242,7 @@ const styles = `
     display: none; align-items: center; justify-content: center;
     width: 40px; height: 40px; background: var(--oh-surface);
     border: 1px solid var(--oh-border); border-radius: var(--oh-radius);
-    color: var(--oh-mid); cursor: pointer; transition: all var(--oh-transition);
+    color: var(--oh-mid); cursor: pointer; transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition);
     font-size: 20px; margin-left: auto;
   }
   .oh-refresh-btn:hover { background: var(--oh-green-lighter); border-color: var(--oh-green-accent); color: var(--oh-green); }
@@ -1253,7 +1253,7 @@ const styles = `
     padding: 10px 18px; background: var(--oh-green); color: #fff;
     border: none; border-radius: var(--oh-radius);
     font-size: 13px; font-weight: 600; cursor: pointer;
-    margin-left: auto; transition: all var(--oh-transition);
+    margin-left: auto; transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition);
     box-shadow: var(--oh-shadow-xs);
   }
   .oh-mobile-filter-btn:hover { background: var(--oh-green-mid); }
@@ -1285,7 +1285,7 @@ const styles = `
     color: var(--oh-mid);
     font-size: 12.5px; font-weight: 600;
     cursor: pointer;
-    transition: all var(--oh-transition);
+    transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition);
     font-family: var(--oh-font);
     white-space: nowrap;
   }
@@ -1329,7 +1329,7 @@ const styles = `
     display: flex; align-items: center; justify-content: space-between;
     padding: 18px 20px; background: var(--oh-surface);
     border: 1px solid var(--oh-border); border-radius: var(--oh-radius-lg);
-    border-left: 3px solid var(--stat-color); transition: all var(--oh-transition);
+    border-left: 3px solid var(--stat-color); transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition);
     box-shadow: var(--oh-shadow-xs);
   }
   .oh-stat-card:hover { box-shadow: var(--oh-shadow-md); transform: translateY(-2px); }
@@ -1391,7 +1391,7 @@ const styles = `
   .oh-mono-id {
     font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
     font-size: 13px; font-weight: 600; color: var(--oh-dark);
-    background: #f4f5f7; padding: 4px 10px; border-radius: 6px;
+    background: #f4f5f7; padding: 4px 10px; border-radius: 4px;
     border: 1px solid #e5e7eb; display: inline-block;
   }
 
@@ -1418,8 +1418,8 @@ const styles = `
   .oh-view-icon-btn {
     display: flex; align-items: center; justify-content: center;
     width: 36px; height: 36px; background: #f9fafb;
-    border: 1px solid #e5e7eb; border-radius: 8px;
-    color: #888; cursor: pointer; transition: all var(--oh-transition);
+    border: 1px solid #e5e7eb; border-radius: 4px;
+    color: #888; cursor: pointer; transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition);
     font-size: 18px; line-height: 1;
   }
   .oh-view-icon-btn:hover { background: var(--oh-green-lighter); border-color: var(--oh-green-accent); color: var(--oh-green); }
@@ -1447,7 +1447,7 @@ const styles = `
   .oh-mobile-card {
     border: 1px solid var(--oh-border); border-radius: var(--oh-radius-lg);
     padding: 16px 18px; margin-bottom: 10px; cursor: pointer;
-    transition: all var(--oh-transition); background: var(--oh-surface);
+    transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition); background: var(--oh-surface);
     box-shadow: var(--oh-shadow-xs);
   }
   .oh-mobile-card:hover { border-color: #d1d5db; box-shadow: var(--oh-shadow-md); transform: translateY(-2px); }
@@ -1476,7 +1476,7 @@ const styles = `
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 12px 36px; border-radius: var(--oh-radius);
     font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: all var(--oh-transition); font-family: var(--oh-font);
+    transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition); font-family: var(--oh-font);
     border: none; background: var(--oh-green); color: #fff; box-shadow: var(--oh-shadow-sm);
   }
   .oh-btn-primary:hover { background: var(--oh-green-mid); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(20, 83, 45, 0.2); }
@@ -1485,7 +1485,7 @@ const styles = `
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 12px 36px; border-radius: var(--oh-radius);
     font-size: 14px; font-weight: 600; cursor: pointer;
-    transition: all var(--oh-transition); font-family: var(--oh-font);
+    transition: color var(--oh-transition), background-color var(--oh-transition), border-color var(--oh-transition), box-shadow var(--oh-transition), opacity var(--oh-transition), transform var(--oh-transition); font-family: var(--oh-font);
     border: 1px solid var(--oh-border); background: var(--oh-surface); color: var(--oh-mid);
   }
   .oh-btn-secondary:hover { background: var(--oh-bg); border-color: #ccc; color: var(--oh-dark); }

@@ -24,6 +24,16 @@ export default defineConfig(({ command }) => ({
         ]
       : []),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-redux": ["@reduxjs/toolkit", "react-redux", "redux-persist"],
+        },
+      },
+    },
+  },
   server: {
     allowedHosts: true,
     proxy: {

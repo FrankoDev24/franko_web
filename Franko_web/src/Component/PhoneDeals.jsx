@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -196,7 +197,7 @@ const PhoneDeals = () => {
   // ==================== HELPERS ====================
 
   const getValidImageUrl = (imagePath) => {
-    if (!imagePath) return "https://via.placeholder.com/150";
+    if (!imagePath) return PRODUCT_PLACEHOLDER;
     return imagePath.includes("\\")
       ? `https://testing.frankotrading.com/Media/Products_Images/${imagePath.split("\\").pop()}`
       : imagePath;
@@ -303,7 +304,7 @@ const PhoneDeals = () => {
           font-weight: 600;
           color: var(--pd-green);
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           white-space: nowrap;
           flex-shrink: 0;
           cursor: pointer;
@@ -325,7 +326,7 @@ const PhoneDeals = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
 
         .pd-see-more:hover .pd-see-more-arrow {
@@ -345,7 +346,7 @@ const PhoneDeals = () => {
           border-radius: var(--pd-radius);
           overflow: hidden;
           background: #fff;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           cursor: pointer;
           flex-shrink: 0;
         }
@@ -410,7 +411,7 @@ const PhoneDeals = () => {
           background: #fff;
           border: none;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
@@ -439,11 +440,11 @@ const PhoneDeals = () => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          min-height: 35px;
+          min-height: 40.5px;
         }
 
         .pd-card-price {
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 900;
           color: var(--pd-red);
           margin-top: 2px;
@@ -502,7 +503,7 @@ const PhoneDeals = () => {
           border: 1px solid var(--pd-border);
           box-shadow: 0 2px 10px rgba(0,0,0,0.08);
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
 
         .pd-scroll-btn:hover {
@@ -549,7 +550,7 @@ const PhoneDeals = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           border: 2px solid transparent;
         }
 
@@ -712,8 +713,8 @@ const PhoneDeals = () => {
                       <img
                         src={getValidImageUrl(productImage)}
                         alt={productName}
-                        loading={sortedProducts.indexOf(product) < 4 ? "eager" : "lazy"}
-                        fetchPriority={sortedProducts.indexOf(product) === 0 ? "high" : "auto"}
+                        loading="lazy"
+                        fetchPriority="auto"
                         decoding="async"
                         width={300}
                         height={300}

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Helmet } from "react-helmet";
 import { XCircle, AlertTriangle, ShoppingCart, RefreshCw, HelpCircle, ArrowLeft } from "lucide-react";
 
 function Cancellation() {
@@ -45,7 +46,7 @@ function Cancellation() {
           --cn-red: #BF1E30;
           --cn-red-dark: #8F1624;
           --cn-radius: 4px;
-          --cn-radius-lg: 8px;
+          --cn-radius-lg: 4px;
         }
 
         .cn-root, .cn-root * {
@@ -116,7 +117,7 @@ function Cancellation() {
           overflow: hidden;
           opacity: 0;
           transform: translateY(12px);
-          transition: all 0.5s ease;
+          transition: color 0.5s ease, background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease, transform 0.5s ease;
         }
 
         .cn-card-visible {
@@ -200,7 +201,7 @@ function Cancellation() {
         .cn-btn {
           width: 100%; padding: 14px 20px; border: none;
           border-radius: var(--cn-radius); font-size: 14px;
-          font-weight: 700; cursor: pointer; transition: all 0.15s;
+          font-weight: 700; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           font-family: var(--cn-font); display: flex;
           align-items: center; justify-content: center; gap: 8px;
         }
@@ -275,7 +276,11 @@ function Cancellation() {
         }
       `}</style>
 
-      <div className="cn-root">
+      <Helmet>
+        <title>Order Cancelled | Franko Trading</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <main className="cn-root">
         <div className="cn-container">
           {/* Page Header */}
           <div className="cn-page-header">
@@ -358,7 +363,7 @@ function Cancellation() {
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

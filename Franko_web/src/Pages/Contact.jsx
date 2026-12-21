@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Helmet } from "react-helmet";
 import {
   Mail,
   Phone,
@@ -261,7 +262,7 @@ export default function ContactUsPage() {
         /* ========== CARDS ========== */
         .cu-card {
           background: #fff;
-          border-radius: 12px;
+          border-radius: 4px;
           border: 1px solid #e5e7eb;
           overflow: hidden;
           transition: box-shadow 0.2s, transform 0.2s;
@@ -284,7 +285,7 @@ export default function ContactUsPage() {
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 10px;
+          border-radius: 4px;
           flex-shrink: 0;
         }
 
@@ -312,10 +313,10 @@ export default function ContactUsPage() {
           align-items: flex-start;
           gap: 12px;
           padding: 10px 12px;
-          border-radius: 8px;
+          border-radius: 4px;
           background: #F8FAF9;
           border: 1px solid #f0f0f0;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
         .cu-detail-item:hover {
           background: #EFFEF7;
@@ -328,7 +329,7 @@ export default function ContactUsPage() {
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
+          border-radius: 4px;
           flex-shrink: 0;
         }
 
@@ -371,11 +372,11 @@ export default function ContactUsPage() {
           background: #007A41;
           color: #fff;
           border: none;
-          border-radius: 8px;
+          border-radius: 4px;
           font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           letter-spacing: 0.01em;
         }
         .cu-wa-btn:hover {
@@ -405,12 +406,12 @@ export default function ContactUsPage() {
           justify-content: center;
           gap: 8px;
           padding: 11px 14px;
-          border-radius: 8px;
+          border-radius: 4px;
           color: #fff;
           text-decoration: none;
           font-size: 13px;
           font-weight: 600;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           border: none;
           cursor: pointer;
         }
@@ -460,13 +461,13 @@ export default function ContactUsPage() {
           width: 100%;
           padding: 11px 14px 11px 38px;
           border: 1.5px solid #e5e7eb;
-          border-radius: 8px;
+          border-radius: 4px;
           font-size: 13.5px;
           font-weight: 500;
           color: #1f2937;
           background: #fff;
           outline: none;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           font-family: inherit !important;
         }
         .cu-input::placeholder {
@@ -493,11 +494,11 @@ export default function ContactUsPage() {
           background: #007A41;
           color: #fff;
           border: none;
-          border-radius: 8px;
+          border-radius: 4px;
           font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           letter-spacing: 0.01em;
           margin-top: 4px;
         }
@@ -515,7 +516,7 @@ export default function ContactUsPage() {
           padding: 12px;
           background: #EFFEF7;
           border: 1px solid #B8FADC;
-          border-radius: 8px;
+          border-radius: 4px;
           color: #007A41;
           font-size: 13px;
           font-weight: 600;
@@ -534,7 +535,7 @@ export default function ContactUsPage() {
 
         .cu-map-card {
           background: #fff;
-          border-radius: 12px;
+          border-radius: 4px;
           border: 1px solid #e5e7eb;
           overflow: hidden;
           transition: box-shadow 0.2s;
@@ -568,7 +569,11 @@ export default function ContactUsPage() {
         }
       `}</style>
 
-      <div className="cu-root">
+      <Helmet>
+        <title>Contact Us | Franko Trading</title>
+        <meta name="description" content="Contact Franko Trading Limited for sales inquiries, customer support, and store directions across Ghana." />
+      </Helmet>
+      <main className="cu-root">
         {/* Hero */}
         <div className="cu-hero">
           <div className="cu-hero-overlay" />
@@ -862,7 +867,7 @@ export default function ContactUsPage() {
             />
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

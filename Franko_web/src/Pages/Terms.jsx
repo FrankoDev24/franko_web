@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { Helmet } from "react-helmet";
 import {
   Shield,
   Package,
@@ -12,7 +13,7 @@ import {
   ArrowRight,
   Mail,
 } from "lucide-react";
-import logo from "../assets/frankoIcon.png";
+import logo from "../assets/frankoIcon.webp";
 import { useNavigate } from "react-router-dom";
 
 function Terms() {
@@ -196,7 +197,7 @@ function Terms() {
         /* ========== CARD ========== */
         .tm-card {
           background: #fff;
-          border-radius: 12px;
+          border-radius: 4px;
           border: 1px solid #e5e7eb;
           overflow: hidden;
           transition: box-shadow 0.2s;
@@ -218,7 +219,7 @@ function Terms() {
           padding: 16px 18px;
           background: #EFFEF7;
           border: 1px solid #B8FADC;
-          border-radius: 10px;
+          border-radius: 4px;
           margin-bottom: 28px;
         }
 
@@ -231,7 +232,7 @@ function Terms() {
         }
 
         .tm-notice-text {
-          font-size: 13.5px;
+          font-size: 14px;
           font-weight: 500;
           color: #374151;
           line-height: 1.6;
@@ -266,7 +267,7 @@ function Terms() {
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
+          border-radius: 4px;
           flex-shrink: 0;
         }
 
@@ -284,7 +285,7 @@ function Terms() {
 
         /* ========== POLICY BLOCK ========== */
         .tm-policy-block {
-          border-radius: 10px;
+          border-radius: 4px;
           border: 1px solid #e5e7eb;
           overflow: hidden;
           margin-bottom: 16px;
@@ -358,7 +359,7 @@ function Terms() {
           margin: 0;
         }
         @media (min-width: 768px) {
-          .tm-rule-text { font-size: 13.5px; }
+          .tm-rule-text { font-size: 14px; }
         }
 
         /* ========== DIVIDER ========== */
@@ -372,7 +373,7 @@ function Terms() {
         .tm-cta {
           background: #F8FAF9;
           border: 1px solid #e5e7eb;
-          border-radius: 10px;
+          border-radius: 4px;
           padding: 24px 20px;
           text-align: center;
           margin-top: 28px;
@@ -401,11 +402,11 @@ function Terms() {
           background: #007A41;
           color: #fff;
           border: none;
-          border-radius: 8px;
-          font-size: 13.5px;
+          border-radius: 4px;
+          font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           letter-spacing: 0.01em;
         }
         .tm-cta-btn:hover {
@@ -441,7 +442,11 @@ function Terms() {
         }
       `}</style>
 
-      <div className="tm-root">
+      <Helmet>
+        <title>Terms & Return Policy | Franko Trading</title>
+        <meta name="description" content="Read Franko Trading Limited's terms of service, warranty terms, and return policy." />
+      </Helmet>
+      <main className="tm-root">
         {/* Hero */}
         <div className="tm-hero">
           <div className="tm-hero-overlay" />
@@ -450,7 +455,7 @@ function Terms() {
               <FileText style={{ width: 12, height: 12 }} />
               Terms & Policies
             </div>
-            <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="tm-hero-logo" />
+            <img loading="lazy" decoding="async" width={220} height={153} src={logo} alt="Franko Trading" className="tm-hero-logo" />
             <h1 className="tm-hero-title">Franko Trading Limited</h1>
             <p className="tm-hero-desc">
               Your trusted partner in electronics. Review our terms and policies
@@ -671,7 +676,7 @@ function Terms() {
             Last updated: {new Date().toLocaleDateString()}
           </p>
         </div>
-      </div>
+      </main>
     </>
   );
 }

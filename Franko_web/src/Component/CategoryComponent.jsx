@@ -2,26 +2,26 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 
-import phone from "../assets/phone.jpg";
-import laptop from "../assets/lap.jpg";
-import fridge from "../assets/fridge.jpg";
-import tv from "../assets/tv.jpg";
-import speaker from "../assets/speaker.jpg";
-import blender from "../assets/blender.jpg";
-import ac from "../assets/ac.jpg";
-import accessories from "../assets/acce.png";
-import machine from "../assets/machine.jpg";
+import phone from "../assets/phone.webp";
+import laptop from "../assets/lap.webp";
+import fridge from "../assets/fridge.webp";
+import tv from "../assets/tv.webp";
+import speaker from "../assets/speaker.webp";
+import blender from "../assets/blender.webp";
+import ac from "../assets/ac.webp";
+import accessories from "../assets/acce.webp";
+import machine from "../assets/machine.webp";
 
 const categories = [
-  { name: "Phones", img: phone, route: "/phones" },
-  { name: "Laptops", img: laptop, route: "/computers" },
-  { name: "Refrigerator", img: fridge, route: "/refrigerator" },
-  { name: "Television", img: tv, route: "/television" },
-  { name: "Speakers", img: speaker, route: "/speakers" },
-  { name: "Appliances", img: blender, route: "/appliances" },
-  { name: "Air-conditioners", img: ac, route: "/air-condition" },
-  { name: "Accessories", img: accessories, route: "/accessories" },
-  { name: "Washing Machine", img: machine, route: "/washing-machine" },
+  { name: "Phones", img: phone, route: "/phones", w: 160, h: 160 },
+  { name: "Laptops", img: laptop, route: "/computers", w: 160, h: 160 },
+  { name: "Refrigerator", img: fridge, route: "/refrigerator", w: 160, h: 160 },
+  { name: "Television", img: tv, route: "/television", w: 160, h: 95 },
+  { name: "Speakers", img: speaker, route: "/speakers", w: 160, h: 138 },
+  { name: "Appliances", img: blender, route: "/appliances", w: 160, h: 160 },
+  { name: "Air-conditioners", img: ac, route: "/air-condition", w: 160, h: 160 },
+  { name: "Accessories", img: accessories, route: "/accessories", w: 160, h: 160 },
+  { name: "Washing Machine", img: machine, route: "/washing-machine", w: 160, h: 160 },
 ];
 
 const CategoryComponent = () => {
@@ -150,7 +150,7 @@ const CategoryComponent = () => {
           justify-content: center;
           border-radius: 50%;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
@@ -171,10 +171,12 @@ const CategoryComponent = () => {
 
         .category-card {
           cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           padding: 1px 4px;
           border-radius: 12px;
           position: relative;
+          background: transparent;
+          border: none;
         }
 
         .category-card::before {
@@ -202,7 +204,7 @@ const CategoryComponent = () => {
           margin: 0 auto 10px;
           position: relative;
           box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-          transition: all 0.3s ease;
+          transition: border-color 0.3s ease, box-shadow 0.3s ease;
           border: 2px solid #f3f4f6;
         }
 
@@ -277,16 +279,25 @@ const CategoryComponent = () => {
               className="category-scroll flex gap-2 md:gap-8 lg:gap-10 overflow-x-auto md:px-4 lg:px-10"
             >
               {categories.map((cat, idx) => (
-                <div
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => handleCategoryClick(cat)}
                   className="category-card flex-shrink-0 w-[100px] md:w-[120px] lg:w-[140px]"
                 >
                   <div className="category-icon-wrapper">
-                    <img src={cat.img} alt={cat.name} className="category-icon" loading="lazy" />
+                    <img
+                      src={cat.img}
+                      alt={cat.name}
+                      width={cat.w}
+                      height={cat.h}
+                      className="category-icon"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <p className="category-name">{cat.name}</p>
-                </div>
+                </button>
               ))}
             </div>
 

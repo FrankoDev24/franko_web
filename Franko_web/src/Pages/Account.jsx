@@ -1,6 +1,7 @@
 import { appStorage as localStorage } from "../utils/secureLocalStorageInit";
 import { getProductUrl } from "../utils/productSlug";
 import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet";
 import { message } from "antd";
 import {
   UserIcon,
@@ -220,12 +221,13 @@ const Account = () => {
     return (
       <>
         <style>{accountStyles}</style>
-        <div className="ac-root">
+        <Helmet><title>My Account | Franko Trading</title><meta name="robots" content="noindex" /></Helmet>
+        <main className="ac-root">
           <div className="ac-loading">
             <div className="ac-spinner" />
             <p className="ac-loading-text"></p>
           </div>
-        </div>
+        </main>
       </>
     );
   }
@@ -235,7 +237,8 @@ const Account = () => {
     return (
       <>
         <style>{accountStyles}</style>
-        <div className="ac-root">
+        <Helmet><title>My Account | Franko Trading</title><meta name="robots" content="noindex" /></Helmet>
+        <main className="ac-root">
           <div className="ac-container">
             <div className="ac-page-header">
               <div className="ac-page-header-accent" />
@@ -262,7 +265,7 @@ const Account = () => {
             </div>
           </div>
           <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
-        </div>
+        </main>
       </>
     );
   }
@@ -311,7 +314,8 @@ const Account = () => {
     <>
       <style>{accountStyles}</style>
 
-      <div className="ac-root">
+      <Helmet><title>My Account | Franko Trading</title><meta name="robots" content="noindex" /></Helmet>
+      <main className="ac-root">
         <div className="ac-container">
           {/* Page Header */}
           <div className="ac-page-header">
@@ -452,6 +456,10 @@ const Account = () => {
                             <img
                               src={imgUrl}
                               alt={item.productName}
+                              loading="lazy"
+                              decoding="async"
+                              width={64}
+                              height={64}
                               className="ac-wishlist-img"
                               onError={(e) => { e.target.style.display = "none"; }}
                             />
@@ -546,7 +554,7 @@ const Account = () => {
             </div>
           )}
         </div>
-      </div>
+      </main>
 
       {/* ══════ LOGOUT DIALOG ══════ */}
       <ConfirmDialog
@@ -660,7 +668,7 @@ const accountStyles = `
   .ac-profile-card {
     background: #fff;
     border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 20px;
     margin-bottom: 20px;
   }
@@ -718,15 +726,15 @@ const accountStyles = `
     padding: 12px 14px;
     background: #f7f7f7;
     border: 1px solid #f0f0f0;
-    border-radius: 6px;
-    transition: all 0.15s;
+    border-radius: 4px;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
   }
   .ac-stat:hover {
     border-color: #d1d5db;
     background: #fafafa;
   }
   .ac-stat-icon {
-    width: 36px; height: 36px; border-radius: 8px;
+    width: 36px; height: 36px; border-radius: 4px;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; color: #fff;
   }
@@ -748,7 +756,7 @@ const accountStyles = `
     padding: 4px;
     background: #f7f7f7;
     border: 1px solid #e0e0e0;
-    border-radius: 6px;
+    border-radius: 4px;
     margin-bottom: 20px;
   }
   .ac-tab {
@@ -758,7 +766,7 @@ const accountStyles = `
     border: none; border-radius: 4px;
     font-size: 13px; font-weight: 700;
     color: #888; background: transparent;
-    cursor: pointer; transition: all 0.15s;
+    cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-tab:hover { color: #555; background: rgba(255,255,255,0.6); }
@@ -772,7 +780,7 @@ const accountStyles = `
   .ac-section {
     background: #fff;
     border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
   }
   .ac-section-header {
@@ -818,7 +826,7 @@ const accountStyles = `
     .ac-field-card:last-child { border-bottom: none; }
   }
   .ac-field-icon-wrap {
-    width: 36px; height: 36px; border-radius: 8px;
+    width: 36px; height: 36px; border-radius: 4px;
     background: #EFFEF7; display: flex;
     align-items: center; justify-content: center;
     flex-shrink: 0;
@@ -849,7 +857,7 @@ const accountStyles = `
   .ac-wishlist-item:hover { background: #fafafa; }
 
   .ac-wishlist-img-wrap {
-    width: 52px; height: 52px; border-radius: 6px;
+    width: 52px; height: 52px; border-radius: 4px;
     border: 1px solid #f0f0f0; background: #fafafa;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden; flex-shrink: 0;
@@ -895,7 +903,7 @@ const accountStyles = `
     padding: 10px 24px; background: #fff; color: #006738;
     border: 1px solid #006738; border-radius: 4px;
     font-size: 13px; font-weight: 700; cursor: pointer;
-    transition: all 0.15s;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-btn-outline:hover {
@@ -918,7 +926,7 @@ const accountStyles = `
   .ac-action-item-danger:hover { background: #FEF2F3; }
 
   .ac-action-icon {
-    width: 40px; height: 40px; border-radius: 10px;
+    width: 40px; height: 40px; border-radius: 4px;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; color: #fff;
   }
@@ -945,11 +953,11 @@ const accountStyles = `
     margin: 20px;
     padding: 16px 18px;
     background: linear-gradient(135deg, #006738, #007A41);
-    border-radius: 8px;
+    border-radius: 4px;
     color: #fff;
   }
   .ac-help-icon {
-    width: 40px; height: 40px; border-radius: 10px;
+    width: 40px; height: 40px; border-radius: 4px;
     background: rgba(255,255,255,0.15);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
@@ -966,7 +974,7 @@ const accountStyles = `
     padding: 8px 16px; background: #fff; color: #006738;
     border: none; border-radius: 4px;
     font-size: 12px; font-weight: 700; cursor: pointer;
-    transition: all 0.15s; flex-shrink: 0;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; flex-shrink: 0;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-help-btn:hover { background: #EFFEF7; }
@@ -984,7 +992,7 @@ const accountStyles = `
   }
   .ac-dialog-card {
     position: relative; background: #fff;
-    border-radius: 12px; width: 100%;
+    border-radius: 4px; width: 100%;
     max-width: 400px; overflow: hidden;
     box-shadow: 0 20px 60px rgba(0,0,0,0.2);
     animation: ac-dialog-pop 0.2s ease-out;
@@ -1033,9 +1041,9 @@ const accountStyles = `
   }
   .ac-dialog-btn-confirm {
     width: 100%; padding: 13px; color: #fff;
-    border: none; border-radius: 6px;
+    border: none; border-radius: 4px;
     font-size: 14px; font-weight: 700;
-    cursor: pointer; transition: all 0.15s;
+    cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
@@ -1044,8 +1052,8 @@ const accountStyles = `
   .ac-dialog-btn-cancel {
     width: 100%; padding: 12px; background: #fff;
     color: #555; border: 1px solid #e0e0e0;
-    border-radius: 6px; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s;
+    border-radius: 4px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
   }
   .ac-dialog-btn-cancel:hover { background: #f7f7f7; border-color: #ccc; }

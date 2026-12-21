@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -79,7 +80,7 @@ const getPhase = (now) =>
   now < PROMO_START ? "before" : now < PROMO_END ? "live" : "ended";
 
 const getImageUrl = (imagePath) => {
-  if (!imagePath) return "https://via.placeholder.com/300x300?text=Product";
+  if (!imagePath) return PRODUCT_PLACEHOLDER;
   if (imagePath.includes("\\")) {
     return `https://testing.frankotrading.com/Media/Products_Images/${imagePath
       .split("\\")
@@ -291,7 +292,7 @@ const SpeedShoppingPage = () => {
           align-items: center;
           gap: 9px;
           padding: 12px 15px;
-          border-radius: 7px;
+          border-radius: 4px;
           color: #fff;
           font-size: 13px;
           font-weight: 600;
@@ -392,7 +393,7 @@ const SpeedShoppingPage = () => {
           flex: 0 0 auto;
           padding: clamp(14px, 3vw, 20px);
           border: 1px solid rgba(255, 255, 255, 0.14);
-          border-radius: 14px;
+          border-radius: 4px;
           background: rgba(255, 255, 255, 0.06);
           backdrop-filter: blur(6px);
         }
@@ -446,7 +447,7 @@ const SpeedShoppingPage = () => {
           flex-direction: column;
           align-items: center;
           padding: clamp(6px, 1.6vw, 9px) 4px;
-          border-radius: 9px;
+          border-radius: 4px;
           background: #fff;
           color: var(--shp-purple-dark);
         }
@@ -529,7 +530,7 @@ const SpeedShoppingPage = () => {
           flex-direction: column;
           overflow: hidden;
           border: 1px solid var(--shp-border);
-          border-radius: 10px;
+          border-radius: 4px;
           background: var(--shp-white);
           cursor: pointer;
           transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -609,21 +610,21 @@ const SpeedShoppingPage = () => {
         }
 
         .shp-card-name {
-          min-height: 2.6em;
+          min-height: 40.5px;
           overflow: hidden;
           display: -webkit-box;
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 2;
           color: var(--shp-text);
-          font-size: clamp(11.5px, 2.8vw, 14px);
+          font-size: 15px;
           font-weight: 600;
-          line-height: 1.3;
+          line-height: 1.35;
         }
 
         .shp-card-price {
           margin-top: 6px;
           color: var(--shp-pink);
-          font-size: clamp(12px, 3vw, 14px);
+          font-size: 15px;
           font-weight: 900;
         }
 
@@ -682,7 +683,7 @@ const SpeedShoppingPage = () => {
         .shp-skeleton {
           overflow: hidden;
           border: 1px solid var(--shp-border);
-          border-radius: 10px;
+          border-radius: 4px;
           background: #fff;
         }
 
@@ -864,6 +865,13 @@ const SpeedShoppingPage = () => {
                           src={getImageUrl(productImage)}
                           alt={productName || "Product"}
                           loading="lazy"
+                          decoding="async"
+                          width={300}
+                          height={300}
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = PRODUCT_PLACEHOLDER;
+                          }}
                         />
 
                         <div

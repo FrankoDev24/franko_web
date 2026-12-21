@@ -6,6 +6,8 @@ import { Empty } from 'antd';
 import { Helmet } from 'react-helmet';
 import ProductDetailModal from '../Component/ProductDetailModal';
 import useAddToCart from '../Component/Cart';
+import { getScroller } from '../utils/scrollTo';
+import { PRODUCT_PLACEHOLDER } from '../utils/imagePlaceholder';
 import {
   HeartIcon as OutlineHeartIcon,
   HeartIcon as SolidHeartIcon,
@@ -99,10 +101,6 @@ const ProductsPage = () => {
   }, []);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
     setLoadingMore(true);
     dispatch(fetchPaginatedProducts({ pageNumber: currentPage, pageSize: itemsPerPage })).then((response) => {
       if (response.meta?.requestStatus === "fulfilled" && Array.isArray(response.payload)) {
@@ -145,13 +143,18 @@ const ProductsPage = () => {
   useEffect(() => {
     if (loadingMore || !hasMore) return;
 
+    const scroller = getScroller();
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !loadingMore && hasMore) {
           setCurrentPage((prev) => prev + 1);
         }
       },
-      { root: null, rootMargin: '100px', threshold: 0.1 }
+      {
+        root: scroller && scroller !== window ? scroller : null,
+        rootMargin: '200px 0px',
+        threshold: 0.1,
+      }
     );
 
     if (observerRef.current) observer.observe(observerRef.current);
@@ -170,7 +173,7 @@ const ProductsPage = () => {
   };
 
   const getValidImageUrl = (imagePath) => {
-    if (!imagePath) return "https://via.placeholder.com/150";
+    if (!imagePath) return PRODUCT_PLACEHOLDER;
     return imagePath.includes("\\")
       ? `https://testing.frankotrading.com/Media/Products_Images/${imagePath.split("\\").pop()}`
       : imagePath;
@@ -288,7 +291,7 @@ const ProductsPage = () => {
         }
 
         @media (min-width: 768px) {
-          .pp-title { font-size: 22px; }
+          .pp-title { font-size: 20px; }
         }
 
         .pp-header-line {
@@ -376,7 +379,7 @@ const ProductsPage = () => {
           border-radius: var(--pp-radius);
           overflow: hidden;
           background: #fff;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           cursor: pointer;
         }
 
@@ -435,7 +438,7 @@ const ProductsPage = () => {
           background: #fff;
           border: none;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
@@ -464,7 +467,7 @@ const ProductsPage = () => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          min-height: 35px;
+          min-height: 40.5px;
         }
 
         .pp-card-price {
@@ -485,10 +488,10 @@ const ProductsPage = () => {
         .pp-card-badge {
           position: absolute;
           top: 8px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 700;
           padding: 3px 8px;
-          border-radius: 100px;
+          border-radius: 4px;
           z-index: 3;
           letter-spacing: 0.04em;
           text-transform: uppercase;
@@ -580,7 +583,7 @@ const ProductsPage = () => {
         }
       `}</style>
 
-      <div className="pp-root pp-page">
+      <main className="pp-root pp-page">
         <Helmet>
           <title>Shop Phones & Gadgets | Best Prices at Franko Trading</title>
           <meta name="description" content="Explore the latest smartphones, laptops, and accessories at unbeatable prices. Shop online at Franko Trading today!" />
@@ -619,7 +622,7 @@ const ProductsPage = () => {
             </div>
           ) : filteredProducts.length > 0 ? (
             <div className="pp-grid">
-              {filteredProducts.map((product) => {
+              {filteredProducts.map((product, index) => {
                 const {
                   productID,
                   productName,
@@ -653,14 +656,14 @@ const ProductsPage = () => {
                         <img
                           src={getValidImageUrl(productImage)}
                           alt={productName}
-                          loading={(filteredProducts.indexOf(product) < 4) ? "eager" : "lazy"}
-                          fetchPriority={(filteredProducts.indexOf(product) === 0) ? "high" : "auto"}
+                          loading={index < 2 ? "eager" : "lazy"}
+                          fetchPriority="auto"
                           decoding="async"
                           width={300}
                           height={300}
                           onError={(e) => {
                             e.target.onerror = null;
-                            e.target.src = "https://via.placeholder.com/150";
+                            e.target.src = PRODUCT_PLACEHOLDER;
                           }}
                         />
                       </div>
@@ -757,7 +760,7 @@ const ProductsPage = () => {
             onClose={closeModal}
           />
         )}
-      </div>
+      </main>
     </>
   );
 };

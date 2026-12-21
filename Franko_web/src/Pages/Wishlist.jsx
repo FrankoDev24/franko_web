@@ -1,5 +1,7 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import React, { useState , useEffect} from "react";
+import { Helmet } from "react-helmet";
 import { useNavigate } from "react-router-dom";
 import { Heart, ShoppingBag, X, Plus, Star, Filter } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
@@ -17,7 +19,7 @@ const Wishlist = () => {
   const getImageUrl = (path) =>
     path?.includes("\\")
       ? `https://testing.frankotrading.com/Media/Products_Images/${path.split("\\").pop()}`
-      : path || "https://via.placeholder.com/400x400?text=No+Image";
+      : path || PRODUCT_PLACEHOLDER;
 
   const handleCardClick = (product) => {
     navigate(getProductUrl(product));
@@ -44,7 +46,11 @@ const Wishlist = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+    <main className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+      <Helmet>
+        <title>My Wishlist | Franko Trading</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
       {/* Enhanced Header */}
       <div className="relative bg-gradient-to-r from-red-500 via-pink-500 to-red-600 overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
@@ -92,7 +98,7 @@ const Wishlist = () => {
 
             <button
               onClick={() => navigate('/products')}
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-500 to-pink-500 text-white px-8 py-3 rounded-full font-semibold hover:from-red-600 hover:to-pink-600 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="inline-flex items-center gap-2 bg-[#006738] hover:bg-[#007A41] text-white px-8 py-3 min-h-[44px] rounded text-[14px] font-bold transition shadow-sm"
             >
               <Plus className="w-5 h-5" />
               Start Shopping
@@ -101,9 +107,9 @@ const Wishlist = () => {
         ) : (
           <>
             {/* Controls Bar */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 p-6 bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 p-6 bg-white rounded shadow-sm border border-[#e5e7eb]">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-50 rounded-lg">
+                <div className="p-2 bg-[#FEF2F3] rounded">
                   <Heart className="w-5 h-5 text-red-500 fill-current" />
                 </div>
                 <div>
@@ -119,7 +125,7 @@ const Wishlist = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                  className="bg-white border border-[#e5e7eb] rounded px-4 py-2 text-[14px] focus:outline-none focus:border-[#006738]"
                 >
                   <option value="newest">Newest First</option>
                   <option value="name">Name A-Z</option>
@@ -135,13 +141,16 @@ const Wishlist = () => {
                 <div
                   key={item.productID || index}
                   onClick={() => handleCardClick(item)}
-                  className="group cursor-pointer bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-red-200 relative transform hover:-translate-y-1"
+                  className="group cursor-pointer bg-white rounded hover:shadow-sm transition overflow-hidden border border-[#e5e7eb] hover:border-[#006738] relative"
                 >
                   {/* Enhanced Image Container */}
                   <div className="relative overflow-hidden aspect-square bg-gradient-to-br from-gray-50 to-gray-100">
                     <img
                       src={getImageUrl(item.productImage)}
                       alt={item.productName}
+                      width={300}
+                      height={300}
+                      decoding="async"
                       className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-500"
                       loading="lazy"
                     />
@@ -159,20 +168,20 @@ const Wishlist = () => {
                     </button>
 
                     {/* Wishlist Badge */}
-                    <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-lg">
+                    <div className="absolute top-4 left-4 bg-[#BF1E30] text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase flex items-center gap-1">
                       <Heart className="w-3 h-3 fill-current" />
                       Saved
                     </div>
                   </div>
 
                   {/* Enhanced Info Section */}
-                  <div className="p-6 space-y-3">
-                    <h3 className="text-gray-800 text-sm font-medium leading-tight line-clamp-2 group-hover:text-red-600 transition-colors duration-200 min-h-[2.5rem]">
+                  <div className="p-3 space-y-2 text-center">
+                    <h3 className="text-[#1a1a1a] text-[15px] font-semibold leading-[1.35] line-clamp-2 group-hover:text-[#006738] transition-colors duration-200 min-h-[40.5px] text-center">
                       {item.productName}
                     </h3>
 
-                    <div className="flex items-center justify-between">
-                      <div className="text-lg font-bold text-red-500">
+                    <div className="flex flex-col items-center justify-center gap-1">
+                      <div className="text-[15px] font-black text-[#BF1E30]">
                         GH₵ {parseFloat(item.price).toFixed(2)}
                       </div>
 
@@ -183,7 +192,7 @@ const Wishlist = () => {
                     </div>
 
                     {/* Action Button */}
-                    <button className="w-full bg-gradient-to-r from-red-500 to-pink-500 text-white py-2.5 rounded-xl font-semibold text-sm hover:from-red-600 hover:to-pink-600 transform hover:scale-105 transition-all duration-200 shadow-md hover:shadow-lg opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                    <button className="w-full min-h-[38px] bg-[#006738] text-white py-2 rounded font-bold text-[13px] hover:bg-[#007A41] transition">
                       View Details
                     </button>
                   </div>
@@ -193,7 +202,7 @@ const Wishlist = () => {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

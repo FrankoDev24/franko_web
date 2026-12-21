@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { FaTiktok, FaWhatsapp, FaFacebookF, FaXTwitter } from "react-icons/fa6";
 import { Phone, MapPin, ChevronRight } from "lucide-react";
-import app from "../assets/apps.png";
-import play from "../assets/plays.png";
-import logo from "../assets/frankoIcon.png";
+import app from "../assets/apps.webp";
+import play from "../assets/plays.webp";
+import logo from "../assets/frankoIcon.webp";
 
 const Footer = () => {
   const companyLinks = [
@@ -64,6 +64,7 @@ const Footer = () => {
 
         .ft-brand-logo-sm {
           height: 32px;
+          width: auto;
           object-fit: contain;
           filter: brightness(1.1);
         }
@@ -101,7 +102,7 @@ const Footer = () => {
           border-radius: 4px;
           color: #00A057;
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
         .ft-call-btn-sm:hover { background: #007A41; color: #fff; border-color: #007A41; }
 
@@ -132,7 +133,7 @@ const Footer = () => {
         .ft-mobile-col-title {
           font-size: 10px;
           font-weight: 800;
-          color: #6b7280;
+          color: #9ca3af;
           text-transform: uppercase;
           letter-spacing: 0.08em;
           margin: 0 0 8px;
@@ -175,7 +176,7 @@ const Footer = () => {
         .ft-mobile-app-label {
           font-size: 11px;
           font-weight: 700;
-          color: #6b7280;
+          color: #9ca3af;
         }
 
         .ft-mobile-app-buttons {
@@ -206,6 +207,7 @@ const Footer = () => {
 
         .ft-brand-logo {
           height: 36px;
+          width: auto;
           object-fit: contain;
           filter: brightness(1.1);
           margin-bottom: 8px;
@@ -293,7 +295,7 @@ const Footer = () => {
           font-weight: 500;
           color: #9ca3af;
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
         .ft-link:hover {
           color: #00A057;
@@ -363,7 +365,7 @@ const Footer = () => {
         .ft-copyright {
           font-size: 11px;
           font-weight: 500;
-          color: #6b7280;
+          color: #9ca3af;
           margin: 0;
         }
 
@@ -376,7 +378,7 @@ const Footer = () => {
         .ft-social-label {
           font-size: 10px;
           font-weight: 600;
-          color: #6b7280;
+          color: #9ca3af;
           margin-right: 2px;
           display: none;
         }
@@ -393,7 +395,7 @@ const Footer = () => {
           background: #1f2937;
           color: #9ca3af;
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           border: 1px solid #374151;
         }
         .ft-social-link:hover {
@@ -408,9 +410,9 @@ const Footer = () => {
 
           {/* ==================== MOBILE: Brand + Contact ==================== */}
           <div className="ft-brand-row">
-            <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="ft-brand-logo-sm" />
+            <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" width={220} height={153} className="ft-brand-logo-sm" />
             <div className="ft-brand-contact-sm">
-              <a href="tel:+233503607980" className="ft-call-btn-sm" title="Call us">
+              <a href="tel:+233503607980" className="ft-call-btn-sm" title="Call us" aria-label="Call Franko Trading">
                 <Phone style={{ width: 14, height: 14 }} />
               </a>
               <a
@@ -457,15 +459,17 @@ const Footer = () => {
                 href="https://apps.apple.com/us/app/franko-trading/id6741319907"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Download Franko Trading on the App Store"
               >
-                <img loading="lazy" decoding="async" src={app} alt="App Store" className="ft-mobile-app-img" />
+                <img loading="lazy" decoding="async" src={app} alt="App Store" width={280} height={101} className="ft-mobile-app-img" />
               </a>
               <a
                 href="https://play.google.com/store/apps/details?id=com.poldark.mrfranky2"
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Get Franko Trading on Google Play"
               >
-                <img loading="lazy" decoding="async" src={play} alt="Google Play" className="ft-mobile-app-img" />
+                <img loading="lazy" decoding="async" src={play} alt="Google Play" width={280} height={100} className="ft-mobile-app-img" />
               </a>
             </div>
           </div>
@@ -474,7 +478,7 @@ const Footer = () => {
           <div className="ft-desktop-grid">
             {/* Brand */}
             <div>
-              <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" className="ft-brand-logo" />
+              <img loading="lazy" decoding="async" src={logo} alt="Franko Trading" width={220} height={153} className="ft-brand-logo" />
               <p className="ft-brand-desc">
                 Ghana's premier destination for phones, electronics, and accessories at unbeatable prices.
               </p>
@@ -499,7 +503,7 @@ const Footer = () => {
 
             {/* Company */}
             <div>
-              <h4 className="ft-col-title">Company</h4>
+              <h3 className="ft-col-title">Company</h3>
               <ul className="ft-links">
                 {companyLinks.map((link) => (
                   <li key={link.to}>
@@ -514,7 +518,7 @@ const Footer = () => {
 
             {/* Account */}
             <div>
-              <h4 className="ft-col-title">Account</h4>
+              <h3 className="ft-col-title">Account</h3>
               <ul className="ft-links">
                 {accountLinks.map((link) => (
                   <li key={link.to}>
@@ -529,7 +533,7 @@ const Footer = () => {
 
             {/* App */}
             <div>
-              <h4 className="ft-app-title">Download Our App</h4>
+              <h3 className="ft-app-title">Download Our App</h3>
               <p className="ft-app-desc">Shop faster with exclusive deals and real-time tracking.</p>
               <div className="ft-app-buttons">
                 <a
@@ -537,16 +541,18 @@ const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ft-app-link"
+                  aria-label="Download Franko Trading on the App Store"
                 >
-                  <img loading="lazy" decoding="async" src={app} alt="App Store" className="ft-app-img" />
+                  <img loading="lazy" decoding="async" src={app} alt="App Store" width={280} height={101} className="ft-app-img" />
                 </a>
                 <a
                   href="https://play.google.com/store/apps/details?id=com.poldark.mrfranky2"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ft-app-link"
+                  aria-label="Get Franko Trading on Google Play"
                 >
-                  <img loading="lazy" decoding="async" src={play} alt="Google Play" className="ft-app-img" />
+                  <img loading="lazy" decoding="async" src={play} alt="Google Play" width={280} height={100} className="ft-app-img" />
                 </a>
               </div>
             </div>
@@ -571,6 +577,7 @@ const Footer = () => {
                     rel="noopener noreferrer"
                     className="ft-social-link"
                     title={s.label}
+                    aria-label={s.label}
                   >
                     <Icon style={{ fontSize: 12 }} />
                   </a>

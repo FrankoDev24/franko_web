@@ -1,7 +1,7 @@
 import PendingPlaceholder from "../PendingPlaceholder";
 import { appStorage as localStorage } from "../../utils/secureLocalStorageInit";
 import { getBrandUrl, getProductUrl } from "../../utils/productSlug";
-import { lazy, Suspense, useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useState, useEffect, useRef } from "react";
 // Drawer/Dialog pull framer-motion + floating-ui (~500 kB rendered) into the
 // bundle — load them on demand so they never block the initial page load.
 const Drawer = lazy(() => import("@material-tailwind/react/components/Drawer"));
@@ -42,7 +42,7 @@ import { useDispatch, useSelector } from "react-redux";
 import debounce from "lodash/debounce";
 
 import AnnouncementBar from "./AnnouncentBar";
-import logo from "../../assets/frankoIcon.png";
+import logo from "../../assets/frankoIcon.webp";
 
 import { fetchCategories } from "../../Redux/Slice/categorySlice";
 import { fetchBrands } from "../../Redux/Slice/brandSlice";
@@ -102,8 +102,15 @@ const Nav = () => {
       return !p;
     });
   };
+  const ensureProductsLoaded = useCallback(() => {
+    if (products.length === 0 && !loading) {
+      dispatch(fetchProducts());
+    }
+  }, [dispatch, products.length, loading]);
+
   const toggleRadio = () => setIsRadioOpen((p) => !p);
   const openMobileSearch = () => {
+    ensureProductsLoaded();
     setMobileSearchOpen(true);
     setTimeout(() => mobileSearchInputRef.current?.focus(), 80);
   };
@@ -175,8 +182,7 @@ const Nav = () => {
   useEffect(() => {
     dispatch(fetchCategories());
     dispatch(fetchBrands());
-    if (products.length === 0) dispatch(fetchProducts());
-  }, [dispatch, products.length]);
+  }, [dispatch]);
 
   /* ✅ Auth sync on mount — validates and cleans up */
   useEffect(() => {
@@ -240,6 +246,7 @@ const Nav = () => {
   useEffect(() => { setShowSearchResults(!!searchQuery.trim()); }, [searchQuery]);
 
   const handleSearchChange = (e) => {
+    ensureProductsLoaded();
     setInputValue(e.target.value);
     debounceRef.current(e.target.value);
   };
@@ -351,7 +358,7 @@ const Nav = () => {
             return (
               <div key={product.productID} onClick={() => handleProductClick(product)} className="nr-item" style={mobile ? { padding: "7px 10px" } : undefined}>
                 {imgURL ? (
-                  <img src={imgURL} alt={product.productName} style={{ width: sz, height: sz, objectFit: "cover", borderRadius: 4, border: "1px solid #eee", background: "#f9f9f9" }} onError={(e) => (e.target.style.display = "none")} />
+                  <img src={imgURL} alt={product.productName} loading="lazy" decoding="async" width={sz} height={sz} style={{ width: sz, height: sz, objectFit: "cover", borderRadius: 4, border: "1px solid #eee", background: "#f9f9f9" }} onError={(e) => (e.target.style.display = "none")} />
                 ) : (
                   <div style={{ width: sz, height: sz, borderRadius: 4, background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#ccc", flexShrink: 0 }}>—</div>
                 )}
@@ -389,11 +396,11 @@ const Nav = () => {
         @media (max-width: 1023px) { .nav-row { height: 48px; gap: 6px; } }
         .nav-logo-container { flex-shrink: 0; cursor: pointer; }
         @media (max-width: 1023px) { .nav-logo-container { flex: 1; } }
-        .nl { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--nav-mid); padding: 5px 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border: none; background: none; border-radius: var(--nav-radius-sm); transition: all 0.15s; white-space: nowrap; }
+        .nl { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--nav-mid); padding: 5px 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; border: none; background: none; border-radius: var(--nav-radius-sm); transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; white-space: nowrap; }
         .nl:hover { color: var(--nav-dark); background: var(--nav-bg-subtle); }
         .nl-active { color: var(--nav-green) !important; font-weight: 600; background: var(--nav-green-light) !important; }
         .ns-wrap { position: relative; flex: 1; max-width: 768px; }
-        .ns { width: 100%; display: flex; align-items: center; border: 1px solid var(--nav-border); border-radius: var(--nav-radius); background: #fff; height: 38px; overflow: hidden; transition: all 0.2s; }
+        .ns { width: 100%; display: flex; align-items: center; border: 1px solid var(--nav-border); border-radius: var(--nav-radius); background: #fff; height: 38px; overflow: hidden; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s; }
         .ns:focus-within { border-color: var(--nav-green-accent); box-shadow: 0 0 0 2px rgba(34,197,94,0.12); }
         .ns input { flex: 1; border: none; outline: none; padding: 0 12px; font-size: 13.5px; font-weight: 450; color: var(--nav-dark); background: transparent; height: 100%; font-family: var(--nav-font); }
         .ns input::placeholder { color: #b0b0b0; }
@@ -403,9 +410,9 @@ const Nav = () => {
         .nc-btn:hover { background: var(--nav-green-mid); }
         .nc-drop { position: absolute; top: calc(100% + 4px); left: 0; display: flex; background: #fff; border: 1px solid var(--nav-border); border-radius: var(--nav-radius); box-shadow: 0 8px 30px rgba(0,0,0,0.08); z-index: 50; animation: n-fade 0.15s ease; }
         @keyframes n-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-        .nc-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: all 0.12s; border-radius: var(--nav-radius-sm); margin: 2px 4px; }
+        .nc-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: color 0.12s, background-color 0.12s, border-color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s; border-radius: var(--nav-radius-sm); margin: 2px 4px; }
         .nc-item:hover, .nc-item-on { background: var(--nav-green-light); color: var(--nav-green); }
-        .nb-item { padding: 7px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: all 0.12s; border-radius: var(--nav-radius-sm); margin: 2px 4px; }
+        .nb-item { padding: 7px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: color 0.12s, background-color 0.12s, border-color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s; border-radius: var(--nav-radius-sm); margin: 2px 4px; }
         .nb-item:hover { background: var(--nav-bg-subtle); color: var(--nav-dark); }
         .ni { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: none; background: none; cursor: pointer; border-radius: var(--nav-radius-sm); transition: background 0.15s; }
         .ni:hover { background: var(--nav-bg-subtle); }
@@ -417,14 +424,14 @@ const Nav = () => {
         .n-action:hover { opacity: 0.88; }
         .n-action-green { background: var(--nav-green); color: #fff; }
         .n-action-radio { background: #BF1E30; color: #fff; }
-        .n-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--nav-green) 0%, var(--nav-green-mid) 100%); cursor: pointer; transition: all 0.15s; margin-left: 12px; border: none; font-family: var(--nav-font); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+        .n-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--nav-green) 0%, var(--nav-green-mid) 100%); cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; margin-left: 12px; border: none; font-family: var(--nav-font); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
         .n-avatar:hover { transform: scale(1.05); }
         .n-avatar-sm { width: 28px; height: 28px; font-size: 12px; }
         .n-profile-drop { position: absolute; top: calc(100% + 6px); right: 0; min-width: 180px; background: #fff; border: 1px solid var(--nav-border); border-radius: var(--nav-radius); box-shadow: 0 10px 40px rgba(0,0,0,0.12); z-index: 50; animation: n-fade 0.18s ease; overflow: hidden; padding: 4px; }
         .n-profile-header { padding: 12px 14px; border-bottom: 1px solid #eee; background: var(--nav-bg-subtle); }
         .n-profile-name { font-size: 14px; font-weight: 700; color: var(--nav-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .n-profile-email { font-size: 12px; color: var(--nav-light); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .n-profile-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: all 0.1s; border: none; background: none; width: 100%; text-align: left; border-radius: var(--nav-radius-sm); }
+        .n-profile-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; font-size: 13px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: color 0.1s, background-color 0.1s, border-color 0.1s, box-shadow 0.1s, opacity 0.1s, transform 0.1s; border: none; background: none; width: 100%; text-align: left; border-radius: var(--nav-radius-sm); }
         .n-profile-item:hover { background: var(--nav-bg-subtle); color: var(--nav-dark); }
         .n-profile-sep { height: 1px; background: var(--nav-border); margin: 4px 0; }
         .n-sep { width: 1px; height: 22px; background: var(--nav-border); flex-shrink: 0; }
@@ -434,7 +441,7 @@ const Nav = () => {
         .nr-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid #f5f5f5; transition: background 0.12s; }
         .nr-item:last-child { border-bottom: none; }
         .nr-item:hover { background: #fafafa; }
-        .n-ham { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--nav-border); border-radius: var(--nav-radius-sm); background: #fff; cursor: pointer; transition: all 0.15s; }
+        .n-ham { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--nav-border); border-radius: var(--nav-radius-sm); background: #fff; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; }
         .n-ham:hover { background: var(--nav-bg-subtle); }
         .n-ham:active { background: #e5e5e5; transform: scale(0.96); }
         .ms-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; flex-direction: column; animation: ms-in 0.2s ease; }
@@ -464,23 +471,23 @@ const Nav = () => {
         .d-body::-webkit-scrollbar { width: 3px; }
         .d-body::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 2px; }
         .d-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--nav-light); padding: 12px 14px 6px; }
-        .d-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: all 0.1s; border-left: 3px solid transparent; }
+        .d-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: color 0.1s, background-color 0.1s, border-color 0.1s, box-shadow 0.1s, opacity 0.1s, transform 0.1s; border-left: 3px solid transparent; }
         .d-item:active { background: #f5f5f5; }
         .d-item-on { background: var(--nav-green-light) !important; color: var(--nav-green) !important; font-weight: 600 !important; border-left-color: var(--nav-green) !important; }
-        .d-cat { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: all 0.1s; border-left: 3px solid transparent; }
+        .d-cat { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; font-size: 14px; font-weight: 500; color: var(--nav-mid); cursor: pointer; transition: color 0.1s, background-color 0.1s, border-color 0.1s, box-shadow 0.1s, opacity 0.1s, transform 0.1s; border-left: 3px solid transparent; }
         .d-cat:active { background: #f5f5f5; }
         .d-cat-on { background: var(--nav-green-light); color: var(--nav-green); font-weight: 600; border-left-color: var(--nav-green); }
         .d-brands { border-left: 2px solid #e5e5e5; margin: 2px 0 6px 28px; animation: n-fade 0.15s ease; }
-        .d-brand { padding: 8px 14px; font-size: 13px; font-weight: 450; color: var(--nav-mid); cursor: pointer; transition: all 0.1s; display: flex; align-items: center; justify-content: space-between; }
+        .d-brand { padding: 8px 14px; font-size: 13px; font-weight: 450; color: var(--nav-mid); cursor: pointer; transition: color 0.1s, background-color 0.1s, border-color 0.1s, box-shadow 0.1s, opacity 0.1s, transform 0.1s; display: flex; align-items: center; justify-content: space-between; }
         .d-brand:active { background: #f5f5f5; color: var(--nav-dark); }
         .d-user { margin: 8px 14px; padding: 12px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #EFFEF7 0%, #E9F8F0 100%); }
         .d-welcome { margin: 8px 14px; padding: 14px; border: 1px solid #eee; border-radius: var(--nav-radius); background: #fafafa; }
         .d-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; line-height: 1.3; font-family: var(--nav-font); }
-        .d-radio { margin: 8px 14px; padding: 12px 14px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.15s; background: linear-gradient(135deg, #FEF2F3 0%, #fff 100%); }
+        .d-radio { margin: 8px 14px; padding: 12px 14px; border: 1px solid #eee; border-radius: var(--nav-radius); display: flex; align-items: center; gap: 12px; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; background: linear-gradient(135deg, #FEF2F3 0%, #fff 100%); }
         .d-radio:active { background: #FEF2F3; border-color: #FEA3AD; }
         .d-sep { height: 1px; background: #eee; margin: 6px 14px; }
         .d-user-actions { margin: 8px 14px; display: flex; gap: 8px; }
-        .d-user-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--nav-border); border-radius: var(--nav-radius-sm); background: #fff; cursor: pointer; transition: all 0.15s; font-family: var(--nav-font); }
+        .d-user-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--nav-border); border-radius: var(--nav-radius-sm); background: #fff; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; font-family: var(--nav-font); }
         .d-user-btn:active { transform: scale(0.98); }
         .d-user-btn-danger { color: #BF1E30; border-color: #FFC9CF; }
         .d-user-btn-danger:hover { background: #FEF2F3; }
@@ -492,7 +499,7 @@ const Nav = () => {
         .logout-modal-title { font-size: 16px; font-weight: 700; color: var(--nav-dark); margin: 0; font-family: var(--nav-font); }
         .logout-modal-body { padding: 20px; font-size: 14px; color: var(--nav-mid); line-height: 1.5; font-family: var(--nav-font); }
         .logout-modal-footer { padding: 12px 20px 16px; display: flex; gap: 8px; justify-content: flex-end; }
-        .logout-btn { padding: 9px 18px; border-radius: var(--nav-radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; font-family: var(--nav-font); }
+        .logout-btn { padding: 9px 18px; border-radius: var(--nav-radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; border: none; font-family: var(--nav-font); }
         .logout-btn-cancel { background: #f3f4f6; color: var(--nav-mid); }
         .logout-btn-cancel:hover { background: #e5e7eb; }
         .logout-btn-confirm { background: #BF1E30; color: #fff; }
@@ -508,13 +515,13 @@ const Nav = () => {
 
               {/* Mobile: Logo on LEFT */}
               <div className="nav-logo-container lg:hidden ml-2" onClick={() => navigate("/")}>
-                <img src={logo} alt="Franko Trading" style={{ height: 28, width: "auto" }} />
+                <img src={logo} alt="Franko Trading" width={220} height={153} style={{ height: 28, width: "auto" }} />
               </div>
 
               {/* Desktop */}
               <div className="hidden lg:flex items-center justify-between w-full" style={{ gap: 16 }}>
                 <div className="nav-logo-container" onClick={() => navigate("/")}>
-                  <img src={logo} alt="Franko Trading" style={{ height: 40, width: "auto" }} />
+                  <img src={logo} alt="Franko Trading" width={220} height={153} style={{ height: 40, width: "auto" }} />
                 </div>
 
                 {/* Search Section */}
@@ -552,8 +559,15 @@ const Nav = () => {
 
                     <div className="ns-wrap" ref={searchRef}>
                       <form onSubmit={handleSearchSubmit} className="ns" style={{ borderRadius: `0 var(--nav-radius) var(--nav-radius) 0`, borderLeft: "none" }}>
-                        <input type="text" value={inputValue} onChange={handleSearchChange} placeholder="Search products..." />
-                        <button type="submit" className="ns-btn"><MagnifyingGlassIcon style={{ width: 16, height: 16 }} /></button>
+                        <input
+                          type="text"
+                          value={inputValue}
+                          onFocus={ensureProductsLoaded}
+                          onChange={handleSearchChange}
+                          placeholder="Search products..."
+                          aria-label="Search products"
+                        />
+                        <button type="submit" className="ns-btn" aria-label="Search"><MagnifyingGlassIcon style={{ width: 16, height: 16 }} /></button>
                       </form>
                       {showSearchResults && <SearchResults />}
                     </div>
@@ -656,7 +670,7 @@ const Nav = () => {
                   {totalItems > 0 && <span className="ni-badge ni-badge-g" style={{ fontSize: 9, minWidth: 14, height: 14 }}>{totalItems > 99 ? "99+" : totalItems}</span>}
                 </div>
 
-                <button onClick={toggleDrawer} className="n-ham ml-4 mr-1">
+                <button type="button" onClick={toggleDrawer} className="n-ham ml-4 mr-1" aria-label="Open menu">
                   <Menu style={{ width: 18, height: 18, color: "var(--nav-mid)" }} />
                 </button>
               </div>
@@ -687,12 +701,12 @@ const Nav = () => {
           <div className="ms-backdrop" onClick={closeMobileSearch} />
           <div className="ms-panel">
             <div className="ms-header">
-              <button onClick={closeMobileSearch} className="ms-back"><ArrowLeftIcon style={{ width: 18, height: 18, color: "var(--nav-mid)" }} /></button>
+              <button type="button" onClick={closeMobileSearch} className="ms-back" aria-label="Close search"><ArrowLeftIcon style={{ width: 18, height: 18, color: "var(--nav-mid)" }} /></button>
               <div className="ms-input-wrap">
                 <MagnifyingGlassIcon style={{ width: 16, height: 16, color: "var(--nav-light)", flexShrink: 0 }} />
-                <input ref={mobileSearchInputRef} type="text" value={inputValue} onChange={handleSearchChange} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (inputValue.trim()) setShowSearchResults(true); } }} placeholder="Search products..." autoComplete="off" />
+                <input ref={mobileSearchInputRef} type="text" value={inputValue} onFocus={ensureProductsLoaded} onChange={handleSearchChange} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (inputValue.trim()) setShowSearchResults(true); } }} placeholder="Search products..." aria-label="Search products" autoComplete="off" />
                 {inputValue && (
-                  <button className="ms-clear" onClick={() => { setInputValue(""); setSearchQuery(""); setShowSearchResults(false); mobileSearchInputRef.current?.focus(); }}>
+                  <button type="button" className="ms-clear" aria-label="Clear search" onClick={() => { setInputValue(""); setSearchQuery(""); setShowSearchResults(false); mobileSearchInputRef.current?.focus(); }}>
                     <XMarkIcon style={{ width: 12, height: 12, color: "#666" }} />
                   </button>
                 )}
@@ -718,8 +732,8 @@ const Nav = () => {
       <Drawer open={openDrawer} onClose={toggleDrawer} placement="right" className="p-0 drawer-classic" style={{ fontFamily: "var(--nav-font)", maxWidth: 290 }}>
         <div style={{ height: "100%", display: "flex", flexDirection: "column", background: "#fff" }}>
           <div className="d-head">
-            <span onClick={() => closeDrawerAndNavigate("/")} style={{ cursor: "pointer" }}><img src={logo} alt="Franko" style={{ height: 24 }} /></span>
-            <button onClick={toggleDrawer} className="d-close"><XMarkIcon style={{ width: 14, height: 14, color: "#888" }} /></button>
+            <span onClick={() => closeDrawerAndNavigate("/")} style={{ cursor: "pointer" }}><img src={logo} alt="Franko" width={220} height={153} style={{ height: 24, width: "auto" }} /></span>
+            <button type="button" onClick={toggleDrawer} className="d-close" aria-label="Close menu"><XMarkIcon style={{ width: 14, height: 14, color: "#888" }} /></button>
           </div>
           <div className="d-tabs">
             <button onClick={() => setActiveSidebar("categories")} className={`d-tab ${activeSidebar === "categories" ? "d-tab-on" : ""}`}>Categories</button>
@@ -837,7 +851,7 @@ const Nav = () => {
       <Dialog open={isRadioOpen} handler={toggleRadio} size="sm">
         <DialogHeader style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--nav-font)", fontSize: 15, fontWeight: 700, color: "#333", padding: "14px 18px", borderBottom: "1px solid #eee" }}>
           Franko Radio Live 🎙️
-          <button onClick={toggleRadio} className="d-close"><XMarkIcon style={{ width: 14, height: 14, color: "#888" }} /></button>
+          <button type="button" onClick={toggleRadio} className="d-close" aria-label="Close live radio"><XMarkIcon style={{ width: 14, height: 14, color: "#888" }} /></button>
         </DialogHeader>
         <DialogBody style={{ padding: 20 }}>
           <div className="flex flex-col items-center gap-4">

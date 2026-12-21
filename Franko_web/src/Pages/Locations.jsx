@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet";
 import { Table, Input } from "antd";
 import { MapPin, Phone, Search, Navigation, Store } from "lucide-react";
 
@@ -331,7 +332,7 @@ const ShopsPage = () => {
           border: 1px solid var(--sh-border);
           color: var(--sh-light);
           background: #fff;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           text-decoration: none;
         }
         .sh-directions-btn:hover {
@@ -354,7 +355,7 @@ const ShopsPage = () => {
           border-radius: var(--sh-radius);
           padding: 14px;
           background: #fff;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
         .sh-mobile-card:hover {
           border-color: var(--sh-green-accent);
@@ -455,7 +456,7 @@ const ShopsPage = () => {
           font-size: 12px;
           font-weight: 600;
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           font-family: var(--sh-font);
           cursor: pointer;
           border: none;
@@ -518,7 +519,11 @@ const ShopsPage = () => {
         }
       `}</style>
 
-      <div className="sh-root">
+      <Helmet>
+        <title>Our Shops & Locations | Franko Trading</title>
+        <meta name="description" content="Find Franko Trading store branches, phone numbers, and directions across Accra, Kumasi, Takoradi, Tamale, and all Ghana regions." />
+      </Helmet>
+      <main className="sh-root">
         <div className="sh-container">
           {/* Page Header */}
           <div className="sh-page-header">
@@ -638,7 +643,7 @@ const ShopsPage = () => {
             </>
           )}
         </div>
-      </div>
+      </main>
     </>
   );
 };

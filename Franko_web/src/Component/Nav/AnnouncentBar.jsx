@@ -255,7 +255,7 @@ const CallModal = ({ open, onClose }) => {
 };
 
 const ShopNowButton = () => (
-  <a href="https://www.frankotrading.com/bronya-akyɛdeɛ" aria-label="Shop Bronya Akyɛdeɛ deals" className="inline-flex h-[26px] shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[11px] font-black uppercase tracking-wide text-[#181818] shadow ring-1 ring-white/35 transition-transform hover:-translate-y-px hover:scale-105 active:scale-95 sm:h-8 sm:text-[13px] lg:h-[30px]" style={{ background: COLORS.gold }}>
+  <a href="https://www.frankotrading.com/bronya-akyɛdeɛ" aria-label="Shop now — Bronya Akyɛdeɛ deals" className="inline-flex h-[26px] shrink-0 items-center justify-center gap-1.5 rounded px-3 text-[11px] font-bold uppercase tracking-wide text-[#181818] shadow ring-1 ring-white/35 transition-transform hover:-translate-y-px hover:scale-105 active:scale-95 sm:h-8 sm:text-[13px] lg:h-[30px]" style={{ background: COLORS.gold }}>
     <Icon name="bag" size={14} strokeWidth={2.6} /><span className="whitespace-nowrap">Shop Now</span>
   </a>
 );

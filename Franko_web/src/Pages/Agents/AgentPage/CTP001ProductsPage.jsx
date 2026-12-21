@@ -573,6 +573,10 @@ const CTP001ProductsPage = () => {
             <img
               src={imageUrl}
               alt={getProductName(selectedProduct)}
+              loading="lazy"
+              decoding="async"
+              width={250}
+              height={250}
               style={{
                 width: "100%",
                 maxHeight: 250,

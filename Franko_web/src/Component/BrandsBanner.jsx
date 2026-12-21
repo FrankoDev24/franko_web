@@ -3,21 +3,21 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 
 // Importing image assets directly
-import Samsung from "../assets/samsung.png";
-import infinix from "../assets/infinix.png";
-import tecno from "../assets/tec.png";
-import Hmd from "../assets/hmd.png";
-import itelImg from "../assets/itel.png";
-import Huawei from "../assets/huawel.png";
+import Samsung from "../assets/samsung.webp";
+import infinix from "../assets/infinix.webp";
+import tecno from "../assets/tec.webp";
+import Hmd from "../assets/hmd.webp";
+import itelImg from "../assets/itel.webp";
+import Huawei from "../assets/huawel.webp";
 
 // Brand data with unique UUIDs
 const brands = [
-  { id: "760af684-7a19-46ab-acc5-7445ef32073a", name: "Samsung", src: Samsung, w: 344, h: 146 },
-  { id: "c163ee86-1d24-4c97-943b-1f82a09c6066", name: "Infinix", src: infinix, w: 249, h: 202 },
-  { id: "86cca959-70a4-448e-86f1-3601309f49a6", name: "Tecno", src: tecno, w: 508, h: 99 },
-  { id: "fb694e59-77be-455f-9573-acf917ffb39d", name: "HMD", src: Hmd, w: 300, h: 168 },
-  { id: "4c1dba1d-61b2-4ec3-9c03-38036dd02c89", name: "Itel", src: itelImg, w: 628, h: 397 },
-  { id: "d643698d-f794-4d33-9237-4a913aa463a2", name: "Huawei", src: Huawei, w: 180, h: 168 },
+  { id: "760af684-7a19-46ab-acc5-7445ef32073a", name: "Samsung", src: Samsung, w: 280, h: 119 },
+  { id: "c163ee86-1d24-4c97-943b-1f82a09c6066", name: "Infinix", src: infinix, w: 180, h: 146 },
+  { id: "86cca959-70a4-448e-86f1-3601309f49a6", name: "Tecno", src: tecno, w: 360, h: 70 },
+  { id: "fb694e59-77be-455f-9573-acf917ffb39d", name: "HMD", src: Hmd, w: 240, h: 134 },
+  { id: "4c1dba1d-61b2-4ec3-9c03-38036dd02c89", name: "Itel", src: itelImg, w: 260, h: 164 },
+  { id: "d643698d-f794-4d33-9237-4a913aa463a2", name: "Huawei", src: Huawei, w: 160, h: 149 },
 ];
 
 const BrandsBanner = () => {
@@ -123,6 +123,7 @@ const BrandsBanner = () => {
         }
 
         .bb-card {
+          width: 100%;
           border: 1px solid var(--bb-border);
           border-radius: var(--bb-radius);
           background: #fff;
@@ -131,7 +132,7 @@ const BrandsBanner = () => {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
           min-height: 80px;
         }
 
@@ -149,7 +150,9 @@ const BrandsBanner = () => {
 
         .bb-card img {
           max-height: 40px;
+          height: auto;
           width: auto;
+          max-width: 100%;
           object-fit: contain;
           transition: transform 0.3s ease;
         }
@@ -179,18 +182,23 @@ const BrandsBanner = () => {
           {/* Brand cards */}
           <div className="bb-grid">
             {brands.map((brand) => (
-              <div
+              <button
+                type="button"
                 key={brand.id}
                 onClick={() => handleBrandClick(brand.id)}
                 className="bb-card"
+                aria-label={`Shop ${brand.name}`}
               >
-                <img loading="lazy" decoding="async"
+                <img
+                  loading="lazy"
+                  decoding="async"
                   src={brand.src}
                   alt={brand.name}
                   width={brand.w}
                   height={brand.h}
+                  style={{ aspectRatio: `${brand.w} / ${brand.h}` }}
                 />
-              </div>
+              </button>
             ))}
           </div>
         </div>

@@ -23,16 +23,6 @@ function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  useEffect(() => {
-    const warm = () => { productPageModule().catch(() => {}); };
-    if (window.requestIdleCallback) {
-      const id = window.requestIdleCallback(warm, { timeout: 1500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(warm, 500);
-    return () => clearTimeout(id);
-  }, []);
-
   return (
     <div onPointerOver={() => { productPageModule().catch(() => {}); }} onFocus={() => { productPageModule().catch(() => {}); }}>
       <Helmet>
@@ -72,19 +62,21 @@ function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       </Helmet>
 
-      <Carousel />
+      <main>
+        <Carousel />
 
-      <CategoryComponent />
+        <CategoryComponent />
 
-      <Deals />
-      <DeferredSection><BestSellers /></DeferredSection>
-      <InfoBanner />
-      <DeferredSection><PhoneDeals /></DeferredSection>
-      <DeferredSection><LaptopDeals /></DeferredSection>
-      <DeferredSection><FridgeDeals /></DeferredSection>
-      <DeferredSection><TeleDeals /></DeferredSection>
-      <BrandsBanner />
-      <DeferredSection><NewArrivals /></DeferredSection>
+        <Deals />
+        <DeferredSection><BestSellers /></DeferredSection>
+        <InfoBanner />
+        <DeferredSection><PhoneDeals /></DeferredSection>
+        <DeferredSection><LaptopDeals /></DeferredSection>
+        <DeferredSection><FridgeDeals /></DeferredSection>
+        <DeferredSection><TeleDeals /></DeferredSection>
+        <BrandsBanner />
+        <DeferredSection><NewArrivals /></DeferredSection>
+      </main>
       <Footer />
     </div>
   );

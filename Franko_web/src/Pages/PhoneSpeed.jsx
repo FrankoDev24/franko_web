@@ -43,8 +43,9 @@ import { elementTop, scrollToY } from "../utils/scrollTo";
 import ProductDetailModal from "../Component/ProductDetailModal";
 import TelCartSidebar from "../Component/TelCartSidebar";
 import useAddToCart from "../Component/Cart";
-import speedLogo from "../assets/frankoIcon.png";
-import telecelWhite from "../assets/Telecel White.png";
+import speedLogo from "../assets/frankoIcon.webp";
+import telecelWhite from "../assets/telecel-white.webp";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 
 // Auth modal is only needed when a guest taps "Sign in" — keep it out of the first paint.
 const AuthModal = lazy(() => import("../Component/AuthModal"));
@@ -94,7 +95,7 @@ const formatPrice = (price) => {
 };
 
 const getImageUrl = (path) => {
-  if (!path) return "https://via.placeholder.com/500";
+  if (!path) return PRODUCT_PLACEHOLDER;
   if (path.includes("\\")) {
     return `https://testing.frankotrading.com/Media/Products_Images/${path
       .split("\\")
@@ -195,7 +196,7 @@ const Notification = ({ message, type, visible, onClose }) => {
       aria-live="polite"
     >
       <div
-        className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium ${
+        className={`flex items-center gap-2.5 px-4 py-3 rounded shadow-lg text-xs sm:text-sm font-medium ${
           type === "success" ? "bg-[#080808] text-[#FFD400]" : "bg-[#BF1E30] text-white"
         }`}
       >
@@ -314,7 +315,7 @@ const AccountMenu = memo(function AccountMenu({
         <div
           role="menu"
           aria-label="Account menu"
-          className={`absolute top-[calc(100%+0.5rem)] z-[80] w-60 max-w-[calc(100vw-2rem)] rounded-xl bg-white ring-1 ring-black/10 shadow-2xl overflow-hidden animate-[bfSlideIn_0.16s_ease-out] ${
+          className={`absolute top-[calc(100%+0.5rem)] z-[80] w-60 max-w-[calc(100vw-2rem)] rounded bg-white ring-1 ring-black/10 shadow-2xl overflow-hidden animate-[bfSlideIn_0.16s_ease-out] ${
             mobile ? "right-0" : "right-0"
           }`}
         >
@@ -330,7 +331,7 @@ const AccountMenu = memo(function AccountMenu({
               type="button"
               role="menuitem"
               onClick={onAccount}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-700 hover:bg-neutral-100 hover:text-[#080808] transition text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded text-xs font-semibold text-neutral-700 hover:bg-neutral-100 hover:text-[#080808] transition text-left"
             >
               <UserCircleIcon className="w-4 h-4 text-neutral-400" />
               My Account
@@ -339,7 +340,7 @@ const AccountMenu = memo(function AccountMenu({
               type="button"
               role="menuitem"
               onClick={onOrders}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-700 hover:bg-neutral-100 hover:text-[#080808] transition text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded text-xs font-semibold text-neutral-700 hover:bg-neutral-100 hover:text-[#080808] transition text-left"
             >
               <TruckIcon className="w-4 h-4 text-neutral-400" />
               My Orders
@@ -349,7 +350,7 @@ const AccountMenu = memo(function AccountMenu({
               type="button"
               role="menuitem"
               onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-[#BF1E30] hover:bg-[#BF1E30]/10 transition text-left"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded text-xs font-bold text-[#BF1E30] hover:bg-[#BF1E30]/10 transition text-left"
             >
               <LogoutIcon className="w-4 h-4" />
               Log out
@@ -384,7 +385,7 @@ const LogoutConfirm = memo(function LogoutConfirm({ open, name, onCancel, onConf
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-[22rem] rounded-2xl bg-white shadow-2xl overflow-hidden"
+        className="w-full max-w-[22rem] rounded bg-white shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 border-b border-neutral-200/80">
@@ -400,14 +401,14 @@ const LogoutConfirm = memo(function LogoutConfirm({ open, name, onCancel, onConf
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 min-h-[40px] rounded-lg bg-neutral-100 text-xs font-bold text-neutral-700 hover:bg-neutral-200 transition"
+            className="flex-1 min-h-[40px] rounded bg-neutral-100 text-xs font-bold text-neutral-700 hover:bg-neutral-200 transition"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="flex-1 min-h-[40px] rounded-lg bg-[#BF1E30] text-xs font-bold text-white hover:bg-[#A51A28] transition"
+            className="flex-1 min-h-[40px] rounded bg-[#BF1E30] text-xs font-bold text-white hover:bg-[#A51A28] transition"
           >
             Log out
           </button>
@@ -493,12 +494,12 @@ const AnimatedPhonesCart = () => (
 );
 
 const SkeletonCard = () => (
-  <div className="bg-white border border-neutral-200/80 rounded-xl overflow-hidden">
+  <div className="bg-white border border-neutral-200/80 rounded overflow-hidden">
     <div className="aspect-[4/3] bg-neutral-100 animate-pulse" />
     <div className="p-3 space-y-2">
       <div className="h-3 w-3/4 rounded bg-neutral-100 animate-pulse" />
       <div className="h-4 w-1/3 rounded bg-neutral-100 animate-pulse" />
-      <div className="h-9 w-full rounded-lg bg-neutral-100 animate-pulse" />
+      <div className="h-9 w-full rounded bg-neutral-100 animate-pulse" />
     </div>
   </div>
 );
@@ -551,7 +552,7 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full appearance-none pl-8 pr-8 py-2 rounded-lg bg-white border border-neutral-200 text-xs sm:text-sm font-medium text-[#080808] outline-none focus:border-[#080808] cursor-pointer"
+      className="w-full appearance-none pl-8 pr-8 py-2 rounded bg-white border border-neutral-200 text-xs sm:text-sm font-medium text-[#080808] outline-none focus:border-[#080808] cursor-pointer"
     >
       {SORT_OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
@@ -581,7 +582,7 @@ const ProductCard = memo(function ProductCard({
   const name = product.productName || "Unnamed phone";
 
   return (
-    <article className="group flex flex-col bg-white border border-neutral-200/80 rounded-xl overflow-hidden transition hover:border-[#080808]">
+    <article className="group flex flex-col bg-white border border-neutral-200/80 rounded overflow-hidden transition hover:border-[#006738] hover:shadow-sm">
       <div
         className="relative aspect-[4/3] flex items-center justify-center p-3 cursor-pointer bg-white"
         onClick={() => onOpen(id)}
@@ -604,6 +605,13 @@ const ProductCard = memo(function ProductCard({
           src={getImageUrl(product.productImage)}
           alt={name}
           loading="lazy"
+          decoding="async"
+          width={400}
+          height={300}
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = PRODUCT_PLACEHOLDER;
+          }}
           className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${
             soldOut ? "opacity-50 grayscale" : ""
           }`}
@@ -619,11 +627,11 @@ const ProductCard = memo(function ProductCard({
         </h3>
 
         <div className="flex items-baseline flex-wrap gap-x-2">
-          <span className="text-sm sm:text-base font-bold text-[#BF1E30]">
+          <span className="text-[15px] font-black text-[#BF1E30]">
             {formatPrice(price)}
           </span>
           {discount > 0 && (
-            <span className="text-[11px] text-neutral-400 line-through">
+            <span className="text-[12px] text-[#9ca3af] line-through">
               {formatPrice(oldPrice)}
             </span>
           )}
@@ -634,7 +642,7 @@ const ProductCard = memo(function ProductCard({
           onClick={() => onAdd(product)}
           disabled={disabled || soldOut}
           aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
-          className={`mt-auto min-h-[36px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed ${
+          className={`mt-auto min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded px-2 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed ${
             soldOut
               ? "bg-neutral-100 text-neutral-400"
               : justAdded
@@ -1054,9 +1062,9 @@ const PhoneSpeed = () => {
 
   /* ---------- filters panel (sidebar + sheet) ---------- */
 
-  const panel = "bg-white border border-neutral-200/80 rounded-xl p-4";
+  const panel = "bg-white border border-neutral-200/80 rounded p-4";
   const priceInputClass =
-    "w-full pl-6 pr-2 py-2 border border-neutral-200 rounded-lg text-sm outline-none focus:border-[#080808]";
+    "w-full pl-6 pr-2 py-2 border border-neutral-200 rounded text-sm outline-none focus:border-[#080808]";
 
   const renderFilters = () => (
     <div className="flex flex-col gap-3">
@@ -1102,7 +1110,7 @@ const PhoneSpeed = () => {
         <button
           type="button"
           onClick={applyPriceFilter}
-          className="w-full min-h-[40px] bg-[#080808] text-[#FFD400] text-xs font-bold rounded-lg hover:bg-[#171717] transition"
+          className="w-full min-h-[40px] bg-[#080808] text-[#FFD400] text-xs font-bold rounded hover:bg-[#171717] transition"
         >
           Apply
         </button>
@@ -1147,7 +1155,7 @@ const PhoneSpeed = () => {
                   setBrand(brand === b ? "" : b);
                   resetVisible();
                 }}
-                className={`px-2.5 py-1.5 text-xs rounded-lg border font-medium transition ${
+                className={`px-2.5 py-1.5 text-xs rounded border font-medium transition ${
                   brand === b
                     ? "bg-[#080808] text-[#FFD400] border-[#080808]"
                     : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
@@ -1237,7 +1245,7 @@ const PhoneSpeed = () => {
           {/* ---------- Minimal Black Friday Header (Telecel | Franko) ---------- */}
           {/* NOTE: no `overflow-hidden` on the header itself — it would clip the
               account dropdown. Only the 3px gradient bar is clipped. */}
-          <header className="relative bg-[#080808] text-white rounded-2xl p-3.5 sm:px-6 sm:py-5 border border-neutral-800">
+          <header className="relative bg-[#080808] text-white rounded p-3.5 sm:px-6 sm:py-5 border border-neutral-800">
             <div className="pointer-events-none absolute top-0 inset-x-0 h-[3px] overflow-hidden rounded-t-2xl">
               <div
                 className="h-full w-full"
@@ -1250,10 +1258,13 @@ const PhoneSpeed = () => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
               {/* Top Row on Mobile: High-Visibility Partner Logos + Account + Mobile Cart */}
               <div className="flex items-center justify-between md:justify-start gap-3">
-                <div className="inline-flex items-center gap-3 sm:gap-3.5 flex-shrink-0 bg-white/[0.06] border border-white/15 rounded-xl px-3 py-2">
+                <div className="inline-flex items-center gap-3 sm:gap-3.5 flex-shrink-0 bg-white/[0.06] border border-white/15 rounded px-3 py-2">
                   <img
                     src={telecelWhite}
                     alt="Telecel"
+                    width={320}
+                    height={226}
+                    decoding="async"
                     className="h-8 sm:h-11 md:h-12 w-auto object-contain"
                   />
 
@@ -1264,10 +1275,13 @@ const PhoneSpeed = () => {
                   />
 
                   {/* Franko Logo with High-Contrast White Background */}
-                  <div className="bg-white rounded-lg px-2.5 py-1.5 flex items-center justify-center shadow-sm">
+                  <div className="bg-white rounded px-2.5 py-1.5 flex items-center justify-center shadow-sm">
                     <img
                       src={speedLogo}
                       alt="Franko Trading"
+                      width={220}
+                      height={153}
+                      decoding="async"
                       className="h-7 sm:h-9 md:h-10 w-auto object-contain"
                     />
                   </div>
@@ -1427,7 +1441,7 @@ const PhoneSpeed = () => {
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
-                  className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#080808] text-[#FFD400] text-xs font-semibold"
+                  className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded bg-[#080808] text-[#FFD400] text-xs font-semibold"
                 >
                   <FunnelIcon className="w-4 h-4" />
                   <span>Filters</span>
@@ -1476,7 +1490,7 @@ const PhoneSpeed = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="min-h-[42px] rounded-lg border border-neutral-200 text-xs font-semibold text-neutral-700"
+                    className="min-h-[42px] rounded border border-neutral-200 text-xs font-semibold text-neutral-700"
                   >
                     Reset
                   </button>
@@ -1487,7 +1501,7 @@ const PhoneSpeed = () => {
                       setDrawerOpen(false);
                       scrollToGrid();
                     }}
-                    className="min-h-[42px] rounded-lg bg-[#080808] text-[#FFD400] text-xs font-bold"
+                    className="min-h-[42px] rounded bg-[#080808] text-[#FFD400] text-xs font-bold"
                   >
                     Show {filteredProducts.length} phones
                   </button>
@@ -1586,14 +1600,25 @@ const PhoneSpeed = () => {
                   </div>
 
                   {hasMore && (
-                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
+                    <div
+                      ref={sentinelRef}
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center justify-center gap-2 py-6 text-[13px] font-medium text-[#6b7280]"
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border-2 border-[#e5e7eb] border-t-[#006738] animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>More products below…</span>
+                    </div>
                   )}
                 </>
               )}
 
               {/* Empty State / "Black Friday deals loading soon" with Animated Phones Cart */}
               {hasNoResults && (
-                <div className="bg-white border border-neutral-200/80 rounded-2xl px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
+                <div className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
                   <AnimatedPhonesCart />
 
                   <h2 className="text-base sm:text-xl font-extrabold text-[#080808]">
@@ -1616,7 +1641,7 @@ const PhoneSpeed = () => {
                     <button
                       type="button"
                       onClick={filtersActive && hasProducts ? resetFilters : loadProducts}
-                      className="min-h-[38px] px-5 rounded-lg bg-[#080808] text-[#FFD400] text-xs font-bold hover:bg-[#171717] transition"
+                      className="min-h-[38px] px-5 rounded bg-[#080808] text-[#FFD400] text-xs font-bold hover:bg-[#171717] transition"
                     >
                       {filtersActive && hasProducts ? "Clear filters" : "Dropping Soon"}
                     </button>

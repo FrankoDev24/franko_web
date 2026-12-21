@@ -3,6 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getHomePageAdvertisment } from "../Redux/Slice/advertismentSlice";
 
+const BANNER_PLACEHOLDER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400'%3E%3Crect width='1200' height='400' fill='%23f3f4f6'/%3E%3C/svg%3E";
+
 const InfoBanner = () => {
   const dispatch = useDispatch();
   const { advertisments } = useSelector((state) => state.advertisment);
@@ -28,20 +31,27 @@ const InfoBanner = () => {
 
   const imageUrl = homePageAd?.fileName
     ? `${backendBaseURL}/Media/Ads/${String(homePageAd.fileName).split("\\").pop()}`
-    : "https://via.placeholder.com/1200x400";
+    : BANNER_PLACEHOLDER;
 
   return (
     <div className="mx-auto px-4 md:px-8 mt-3">
       <a
         href={homePageAd?.adsNote || "#"}
-        className="block relative h-full overflow-hidden rounded-lg shadow-lg group"
+        aria-label={homePageAd?.adsTitle || "View promotional offer"}
+        className="block relative aspect-[3/1] overflow-hidden rounded-lg shadow-lg group bg-gray-100"
       >
-        <img loading="lazy" decoding="async"
+        <img
+          loading="lazy"
+          decoding="async"
           src={imageUrl}
           alt="Advertisement Banner"
           width={1200}
           height={400}
-          className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = BANNER_PLACEHOLDER;
+          }}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
       </a>
     </div>

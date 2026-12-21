@@ -86,6 +86,9 @@ const CartProductImage = ({ imagePath, productName }) => {
       alt={productName || "Product"}
       className="w-full h-full object-cover"
       loading="lazy"
+      decoding="async"
+      width={80}
+      height={80}
       onError={() => setFailed(true)}
     />
   );
@@ -679,7 +682,7 @@ const cartStyles = `
 
   .cart-header { background: #fff; border-bottom: 1px solid var(--cart-border); position: sticky; top: 0; z-index: 40; }
   .cart-header-inner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-  .cart-back-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--cart-bg-subtle); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; color: var(--cart-mid); }
+  .cart-back-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--cart-bg-subtle); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease; color: var(--cart-mid); }
   .cart-back-btn:hover { background: var(--cart-green-light); color: var(--cart-green); }
   .cart-header-icon { width: 36px; height: 36px; background: var(--cart-green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .cart-header-title { font-size: 20px; font-weight: 800; color: var(--cart-dark); letter-spacing: -0.02em; margin: 0; }
@@ -687,7 +690,7 @@ const cartStyles = `
   .cart-header-badge { background: var(--cart-green-light); color: var(--cart-green); padding: 4px 12px; border-radius: 100px; font-size: 13px; font-weight: 700; }
   .cart-id-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; padding: 2px 8px; border-radius: 100px; background: var(--cart-green-light); color: var(--cart-green); border: none; cursor: pointer; font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; max-width: 210px; }
   .cart-id-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cart-quickview-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 100px; background: var(--cart-bg-subtle); color: var(--cart-mid); border: 1px solid var(--cart-border); cursor: pointer; font-size: 12px; font-weight: 700; }
+  .cart-quickview-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--cart-radius); background: var(--cart-bg-subtle); color: var(--cart-mid); border: 1px solid var(--cart-border); cursor: pointer; font-size: 12px; font-weight: 700; }
   .cart-quickview-btn:hover { background: var(--cart-green-light); color: var(--cart-green); }
 
   .cart-notification { position: fixed; top: 16px; right: 16px; z-index: 50; max-width: 400px; padding: 12px 16px; border-radius: var(--cart-radius); border-left: 4px solid; display: flex; align-items: center; gap: 10px; animation: cart-slide-in 0.3s ease-out; }
@@ -704,7 +707,7 @@ const cartStyles = `
 
   .cart-controls { background: #fff; border: 1px solid var(--cart-border); border-radius: var(--cart-radius); padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .cart-select-label { font-size: 14px; font-weight: 600; color: var(--cart-mid); }
-  .cart-delete-selected-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--cart-radius); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: #FEF2F3; color: var(--cart-red); border: 1px solid #FFC9CF; }
+  .cart-delete-selected-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--cart-radius); font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease; background: #FEF2F3; color: var(--cart-red); border: 1px solid #FFC9CF; }
   .cart-delete-selected-btn:hover { background: #FFC9CF; }
 
   .cart-items-container { background: #fff; border: 1px solid var(--cart-border); border-radius: var(--cart-radius); overflow: hidden; }
@@ -720,13 +723,13 @@ const cartStyles = `
   .cart-item-right { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   @media (min-width: 640px) { .cart-item-right { justify-content: flex-end; gap: 24px; } }
   .cart-item-total { font-size: 15px; font-weight: 800; color: var(--cart-dark); min-width: 80px; text-align: right; }
-  .cart-remove-btn { width: 36px; height: 36px; background: #FEF2F3; border: none; border-radius: var(--cart-radius); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: var(--cart-red); }
+  .cart-remove-btn { width: 36px; height: 36px; background: #FEF2F3; border: none; border-radius: var(--cart-radius); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease; color: var(--cart-red); }
   .cart-remove-btn:hover:not(:disabled) { background: #FFC9CF; }
   .cart-remove-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .cart-divider { height: 1px; background: var(--cart-border); }
 
   .cart-qty-control { display: flex; align-items: center; background: var(--cart-bg-subtle); border: 1px solid var(--cart-border); border-radius: var(--cart-radius); }
-  .cart-qty-btn { width: 36px; height: 36px; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease; color: var(--cart-mid); }
+  .cart-qty-btn { width: 36px; height: 36px; background: transparent; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease; color: var(--cart-mid); }
   .cart-qty-btn:hover:not(:disabled) { background: var(--cart-green-light); color: var(--cart-green); }
   .cart-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .cart-qty-value { width: 40px; text-align: center; font-size: 14px; font-weight: 700; color: var(--cart-dark); }
@@ -751,7 +754,7 @@ const cartStyles = `
   .cart-mobile-summary-label { font-size: 14px; font-weight: 600; color: var(--cart-mid); }
   .cart-mobile-summary-value { font-size: 18px; font-weight: 900; color: var(--cart-red); }
 
-  .cart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: var(--cart-radius); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; }
+  .cart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: var(--cart-radius); font-size: 14px; font-weight: 700; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease; border: 2px solid transparent; }
   .cart-btn-primary { background: var(--cart-green); color: #fff; border-color: var(--cart-green); }
   .cart-btn-primary:hover { background: var(--cart-green-mid); border-color: var(--cart-green-mid); box-shadow: 0 4px 16px rgba(20, 83, 45, 0.2); }
   .cart-btn-outline { background: #fff; color: var(--cart-mid); border-color: var(--cart-border); }

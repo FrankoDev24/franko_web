@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -57,7 +58,7 @@ const formatPrice = (price) => {
 };
 
 const getImageUrl = (path) => {
-  if (!path) return "https://via.placeholder.com/500";
+  if (!path) return PRODUCT_PLACEHOLDER;
   if (path.includes("\\")) {
     return `https://testing.frankotrading.com/Media/Products_Images/${path
       .split("\\")
@@ -110,8 +111,8 @@ const Notification = ({ message, type, visible, onClose }) => {
       aria-live="polite"
     >
       <div
-        className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-semibold ${
-          type === "success" ? "bg-[#006738]" : "bg-[#A51A28]"
+        className={`flex items-center gap-2.5 px-4 py-3 rounded shadow-lg text-white text-[13px] font-semibold ${
+          type === "success" ? "bg-[#006738]" : "bg-[#BF1E30]"
         }`}
       >
         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -130,12 +131,12 @@ const Notification = ({ message, type, visible, onClose }) => {
 };
 
 const SkeletonCard = () => (
-  <div className="bg-white border border-[#e6e1dc] rounded-xl overflow-hidden">
+  <div className="bg-white border border-[#e5e7eb] rounded overflow-hidden">
     <div className="aspect-[4/3] bg-gradient-to-r from-[#E6F1EC] via-[#F7FAF9] to-[#E6F1EC] animate-pulse" />
     <div className="p-2.5 space-y-2">
       <div className="h-3 w-4/5 rounded bg-[#D5E8DF] animate-pulse" />
       <div className="h-4 w-2/5 rounded bg-[#D5E8DF] animate-pulse" />
-      <div className="h-9 w-full rounded-lg bg-[#D5E8DF] animate-pulse" />
+      <div className="h-9 w-full rounded bg-[#E9F8F0] animate-pulse" />
     </div>
   </div>
 );
@@ -144,7 +145,7 @@ const FilterChip = ({ label, onRemove }) => (
   <button
     type="button"
     onClick={onRemove}
-    className="group inline-flex items-center gap-1.5 pl-3 pr-2 py-2 sm:py-1.5 rounded-full bg-[#E6F1EC] border border-[#C7DBD2] text-xs font-semibold text-[#006738] hover:bg-[#DAEAE3] active:scale-[0.97] transition"
+    className="group inline-flex items-center gap-1.5 pl-3 pr-2 py-2 sm:py-1.5 rounded bg-[#E9F8F0] border border-[#A8E3C4] text-[12px] font-semibold text-[#006738] hover:bg-[#DAEAE3] active:scale-[0.97] transition"
   >
     <span className="max-w-[45vw] truncate">{label}</span>
     <XMarkIcon className="w-3.5 h-3.5 text-[#699983] group-hover:text-[#006738]" />
@@ -161,7 +162,7 @@ const SortSelect = ({ value, onChange, id, className = "" }) => (
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full appearance-none pl-8 pr-8 py-2.5 rounded-lg bg-white border border-[#C7DBD2] text-xs sm:text-sm font-semibold text-[#006738] outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15 cursor-pointer"
+      className="w-full appearance-none pl-8 pr-8 py-2.5 rounded bg-white border border-[#e5e7eb] text-[13px] font-semibold text-[#1a1a1a] outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15 cursor-pointer"
     >
       {SORT_OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
@@ -191,7 +192,7 @@ const ProductCard = memo(function ProductCard({
   const name = product.productName || "Unnamed product";
 
   return (
-    <article className="group flex flex-col bg-white border border-[#e6e1dc] rounded-xl overflow-hidden transition hover:border-[#C7DBD2] hover:shadow-sm">
+    <article className="group flex flex-col bg-white border border-[#e5e7eb] rounded overflow-hidden transition hover:border-[#006738] hover:shadow-sm">
       <div
         className="relative aspect-[4/3] flex items-center justify-center p-2 cursor-pointer"
         onClick={() => onOpen(product)}
@@ -206,12 +207,12 @@ const ProductCard = memo(function ProductCard({
         aria-label={`View ${name}`}
       >
         {discount > 0 && !soldOut && (
-          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#A51A28] text-white">
+          <span className="absolute top-2 right-2 z-10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-[#BF1E30] text-white">
             -{discount}%
           </span>
         )}
         {soldOut && (
-          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-[#00502C] text-white">
+          <span className="absolute top-2 left-2 z-10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-[#1a1a1a] text-white">
             Sold out
           </span>
         )}
@@ -219,9 +220,12 @@ const ProductCard = memo(function ProductCard({
           src={getImageUrl(product.productImage)}
           alt={name}
           loading="lazy"
+          decoding="async"
+          width={400}
+          height={300}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = "https://via.placeholder.com/500";
+            e.target.src = PRODUCT_PLACEHOLDER;
           }}
           className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${
             soldOut ? "opacity-60" : ""
@@ -229,17 +233,17 @@ const ProductCard = memo(function ProductCard({
         />
       </div>
 
-      <div className="flex flex-col flex-1 gap-1.5 px-2.5 pb-2.5 pt-2 border-t border-[#f1eeea]">
-        <h3 className="text-[13px] sm:text-sm font-medium text-[#2c3330] leading-snug line-clamp-2 min-h-[2.5em]">
+      <div className="flex flex-col flex-1 items-center text-center gap-1.5 px-3 pb-3 pt-2.5 border-t border-[#f1eeea]">
+        <h3 className="text-[15px] font-semibold text-[#1a1a1a] leading-[1.35] line-clamp-2 min-h-[40.5px]">
           {name}
         </h3>
 
-        <div className="flex items-baseline flex-wrap gap-x-2">
-          <span className="text-[15px] sm:text-base font-semibold text-[#006738]">
+        <div className="flex flex-col items-center justify-start min-h-[42px]">
+          <span className="text-[15px] font-black text-[#BF1E30]">
             {formatPrice(price)}
           </span>
           {discount > 0 && (
-            <span className="text-[11px] text-[#8a928e] line-through">
+            <span className="text-[12px] text-[#9ca3af] line-through">
               {formatPrice(oldPrice)}
             </span>
           )}
@@ -250,12 +254,12 @@ const ProductCard = memo(function ProductCard({
           onClick={() => onAdd(product)}
           disabled={disabled || soldOut}
           aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
-          className={`mt-auto min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-2 text-xs sm:text-[13px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed ${
+          className={`mt-auto min-h-[38px] w-full inline-flex items-center justify-center gap-1.5 rounded px-2 text-[13px] font-bold transition active:scale-[0.98] disabled:cursor-not-allowed ${
             soldOut
-              ? "bg-[#f1eeea] text-[#9aa29d] border border-[#e6e1dc]"
+              ? "bg-[#f1eeea] text-[#9aa29d] border border-[#e5e7eb]"
               : justAdded
-              ? "bg-[#006738] text-white"
-              : "bg-[#A51A28] text-white hover:bg-[#8F1624]"
+              ? "bg-[#007A41] text-white"
+              : "bg-[#006738] text-white hover:bg-[#00502C]"
           }`}
         >
           {soldOut ? (
@@ -348,8 +352,8 @@ const ShowroomProductsPage = () => {
 
     // Pagination removed: the grid reveals products in chunks as the customer
   // scrolls (infinite scroll) instead of showing numbered pages.
-  const { visibleCount, sentinelRef, hasMore, reset: resetVisible } =
-    useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, `showroom:${showRoomID}`);
+  const { visibleCount, sentinelRef, hasMore, reset: resetVisible, savePosition } =
+    useIncrementalList(filteredProducts.length, PRODUCTS_PER_PAGE, showRoomID ? `showroom:${showRoomID}` : null);
   const currentProducts = filteredProducts.slice(0, visibleCount);
 
   /* ---------- effects ---------- */
@@ -388,7 +392,7 @@ const ShowroomProductsPage = () => {
     !priceIsDefault || discountedOnly || sortBy !== DEFAULT_SORT;
   const activeFilterCount = [!priceIsDefault, discountedOnly].filter(Boolean).length;
 
-  const isInitialLoading = loading && !hasLoadedOnce;
+  const isInitialLoading = loading && !hasLoadedOnce && products.length === 0;
   const hasNoResults = hasLoadedOnce && !loading && filteredProducts.length === 0;
   const countLabel = isInitialLoading
     ? ""
@@ -436,7 +440,7 @@ const ShowroomProductsPage = () => {
     setDrawerOpen(false);
   };
 
-  const openProduct = useCallback((product) => navigate(getProductUrl(product)), [navigate]);
+  const openProduct = useCallback((product) => { savePosition(); navigate(getProductUrl(product)); }, [navigate, savePosition]);
 
   const handleAddToCart = useCallback(
     async (product) => {
@@ -468,9 +472,9 @@ const ShowroomProductsPage = () => {
 
   /* ---------- filters panel (sidebar + sheet — exact Speed page UI) ---------- */
 
-  const panel = "bg-white border border-[#e6e1dc] rounded-lg p-4";
+  const panel = "bg-white border border-[#e5e7eb] rounded p-4";
   const priceInput =
-    "w-full pl-6 pr-2 py-2.5 border border-[#e6e1dc] rounded-lg text-sm outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15";
+    "w-full pl-6 pr-2 py-2.5 border border-[#e5e7eb] rounded text-[14px] outline-none focus:border-[#006738] focus:ring-2 focus:ring-[#006738]/15";
 
   const renderFilters = () => (
     <div className="flex flex-col gap-3">
@@ -512,7 +516,7 @@ const ShowroomProductsPage = () => {
         <button
           type="button"
           onClick={applyPriceFilter}
-          className="w-full min-h-[44px] bg-[#006738] text-white text-sm font-semibold rounded-lg hover:bg-[#00502C] active:scale-[0.98] transition"
+          className="w-full min-h-[44px] bg-[#006738] text-white text-[14px] font-bold rounded hover:bg-[#007A41] active:scale-[0.98] transition"
         >
           Apply price
         </button>
@@ -520,7 +524,7 @@ const ShowroomProductsPage = () => {
 
       <div className={`${panel} flex items-center justify-between gap-3`}>
         <div className="flex items-center gap-2 text-sm font-semibold min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#E6F1EC] flex items-center justify-center text-[#006738] flex-shrink-0">
+          <span className="w-7 h-7 rounded bg-[#E6F1EC] flex items-center justify-center text-[#006738] flex-shrink-0">
             <TagIcon className="h-4 w-4" />
           </span>
           <span className="truncate">Discounted only</span>
@@ -558,10 +562,10 @@ const ShowroomProductsPage = () => {
                   key={room.showRoomID}
                   aria-pressed={isCurrent}
                   onClick={() => handleShowroomSelect(room.showRoomID)}
-                  className={`px-3 py-2 min-h-[38px] text-xs rounded-full border font-medium transition active:scale-[0.97] ${
+                  className={`px-3 py-2 min-h-[38px] text-[13px] rounded border font-semibold transition active:scale-[0.97] ${
                     isCurrent
                       ? "bg-[#006738] text-white border-[#006738]"
-                      : "bg-white text-[#5c6661] border-[#e6e1dc] hover:border-[#85B49F]"
+                      : "bg-white text-[#5c6661] border-[#e5e7eb] hover:border-[#85B49F]"
                   }`}
                 >
                   {room.showRoomName}
@@ -576,7 +580,7 @@ const ShowroomProductsPage = () => {
         <button
           type="button"
           onClick={resetFilters}
-          className="w-full min-h-[44px] bg-white text-[#96333E] border border-[#E7CCCF] rounded-lg text-sm font-semibold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
+          className="w-full min-h-[44px] bg-white text-[#BF1E30] border border-[#FFC9CF] rounded text-[14px] font-bold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
         >
           Reset all filters
         </button>
@@ -639,7 +643,7 @@ const ShowroomProductsPage = () => {
       <div className="speed-scroll min-h-screen bg-[#f7f5f3] text-[#2c3330]">
         <div className="mx-auto w-full max-w-[1800px] px-2.5 sm:px-5 lg:px-8 py-3">
           {/* ---------- Page Header ---------- */}
-          <header className="flex items-center justify-between gap-3 bg-white border border-[#e6e1dc] rounded-xl px-4 py-3.5 md:px-5">
+          <header className="flex items-center justify-between gap-3 bg-white border border-[#e5e7eb] rounded px-4 py-3.5 md:px-5">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-1.5 h-8 rounded-full bg-[#006738] flex-shrink-0" />
               <div className="min-w-0">
@@ -658,13 +662,13 @@ const ShowroomProductsPage = () => {
           </header>
 
           {/* ---------- Sticky toolbar (mobile + tablet) ---------- */}
-          <div className="speed-sticky lg:hidden -mx-2.5 sm:-mx-5 px-2.5 sm:px-5 pt-3 pb-2.5 bg-[#f7f5f3]/95 backdrop-blur-sm border-b border-[#e6e1dc]">
+          <div className="speed-sticky lg:hidden -mx-2.5 sm:-mx-5 px-2.5 sm:px-5 pt-3 pb-2.5 bg-[#f7f5f3]/95 backdrop-blur-sm border-b border-[#e5e7eb]">
             <div className="flex items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Open filters"
-                className="relative flex-shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-4 rounded-lg bg-[#006738] text-white text-xs sm:text-sm font-semibold active:scale-[0.98] transition"
+                className="relative flex-shrink-0 min-h-[44px] inline-flex items-center gap-1.5 px-3 sm:px-4 rounded bg-[#006738] text-white text-[14px] font-bold hover:bg-[#007A41] active:scale-[0.98] transition"
               >
                 <FunnelIcon className="w-4 h-4" />
                 <span className="hidden xs:inline">Filters</span>
@@ -715,7 +719,7 @@ const ShowroomProductsPage = () => {
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
-                    className="p-2 -mr-2 rounded-lg hover:bg-[#f7f5f3] active:scale-95 transition"
+                    className="p-2 -mr-2 rounded hover:bg-[#f7f5f3] active:scale-95 transition"
                     aria-label="Close filters"
                   >
                     <XMarkIcon className="w-5 h-5" />
@@ -731,7 +735,7 @@ const ShowroomProductsPage = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="min-h-[46px] rounded-lg border border-[#E7CCCF] text-[#96333E] text-sm font-semibold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
+                    className="min-h-[44px] rounded border border-[#FFC9CF] text-[#BF1E30] text-[14px] font-bold hover:bg-[#F7EDEE] active:scale-[0.98] transition"
                   >
                     Reset
                   </button>
@@ -742,7 +746,7 @@ const ShowroomProductsPage = () => {
                       setDrawerOpen(false);
                       scrollToGrid();
                     }}
-                    className="min-h-[46px] rounded-lg bg-[#006738] text-white text-sm font-semibold hover:bg-[#00502C] active:scale-[0.98] transition"
+                    className="min-h-[44px] rounded bg-[#006738] text-white text-[14px] font-bold hover:bg-[#007A41] active:scale-[0.98] transition"
                   >
                     Show {filteredProducts.length} results
                   </button>
@@ -841,13 +845,24 @@ const ShowroomProductsPage = () => {
                   </div>
 
                   {hasMore && (
-                    <div ref={sentinelRef} aria-hidden="true" className="h-12" />
+                    <div
+                      ref={sentinelRef}
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center justify-center gap-2 py-6 text-[13px] font-medium text-[#6b7280]"
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border-2 border-[#e5e7eb] border-t-[#006738] animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>More products below…</span>
+                    </div>
                   )}
                 </>
               )}
 
               {hasNoResults && (
-                <div className="bg-white border border-[#e6e1dc] rounded-xl p-8 sm:p-12 text-center">
+                <div className="bg-white border border-[#e5e7eb] rounded p-8 sm:p-12 text-center">
                   <h2 className="text-xl sm:text-2xl font-semibold text-[#006738] mb-2">
                     {filtersActive
                       ? "No matches for these filters"
@@ -863,7 +878,7 @@ const ShowroomProductsPage = () => {
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="min-h-[46px] px-6 rounded-lg bg-[#006738] text-white text-sm font-semibold hover:bg-[#00502C] active:scale-[0.98] transition"
+                        className="min-h-[44px] px-6 rounded bg-[#006738] text-white text-[14px] font-bold hover:bg-[#007A41] active:scale-[0.98] transition"
                       >
                         Clear all filters
                       </button>

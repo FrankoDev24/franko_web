@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -162,7 +163,7 @@ const NewArrivals = () => {
   // ==================== HELPERS ====================
 
   const getValidImageUrl = (imagePath) => {
-    if (!imagePath) return "https://via.placeholder.com/150";
+    if (!imagePath) return PRODUCT_PLACEHOLDER;
     return imagePath.includes("\\")
       ? `https://testing.frankotrading.com/Media/Products_Images/${imagePath.split("\\").pop()}`
       : imagePath;
@@ -269,7 +270,7 @@ const NewArrivals = () => {
           font-weight: 600;
           color: var(--na-green);
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           white-space: nowrap;
           flex-shrink: 0;
           cursor: pointer;
@@ -291,7 +292,7 @@ const NewArrivals = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
 
         .na-see-more:hover .na-see-more-arrow {
@@ -336,7 +337,7 @@ const NewArrivals = () => {
           border-radius: var(--na-radius);
           overflow: hidden;
           background: #fff;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           cursor: pointer;
         }
 
@@ -395,7 +396,7 @@ const NewArrivals = () => {
           background: #fff;
           border: none;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
@@ -424,11 +425,11 @@ const NewArrivals = () => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          min-height: 35px;
+          min-height: 40.5px;
         }
 
         .na-card-price {
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 900;
           color: var(--na-red);
           margin-top: 2px;
@@ -578,14 +579,14 @@ const NewArrivals = () => {
                       <img
                         src={getValidImageUrl(productImage)}
                         alt={productName}
-                        loading={recentProducts.indexOf(product) < 4 ? "eager" : "lazy"}
-                        fetchPriority={recentProducts.indexOf(product) === 0 ? "high" : "auto"}
+                        loading="lazy"
+                        fetchPriority="auto"
                         decoding="async"
                         width={300}
                         height={300}
                         onError={(e) => {
                           e.target.onerror = null;
-                          e.target.src = "https://via.placeholder.com/150";
+                          e.target.src = PRODUCT_PLACEHOLDER;
                         }}
                       />
                     </div>

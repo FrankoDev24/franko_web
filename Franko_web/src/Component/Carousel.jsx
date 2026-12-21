@@ -6,9 +6,12 @@ import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
 
 import { getBannerPageAdvertisment } from "../Redux/Slice/advertismentSlice";
-import ban from "../assets/banner.jpg";
+import ban from "../assets/banner.webp";
 
 const backendBaseURL = "https://testing.frankotrading.com";
+const BANNER_WIDTH = 1200;
+const BANNER_HEIGHT = 484;
+const DEFAULT_HEIGHT_RATIO = BANNER_HEIGHT / BANNER_WIDTH;
 
 export default function Carousel() {
   const dispatch = useDispatch();
@@ -21,16 +24,21 @@ export default function Carousel() {
     const rows = Array.isArray(cachedBanner?.data) ? cachedBanner.data : cachedBanner?.data?.data;
     return Array.isArray(rows) ? rows.slice(1) : [];
   });
-  const [heightRatio, setHeightRatio] = useState(0.0);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
+  );
 
   useEffect(() => {
-    const img = new Image();
-    img.src = ban;
-    img.onload = () => {
-      const r = img.naturalHeight / img.naturalWidth;
-      setHeightRatio(Number.isFinite(r) && r > 0 ? r : 0.5625);
-    };
-    img.onerror = () => setHeightRatio(0.5625);
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
   }, []);
 
   useEffect(() => {
@@ -69,17 +77,20 @@ export default function Carousel() {
     if (autoplay && autoplay.isPaused()) autoplay.play();
   };
 
-  const renderSplide = (isMobile) => {
+  const renderSplide = () => {
     // Keep the static banner (with reserved aspect ratio) whenever there is
     // nothing to slide — an empty Splide collapses and shifts the whole page.
-    if (!heightRatio || filteredAds.length === 0) {
+    if (loading || filteredAds.length === 0) {
       return (
         <img
           src={ban}
           alt="Franko Trading"
-          width={1600}
-          height={645}
-          className="w-full h-full object-cover rounded-lg"
+          width={BANNER_WIDTH}
+          height={BANNER_HEIGHT}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-full object-cover rounded-lg block"
         />
       );
     }
@@ -96,7 +107,7 @@ export default function Carousel() {
       pauseOnFocus: true,
       resetProgress: false,
       easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
-      heightRatio,
+      heightRatio: DEFAULT_HEIGHT_RATIO,
       autoHeight: false,
     };
 
@@ -112,6 +123,15 @@ export default function Carousel() {
           .carousel-container .splide__list,
           .carousel-container .splide__slide {
             height: 100%;
+          }
+
+          .carousel-container .splide.is-initialized,
+          .carousel-container .splide.is-rendered {
+            visibility: visible;
+          }
+
+          .carousel-container .splide__track--fade > .splide__list > .splide__slide {
+            transition-property: opacity !important;
           }
 
           .banner-slide {
@@ -140,7 +160,7 @@ export default function Carousel() {
             border: none;
             border-radius: 4px;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s ease;
             box-shadow: 0 2px 10px rgba(220, 38, 38, 0.25);
             z-index: 12;
           }
@@ -152,6 +172,7 @@ export default function Carousel() {
         `}</style>
 
         <Splide
+          key={isMobile ? "mobile" : "desktop"}
           ref={splideRef}
           options={options}
           onMounted={() => startAutoplay()}
@@ -170,17 +191,23 @@ export default function Carousel() {
                 >
                   <img
                     src={imageUrl}
+                    width={BANNER_WIDTH}
+                    height={BANNER_HEIGHT}
                     loading={index === 0 ? "eager" : "lazy"}
                     fetchPriority={index === 0 ? "high" : "auto"}
                     decoding="async"
-                    alt="Franko Trading"
+                    alt={ad?.adsTitle || "Franko Trading promotion"}
                     className="banner-media shadow-lg"
-                    onError={(e) => (e.currentTarget.src = ban)}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = ban;
+                    }}
                   />
 
                   {ad?.adsNote && (
                     <div className="absolute bottom-2 left-2 sm:bottom-4 sm:left-6 z-10">
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleBannerClick(ad?.adsNote);
@@ -202,24 +229,8 @@ export default function Carousel() {
 
   return (
     <div className="mx-auto p-1 md:p-2 carousel-container">
-      <div className="flex flex-col md:flex-row relative bg-gray-30">
-        {/* Desktop */}
-        <div className="hidden md:block w-full">
-          {loading ? (
-            <img src={ban} alt="Franko Trading" width={1600} height={645} className="w-full h-full object-cover rounded-lg" />
-          ) : (
-            renderSplide(false)
-          )}
-        </div>
-
-        {/* Mobile */}
-        <div className="md:hidden w-full relative">
-          {loading ? (
-            <img src={ban} alt="Franko Trading" width={1600} height={645} className="w-full h-full object-cover rounded-lg" />
-          ) : (
-            renderSplide(true)
-          )}
-        </div>
+      <div className="w-full relative overflow-hidden rounded-lg aspect-[1200/484] bg-gray-100">
+        {renderSplide()}
       </div>
     </div>
   );

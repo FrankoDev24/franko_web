@@ -577,6 +577,10 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
               <img
                 src={imageUrl}
                 alt={item?.productName || 'Product'}
+                loading="lazy"
+                decoding="async"
+                width={56}
+                height={56}
                 style={{
                   width: '100%',
                   height: '100%',

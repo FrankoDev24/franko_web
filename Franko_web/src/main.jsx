@@ -7,12 +7,7 @@ import { Provider } from "react-redux";
 import { store, persistor } from "./Redux/store.js";
 import { PersistGate } from "redux-persist/integration/react";
 import { ThemeProvider } from "@material-tailwind/react/context/theme";
-import TagManager from "react-gtm-module";
 import { startActivityTracking } from "./utils/activityTracker";
-
-TagManager.initialize({
-  gtmId: "GTM-WKCL4JTV",
-});
 
 startActivityTracking();
 

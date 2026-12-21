@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Helmet } from "react-helmet";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import Confetti from "react-confetti";
 import useWindowSize from "react-use/lib/useWindowSize";
@@ -154,7 +155,7 @@ const OrderSuccess = () => {
           background: #fff; border: 1px solid var(--or-border);
           border-radius: var(--or-radius); overflow: hidden;
           opacity: 0; transform: translateY(12px);
-          transition: all 0.5s ease;
+          transition: color 0.5s ease, background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.5s ease, transform 0.5s ease;
         }
         .or-card-visible { opacity: 1; transform: translateY(0); }
 
@@ -268,7 +269,7 @@ const OrderSuccess = () => {
         .or-btn {
           flex: 1; padding: 14px 20px; border: none;
           border-radius: var(--or-radius); font-size: 14px; font-weight: 700;
-          cursor: pointer; transition: all 0.15s; font-family: var(--or-font);
+          cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; font-family: var(--or-font);
           display: flex; align-items: center; justify-content: center; gap: 8px;
         }
         .or-btn:active { transform: scale(0.98); }
@@ -306,7 +307,7 @@ const OrderSuccess = () => {
           background: var(--or-bg); border: 1px solid var(--or-border);
           border-radius: var(--or-radius); text-align: center;
           opacity: 0; transform: translateY(12px);
-          transition: all 0.5s ease 0.2s;
+          transition: color 0.5s ease 0.2s, background-color 0.5s ease 0.2s, border-color 0.5s ease 0.2s, box-shadow 0.5s ease 0.2s, opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
         }
         .or-note-visible { opacity: 1; transform: translateY(0); }
 
@@ -328,7 +329,11 @@ const OrderSuccess = () => {
         />
       )}
 
-      <div className="or-root">
+      <Helmet>
+        <title>Order Confirmed | Franko Trading</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <main className="or-root">
         <div className="or-container">
           <div className="or-page-header">
             <div className="or-page-header-accent" />
@@ -426,7 +431,7 @@ const OrderSuccess = () => {
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 };

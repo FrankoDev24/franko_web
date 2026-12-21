@@ -13,6 +13,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { HeartIcon as HeartSolidIcon } from "@heroicons/react/24/solid";
 import { Helmet } from "react-helmet";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 // Import the actual hook, not the shopping-cart page or a separate ./Cart module.
 import useAddToCart from "../Component/Cart";
 import AuthModal from "../Component/AuthModal";
@@ -233,10 +234,14 @@ const ProductDetailModal = ({ productID, isModalVisible, onClose }) => {
                 <img
                   src={imageUrl}
                   alt={product.productName}
+                  loading="eager"
+                  decoding="async"
+                  width={400}
+                  height={400}
                   className="pdm-product-image"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "https://via.placeholder.com/400";
+                    e.target.src = PRODUCT_PLACEHOLDER;
                   }}
                 />
               </div>
@@ -335,7 +340,7 @@ const ProductDetailModal = ({ productID, isModalVisible, onClose }) => {
 
 const modalStyles = `
   .pdm-modal-wrap .ant-modal-content {
-    border-radius: 6px !important;
+    border-radius: 4px !important;
     overflow: hidden !important;
     padding: 0 !important;
     box-shadow: 0 25px 60px rgba(0,0,0,0.2) !important;
@@ -357,7 +362,7 @@ const modalStyles = `
     width: 36px; height: 36px; border-radius: 50%;
     background: #fff; border: 1px solid #e0e0e0;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer; transition: all 0.15s; color: #555;
+    cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s; color: #555;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
   }
   .pdm-close-btn:hover { background: #f5f5f5; border-color: #ccc; color: #1a1a1a; transform: scale(1.05); }
@@ -400,7 +405,7 @@ const modalStyles = `
     width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.9);
     backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,0.06);
     display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: all 0.2s; color: #555; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s; color: #555; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
   }
   .pdm-icon-btn:hover { background: #fff; transform: scale(1.08); box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
   .pdm-icon-btn-active { background: #FFF0F2 !important; border-color: #FFCCD2 !important; }
@@ -437,7 +442,7 @@ const modalStyles = `
   /* ==================== PRICE BLOCK ==================== */
   .pdm-price-block {
     background: linear-gradient(135deg, #FEF2F3 0%, #fff7ed 100%);
-    border: 1px solid #FFC9CF; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px;
+    border: 1px solid #FFC9CF; border-radius: 4px; padding: 14px 16px; margin-bottom: 16px;
   }
   .pdm-price-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .pdm-price-current { font-size: 26px; font-weight: 900; color: #BF1E30; letter-spacing: -0.02em; line-height: 1; }
@@ -467,7 +472,7 @@ const modalStyles = `
   .pdm-section-title::before { content: ''; width: 3px; height: 16px; background: #006738; border-radius: 2px; flex-shrink: 0; }
   .pdm-description-content {
     font-size: 14px; font-weight: 400; color: #555; line-height: 1.7; white-space: pre-line;
-    background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; padding: 14px 16px;
+    background: #fafafa; border: 1px solid #f0f0f0; border-radius: 4px; padding: 14px 16px;
   }
   @media (min-width: 1024px) { .pdm-description-content { font-size: 15px; } }
 
@@ -484,16 +489,16 @@ const modalStyles = `
   .pdm-cart-bar-total-value { font-size: 20px; font-weight: 900; color: #1a1a1a; letter-spacing: -0.02em; line-height: 1.1; }
   @media (min-width: 1024px) { .pdm-cart-bar-total-value { font-size: 22px; } }
   .pdm-cart-btn {
-    flex: 1; height: 48px; background: #006738; color: #fff; border: none; border-radius: 6px;
+    flex: 1; height: 48px; background: #006738; color: #fff; border: none; border-radius: 4px;
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
     font-family: 'Plus Jakarta Sans', sans-serif; box-shadow: 0 2px 8px rgba(20, 83, 45, 0.2);
   }
   .pdm-cart-btn:hover:not(:disabled) { background: #007A41; box-shadow: 0 4px 14px rgba(20, 83, 45, 0.3); transform: translateY(-1px); }
   .pdm-cart-btn:active:not(:disabled) { transform: translateY(0); }
   .pdm-cart-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
   .pdm-cart-btn-success { background: #00914E !important; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3) !important; }
-  @media (min-width: 1024px) { .pdm-cart-btn { height: 52px; font-size: 16px; } }
+  @media (min-width: 1024px) { .pdm-cart-btn { height: 48px; font-size: 14px; } }
   .pdm-cart-error { flex-basis: 100%; font-size: 12px; font-weight: 600; color: #A51A28; }
   .pdm-btn-spinner {
     width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;

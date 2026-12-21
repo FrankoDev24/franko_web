@@ -1,4 +1,5 @@
 // src/pages/Cart.jsx
+import { Helmet } from "react-helmet";
 import CartView from "../Component/CartView";
 
 /**
@@ -9,6 +10,14 @@ import CartView from "../Component/CartView";
  * to open; the slice keeps every product added under that one id instead
  * of collapsing the cart to the single record Cart-GetbyID returns.
  */
-const Cart = () => <CartView />;
+const Cart = () => (
+  <main>
+    <Helmet>
+      <title>Shopping Cart | Franko Trading</title>
+      <meta name="robots" content="noindex" />
+    </Helmet>
+    <CartView />
+  </main>
+);
 
 export default Cart;

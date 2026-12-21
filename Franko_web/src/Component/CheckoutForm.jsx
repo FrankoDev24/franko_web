@@ -44,7 +44,7 @@ const checkoutFormStyles = `
 .cf-form-ui .ant-input-number,
 .cf-form-ui .ant-select-selector {
   border-color: #D5E9E0 !important;
-  border-radius: 12px !important;
+  border-radius: 4px !important;
 }
 .cf-form-ui .ant-input-affix-wrapper,
 .cf-form-ui .ant-input,
@@ -83,7 +83,7 @@ const checkoutFormStyles = `
   gap: 14px;
   padding: 15px 16px;
   border: 1px solid #CFEFE0;
-  border-radius: 16px;
+  border-radius: 4px;
   background: linear-gradient(135deg, #ffffff 0%, #F3FBF7 100%);
   color: #1f2937;
   cursor: pointer;
@@ -105,7 +105,7 @@ const checkoutFormStyles = `
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 4px;
   background: #DAFEEE;
   border: 1px solid #B8FADC;
   color: #00914E;
@@ -146,7 +146,7 @@ const checkoutFormStyles = `
   gap: 6px;
   padding: 8px 11px;
   border: 1px solid #B8FADC;
-  border-radius: 10px;
+  border-radius: 4px;
   background: #EFFEF7;
   color: #00874B;
   font-size: 12px;
@@ -161,7 +161,7 @@ const checkoutFormStyles = `
   gap: 12px;
   padding: 15px;
   border: 1px solid #CCF0DF;
-  border-radius: 14px;
+  border-radius: 4px;
   background: #EFFEF7;
 }
 .cf-guest-gate-icon {
@@ -170,7 +170,7 @@ const checkoutFormStyles = `
   height: 38px;
   flex: 0 0 38px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #DAFEEE;
   color: #00874B;
   font-size: 17px;
@@ -233,7 +233,7 @@ const checkoutFormStyles = `
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 4px;
   background: #DAFEEE;
   border: 1px solid #B8FADC;
   color: #00914E;
@@ -265,7 +265,7 @@ const checkoutFormStyles = `
   gap: 4px;
   padding: 4px;
   margin-bottom: 18px;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #F1FBF6;
   border: 1px solid #DAFEEE;
 }
@@ -276,13 +276,13 @@ const checkoutFormStyles = `
   gap: 6px;
   height: 36px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 4px;
   background: transparent;
   color: #5c7666;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all .18s ease;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease, transform .18s ease;
 }
 .cf-mode-tab:hover:not(.is-active) {
   color: #007A41;
@@ -307,7 +307,7 @@ const checkoutFormStyles = `
 }
 .cf-location-search .ant-input-affix-wrapper {
   min-height: 44px;
-  border-radius: 12px !important;
+  border-radius: 4px !important;
   border-color: #D4EEE2 !important;
   background: #FAFDFC;
 }
@@ -346,7 +346,7 @@ const checkoutFormStyles = `
   gap: 12px;
   padding: 10px 13px;
   border: 1px solid #E6F4EE;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #ffffff;
   cursor: pointer;
   text-align: left;
@@ -389,7 +389,7 @@ const checkoutFormStyles = `
 .cf-location-selects .ant-select-selector {
   min-height: 44px !important;
   align-items: center;
-  border-radius: 12px !important;
+  border-radius: 4px !important;
   border-color: #D4EEE2 !important;
   background: #FAFDFC !important;
 }
@@ -420,7 +420,7 @@ const checkoutFormStyles = `
   margin-top: 14px;
   padding: 12px 14px;
   border: 1px solid #B8FADC;
-  border-radius: 13px;
+  border-radius: 4px;
   background: #EFFEF7;
 }
 .cf-selected-location-icon {
@@ -458,7 +458,7 @@ const checkoutFormStyles = `
 
 .cf-manual-textarea.ant-input-textarea-affix-wrapper,
 .cf-manual-textarea .ant-input {
-  border-radius: 12px !important;
+  border-radius: 4px !important;
   border-color: #D4EEE2 !important;
   background: #FAFDFC;
 }
@@ -473,7 +473,7 @@ const checkoutFormStyles = `
   align-items: center;
   margin-top: 14px;
   padding: 10px 12px;
-  border-radius: 11px;
+  border-radius: 4px;
   background: #F5FCF9;
   border: 1px solid #E0F4EB;
 }
@@ -504,7 +504,7 @@ const checkoutFormStyles = `
 .cf-location-empty {
   padding: 18px 14px;
   border: 1px dashed #C9EFDE;
-  border-radius: 12px;
+  border-radius: 4px;
   background: #F8FDFB;
   color: #5b7263;
   font-size: 12.5px;
@@ -533,7 +533,7 @@ const checkoutFormStyles = `
 .cf-location-footer .ant-btn {
   min-height: 42px;
   padding: 0 18px;
-  border-radius: 11px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 750;
 }
@@ -570,7 +570,7 @@ const checkoutFormStyles = `
     width: 40px;
     height: 40px;
     flex-basis: 40px;
-    border-radius: 12px;
+    border-radius: 4px;
   }
   .cf-address-action {
     padding: 7px;

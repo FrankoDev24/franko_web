@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Phone, Laptop, Tv, Headphones, MapPin, Users, Award, Heart, Zap, Shield, Truck, RotateCcw, CheckCircle, MessageCircle, ArrowRight, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
 
 export default function AboutUs() {
   const navigate = useNavigate();
@@ -199,7 +200,7 @@ export default function AboutUs() {
           border: none;
           border-radius: var(--ab-radius);
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           font-family: var(--ab-font);
         }
         .ab-btn-primary:hover {
@@ -217,7 +218,7 @@ export default function AboutUs() {
           border: 2px solid rgba(255, 255, 255, 0.6);
           border-radius: var(--ab-radius);
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           font-family: var(--ab-font);
         }
         .ab-btn-outline:hover {
@@ -359,7 +360,7 @@ export default function AboutUs() {
           border: none;
           border-radius: var(--ab-radius);
           cursor: pointer;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           font-family: var(--ab-font);
           margin-top: 8px;
         }
@@ -464,7 +465,7 @@ export default function AboutUs() {
           border-radius: var(--ab-radius);
           padding: 28px 20px;
           text-align: center;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
         }
         .ab-value-card:hover {
           border-color: var(--ab-green-600);
@@ -581,7 +582,11 @@ export default function AboutUs() {
         .ab-bg-gradient { background: linear-gradient(135deg, #EFFEF7, #eff6ff); }
       `}</style>
 
-      <div className="ab-root">
+      <Helmet>
+        <title>About Us | Franko Trading</title>
+        <meta name="description" content="Learn about Franko Trading Limited, Ghana's trusted electronics and mobile phone retailer since 2004." />
+      </Helmet>
+      <main className="ab-root">
         {/* ==================== HERO ==================== */}
         <div className="ab-hero">
           <div className="ab-hero-bg-circle" style={{ width: 200, height: 200, top: 40, left: 40 }} />
@@ -803,7 +808,7 @@ export default function AboutUs() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

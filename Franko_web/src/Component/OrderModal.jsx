@@ -223,7 +223,7 @@ const formatDateTime = (dateString) => {
           .meta-details strong{color:#374151}
           .content{padding:26px 32px}
           .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
-          .info-card{background:#f9fafb;border:1px solid #f3f4f6;border-radius:12px;padding:16px}
+          .info-card{background:#f9fafb;border:1px solid #f3f4f6;border-radius:4px;padding:16px}
           .info-card.highlight{border-left:4px solid #006738;background:linear-gradient(135deg,#f9fafb,#EFFEF7)}
           .info-title{font-size:11px;font-weight:800;color:#006738;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
           .info-row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px dashed #f3f4f6}
@@ -231,9 +231,9 @@ const formatDateTime = (dateString) => {
           .info-label{color:#6b7280;font-weight:500}.info-value{font-weight:700;text-align:right;max-width:65%;color:#111827}
           .section-title{font-size:13px;font-weight:800;margin:20px 0 12px;display:flex;align-items:center;gap:8px;color:#111827}
           .section-title::before{content:'';width:4px;height:16px;background:#006738;border-radius:2px;display:inline-block}
-          table{width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;margin:12px 0 18px}
+          table{width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;margin:12px 0 18px}
           thead{background:#f9fafb}th{padding:12px;font-size:10px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;text-align:left;border-bottom:1px solid #e5e7eb}
-          .totals{margin-left:auto;max-width:320px;margin-top:10px;background:#f9fafb;border:1px solid #f3f4f6;border-radius:12px;padding:14px}
+          .totals{margin-left:auto;max-width:320px;margin-top:10px;background:#f9fafb;border:1px solid #f3f4f6;border-radius:4px;padding:14px}
           .total-row{display:flex;justify-content:space-between;padding:7px 0;font-size:12px}
           .total-row.grand{font-size:16px;font-weight:900;border-top:2px solid #111827;margin-top:8px;padding-top:12px}
           .total-row.grand span:last-child{color:#006738}
@@ -433,6 +433,10 @@ const formatDateTime = (dateString) => {
               <img
                 src={imageUrl}
                 alt={item?.productName || "Product"}
+                loading="lazy"
+                decoding="async"
+                width={56}
+                height={56}
                 style={{ width: "100%", height: "100%", objectFit: "cover", cursor: "pointer" }}
                 onError={handleImageError}
                 onClick={() => setImagePreview({ visible: true, url: imageUrl })}
@@ -455,7 +459,7 @@ const formatDateTime = (dateString) => {
   return (
     <>
       <style>{`
-        .order-modal-pro .ant-modal-content{border-radius:16px;overflow:hidden;padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.12)}
+        .order-modal-pro .ant-modal-content{border-radius:4px;overflow:hidden;padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.12)}
         .order-modal-pro .ant-modal-header{padding:0;border-bottom:none;background:#fff}
         .order-modal-pro .ant-modal-body{padding:0}
         .order-modal-pro .ant-modal-footer{padding:0;border:none}
@@ -463,7 +467,7 @@ const formatDateTime = (dateString) => {
         .custom-scrollbar::-webkit-scrollbar-track{background:#f9fafb}
         .custom-scrollbar::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}
         @media (max-width:768px){.order-modal-pro .ant-modal{max-width:calc(100vw - 16px) !important;margin:8px !important}}
-        .cancel-success-modal .ant-modal-content{border-radius:20px;overflow:hidden;padding:0}
+        .cancel-success-modal .ant-modal-content{border-radius:4px;overflow:hidden;padding:0}
         .cancel-success-modal .ant-result-icon .anticon{font-size:64px}
       `}</style>
 
@@ -480,7 +484,7 @@ const formatDateTime = (dateString) => {
           <div style={{ padding: "14px 18px", borderBottom: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 36, height: 36, borderRadius: 10, overflow: "hidden", background: "#fff", border: "1px solid #EFFEF7", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <img src={COMPANY_INFO.logoPath} alt="Franko" style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={(e) => { e.target.style.display='none'; e.target.parentElement.innerHTML='<div style="width:100%;height:100%;background:linear-gradient(135deg,#006738,#00914E);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;">F</div>' }} />
+                <img src={COMPANY_INFO.logoPath} alt="Franko" loading="lazy" decoding="async" width={36} height={36} style={{ width: "100%", height: "100%", objectFit: "contain" }} onError={(e) => { e.target.style.display='none'; e.target.parentElement.innerHTML='<div style="width:100%;height:100%;background:linear-gradient(135deg,#006738,#00914E);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;">F</div>' }} />
               </div>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -644,7 +648,7 @@ const formatDateTime = (dateString) => {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 10, color: "#9ca3af" }}>
-                <img src={COMPANY_INFO.logoPath} alt="logo" style={{ width: 14, height: 14, objectFit: "contain" }} onError={(e) => (e.target.style.display = "none")} />
+                <img src={COMPANY_INFO.logoPath} alt="logo" loading="lazy" decoding="async" width={14} height={14} style={{ width: 14, height: 14, objectFit: "contain" }} onError={(e) => (e.target.style.display = "none")} />
                 <span>{COMPANY_INFO.name} • {COMPANY_INFO.tagline} • {COMPANY_INFO.phone} • {COMPANY_INFO.email}</span>
               </div>
             </div>
@@ -695,7 +699,7 @@ const formatDateTime = (dateString) => {
                   📞 Need help? Contact us at <strong>{COMPANY_INFO.phone}</strong> or <strong>{COMPANY_INFO.email}</strong>
                 </div>
                 <div style={{ marginTop: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 11, color: "#9ca3af" }}>
-                  <img src={COMPANY_INFO.logoPath} alt="logo" style={{ width: 20, height: 20, objectFit: "contain" }} onError={(e) => (e.target.style.display = "none")} />
+                  <img src={COMPANY_INFO.logoPath} alt="logo" loading="lazy" decoding="async" width={20} height={20} style={{ width: 20, height: 20, objectFit: "contain" }} onError={(e) => (e.target.style.display = "none")} />
                   <span>{COMPANY_INFO.name} • {COMPANY_INFO.tagline}</span>
                 </div>
               </div>

@@ -1,4 +1,6 @@
 import ProductDetailSkeleton from "../Component/ProductDetailSkeleton";
+import { scrollToY } from "../utils/scrollTo";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import { rememberedProduct, freshProductDetails } from "../utils/productMemory.mjs";
 import { displayProductTag } from "../utils/productPresentation.mjs";
 import { indexedProduct } from "../utils/productRouteIndex.mjs";
@@ -58,7 +60,7 @@ const formatPrice = (price) => {
 
 const getValidImageUrl = (imagePath) => {
   if (!imagePath || typeof imagePath !== "string") {
-    return "https://via.placeholder.com/150";
+    return PRODUCT_PLACEHOLDER;
   }
   if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
     return imagePath;
@@ -286,7 +288,7 @@ const ProductDescription = () => {
     const uniqueUrls = [...new Set(resolvedUrls)];
     return uniqueUrls.length > 0
       ? uniqueUrls
-      : ["https://via.placeholder.com/150"];
+      : [PRODUCT_PLACEHOLDER];
   }, [currentProduct]);
 
   // Reset selected image index when navigating to a new product
@@ -414,7 +416,7 @@ const ProductDescription = () => {
   const showFlixMedia = isValidSamsungProduct();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToY(0, "auto");
   }, [rawParam]);
 
   // ==================== PRODUCT DATA - SLUG RESOLUTION ====================
@@ -849,9 +851,14 @@ const ProductDescription = () => {
       <img
         src={imageUrl}
         alt="Product"
+        loading="lazy"
+        decoding="async"
+        width={64}
+        height={64}
         className="w-full h-full object-cover rounded"
         onError={(e) => {
-          e.target.src = "https://via.placeholder.com/150";
+          e.target.onerror = null;
+          e.target.src = PRODUCT_PLACEHOLDER;
         }}
       />
     );
@@ -916,7 +923,7 @@ const ProductDescription = () => {
     // If we have determined the slug is invalid after catalogue loaded, show 404-style message
     if ((slugResolveError || productDetailError || catalogueError) && !productDetailLoading) {
       return (
-        <div className="pd-root max-w-7xl mx-auto px-4 py-12 text-center">
+        <main className="pd-root max-w-7xl mx-auto px-4 py-12 text-center">
           <Helmet><meta name="robots" content="noindex" /></Helmet>
           <ExclamationTriangleIcon className="w-12 h-12 mx-auto mb-4" style={{ color: "#BF1E30" }} />
           <h1 className="text-2xl font-bold mb-2">Product not found</h1>
@@ -930,7 +937,7 @@ const ProductDescription = () => {
           >
             Back to Home
           </button>
-        </div>
+        </main>
       );
     }
     return <ProductDetailSkeleton />;
@@ -1128,7 +1135,7 @@ const ProductDescription = () => {
           font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           border: 2px solid transparent;
           width: 100%;
         }
@@ -1195,7 +1202,7 @@ const ProductDescription = () => {
           cursor: pointer;
           z-index: 10;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           color: var(--pd-dark);
         }
         .pd-gallery-nav-btn:hover {
@@ -1254,7 +1261,7 @@ const ProductDescription = () => {
           align-items: center;
           justify-content: center;
           overflow: hidden;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           opacity: 0.7;
         }
         @media (min-width: 768px) {
@@ -1280,7 +1287,7 @@ const ProductDescription = () => {
           border-radius: var(--pd-radius);
           overflow: hidden;
           background: #fff;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           cursor: pointer;
         }
         .pd-card:hover {
@@ -1327,7 +1334,7 @@ const ProductDescription = () => {
           background: #fff;
           border: none;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         .pd-card-action:hover {
@@ -1345,7 +1352,7 @@ const ProductDescription = () => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          min-height: 35px;
+          min-height: 40.5px;
         }
         .pd-card-price {
           font-size: 15px;
@@ -1363,10 +1370,10 @@ const ProductDescription = () => {
         .pd-card-badge {
           position: absolute;
           top: 8px;
-          font-size: 9px;
+          font-size: 10px;
           font-weight: 700;
           padding: 3px 8px;
-          border-radius: 100px;
+          border-radius: 4px;
           z-index: 3;
           letter-spacing: 0.04em;
           text-transform: uppercase;
@@ -1389,7 +1396,7 @@ const ProductDescription = () => {
           padding: 12px;
           border: 1px solid var(--pd-border);
           border-radius: var(--pd-radius);
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
         }
         .pd-feature:hover {
           border-color: var(--pd-green-accent);
@@ -1407,7 +1414,7 @@ const ProductDescription = () => {
           background: #fff;
           border-bottom: 1px solid var(--pd-border);
           box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-          transition: all 0.3s ease;
+          transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
         }
         .pd-sticky-bar.pd-hidden { transform: translateY(-100%); opacity: 0; }
         .pd-sticky-inner {
@@ -1454,7 +1461,7 @@ const ProductDescription = () => {
           font-size: 13px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           border: none;
         }
         .pd-sticky-btn-cart { background: var(--pd-green); color: #fff; }
@@ -1470,7 +1477,7 @@ const ProductDescription = () => {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
         }
         .pd-sticky-cart-icon:hover { background: var(--pd-green-light); }
         .pd-sticky-cart-badge {
@@ -1508,7 +1515,7 @@ const ProductDescription = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
         }
         .pd-cart-close:hover { background: var(--pd-border); }
         .pd-cart-empty {
@@ -1529,7 +1536,7 @@ const ProductDescription = () => {
           border: 1px solid var(--pd-border);
           border-radius: var(--pd-radius);
           padding: 12px;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
         }
         .pd-cart-item:hover { border-color: var(--pd-green-accent); }
         .pd-cart-item-inner { display: flex; gap: 12px; }
@@ -1557,7 +1564,7 @@ const ProductDescription = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s ease;
+          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
         }
         .pd-qty-btn:hover:not(:disabled) { background: var(--pd-green-light); }
         .pd-qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -1573,7 +1580,7 @@ const ProductDescription = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.15s ease;
+          transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
           margin-left: 8px;
         }
         .pd-cart-item-remove:hover { background: #FFC9CF; }
@@ -1592,7 +1599,7 @@ const ProductDescription = () => {
           font-size: 14px;
           font-weight: 700;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           margin-bottom: 8px;
         }
         .pd-cart-checkout:hover { background: var(--pd-green-mid); }
@@ -1606,7 +1613,7 @@ const ProductDescription = () => {
           font-size: 13px;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
         }
         .pd-cart-continue:hover { background: var(--pd-bg-subtle); border-color: var(--pd-green-accent); }
         .pd-alert {
@@ -1654,7 +1661,7 @@ const ProductDescription = () => {
         @keyframes pd-spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      <div className="pd-root max-w-7xl mx-auto px-4 py-2">
+      <main className="pd-root max-w-7xl mx-auto px-4 py-2">
         <Helmet>
           <title>{`${product?.productName || "Product"} - Best Price in Ghana | Franko Trading`}</title>
           <meta
@@ -1748,9 +1755,14 @@ const ProductDescription = () => {
               <img
                 src={primaryImageUrl}
                 alt={product.productName}
+                loading="lazy"
+                decoding="async"
+                width={44}
+                height={44}
                 className="pd-sticky-img"
                 onError={(e) => {
-                  e.target.src = "https://via.placeholder.com/150";
+                  e.target.onerror = null;
+                  e.target.src = PRODUCT_PLACEHOLDER;
                 }}
               />
               <div className="pd-sticky-info">
@@ -1860,7 +1872,7 @@ const ProductDescription = () => {
                       decoding="async"
                       className="pd-main-image"
                       alt={`${product.productName} - View ${idx + 1}`}
-                      fallback="https://via.placeholder.com/400?text=No+Image"
+                      fallback={PRODUCT_PLACEHOLDER}
                       style={{ maxWidth: "100%", borderRadius: "var(--pd-radius)" }}
                     />
                   </div>
@@ -1895,8 +1907,13 @@ const ProductDescription = () => {
                     <img
                       src={imgSrc}
                       alt={`${product.productName} thumbnail ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      width={72}
+                      height={72}
                       onError={(e) => {
-                        e.target.src = "https://via.placeholder.com/150";
+                        e.target.onerror = null;
+                        e.target.src = PRODUCT_PLACEHOLDER;
                       }}
                     />
                   </button>
@@ -2089,7 +2106,11 @@ const ProductDescription = () => {
                         <img
                           src={imgUrl}
                           alt={viewedProduct.name}
-                          onError={(e) => { e.target.src = "https://via.placeholder.com/150"; }}
+                          loading="lazy"
+                          decoding="async"
+                          width={300}
+                          height={300}
+                          onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
                         />
                       </div>
                       <div className="pd-card-overlay" onClick={() => navigate(`/product/${viewedSlug}`)}>
@@ -2173,7 +2194,11 @@ const ProductDescription = () => {
                         <img
                           src={imgUrl}
                           alt={relatedProduct.productName}
-                          onError={(e) => { e.target.src = "https://via.placeholder.com/150"; }}
+                          loading="lazy"
+                          decoding="async"
+                          width={300}
+                          height={300}
+                          onError={(e) => { e.target.onerror = null; e.target.src = PRODUCT_PLACEHOLDER; }}
                         />
                       </div>
                       <div className="pd-card-overlay" onClick={() => navigate(`/product/${relatedSlug}`)}>
@@ -2336,7 +2361,7 @@ const ProductDescription = () => {
         </Drawer>
 
         <AuthModal open={authModalOpen} onClose={handleAuthModalClose} onSuccess={handleAuthSuccess} />
-      </div>
+      </main>
     </>
   );
 };

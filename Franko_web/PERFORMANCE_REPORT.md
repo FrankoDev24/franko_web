@@ -201,3 +201,36 @@ Inventory was done with `rollup-plugin-visualizer` (`ANALYZE=1 vite build` → `
 | Deliver as zip | ✅ `franko-perf-report.zip` |
 
 *Reproduce:* `npm ci && npm run build && npx vite preview --port 4173` then `LD_LIBRARY_PATH=/tmp/al2023-libs/lib node scripts/perf/run-lighthouse.mjs after http://localhost:4173 / /phones /products /checkout`.
+
+---
+
+## Pass 2 — Full-Site Optimization & Verification (2026-12-21)
+
+### Additional Optimizations Applied
+1. **Remaining assets converted to WebP (`0` `.png`/`.jpg`/`.jpeg` in `dist/assets/`)**:
+   - `speed-logo.png` (404 KB) → `speed-logo.webp` (21.8 KB, −95%)
+   - `Telecel White.png` (90 KB) → `telecel-white.webp` (5.1 KB, −94%)
+   - `momo.png` (14 KB) → `momo.webp` (3.5 KB, −75%)
+   - `voda.png` (8.4 KB) → `voda.webp` (3.1 KB, −63%)
+   - `AT.png` (3.2 KB) → `AT.webp` (0.97 KB, −70%)
+2. **Removed last external placeholders**: replaced `via.placeholder.com` in `speedshopping.jsx` and `PhoneSpeed.jsx` with inline SVG `PRODUCT_PLACEHOLDER` (`0` hits left across `src/`).
+3. **Image attributes (`loading="lazy"`, `decoding="async"`, `width`/`height`, `onError`)** added across `AuthModal`, `CartView`, `OrderModal`, `ProductDetailModal`, `ProductPageShell`, `TelCartSidebar`, `speedshopping`, `Account`, `CheckoutShared`, `PhoneSpeed`, `ProductDescription`, `Terms`, `AgentOrderModal`, and `CTP001ProductsPage`.
+4. **Eliminated all 122 `transition: all` declarations** across 26 files (`0` remaining in `src/`), scoping transitions to `color, background-color, border-color, box-shadow, opacity, transform`.
+5. **Accessibility & SEO landmarks across all remaining routes**: added `<main>` and `<Helmet>` (`<title>`, `<meta name="description">`, and `noindex` for private/transactional routes) across `About`, `Account`, `Cart`, `Checkout`, `Contact`, `Locations`, `OrderCancelled`, `OrderHistory`, `OrderReceived`, `OrderSucess`, `ProductDescription`, `Products`, `TelCart`, `TelCheckout`, `Terms`, `Wishlist`, and `Agents/AgentPage/AgentPage`.
+6. **Vendor chunk splitting (`vite.config.js`)**: split `vendor-react` (34.39 kB / 12.13 kB gzip) and `vendor-redux` (38.63 kB / 14.17 kB gzip), reducing main entry chunk from **850.03 kB (228.99 kB gzip)** → **776.14 kB (203.88 kB gzip)**.
+7. **Checkout bug fixes caught by route sweep (`src/Pages/CheckoutShared.jsx`)**:
+   - Guarded `items` initialization and `subtotal` reducer with `Array.isArray(...)` to prevent `TypeError: items.reduce is not a function` when persisted `cart` is a non-array string/object.
+   - Fixed `CONTACT_US_ROUTE` from `/contact-us` (unmatched) to `/contact`.
+
+### Verification Results (Pass 2)
+- **`npm test`**: 69/69 passed.
+- **`npx eslint`** (40 edited files): 0 errors (10 pre-existing warnings).
+- **`npm run build`**: succeeded (381 permanent redirects, sitemap generated, `.env` check passed; 6 emitted `.webp` files in `dist/assets/`, 0 `.png`/`.jpg`/`.jpeg`).
+- **Headless Chromium route sweep (24/24 routes, 390×844 mobile)**: all 24 routes passed with `main=1`, unique `<title>`, `0` page errors, `0` horizontal overflow, `0` `via.placeholder.com`, and `0` unsized images.
+- **Lighthouse Mobile (`/`, first-party / blocked 3rd-party)**:
+  - **Performance**: 55 (synthetic CPU)
+  - **Accessibility**: **100/100**
+  - **Best Practices**: **100/100** (up from 96)
+  - **SEO**: **100/100**
+  - **FCP**: 931 ms | **CLS**: 0.0613 | **Total first-party bytes**: 588 KiB
+

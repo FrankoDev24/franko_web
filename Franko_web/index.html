@@ -21,19 +21,9 @@
     media="print"
     onload="this.media='all'"
   />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-    media="print"
-    onload="this.media='all'"
-  />
   <noscript>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </noscript>
@@ -88,7 +78,7 @@
     <!-- Fonts and Analytics -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://www.google-analytics.com" />
+    <link rel="preconnect" href="https://testing.frankotrading.com" crossorigin />
 
     <!-- Google Tag Manager -->
     <script>
@@ -517,23 +507,35 @@
       }
     </script>
 
-    <!-- Tawk.to Live Chat -->
+    <!-- Tawk.to Live Chat (deferred to avoid competing with initial render) -->
     <script type="text/javascript">
       var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-      (function () {
-        var s1 = document.createElement("script"),
-            s0 = document.getElementsByTagName("script")[0];
-        s1.async = true;
-        s1.src = "https://embed.tawk.to/65fbeb32a0c6737bd12330fe/1hpg0thej";
-        s1.charset = "UTF-8";
-        s1.setAttribute("crossorigin", "*");
-        s0.parentNode.insertBefore(s1, s0);
-      })();
-
-      // Hide Tawk.to widget on load
       Tawk_API.onLoad = function() {
         Tawk_API.hideWidget();
       };
+      (function () {
+        var loaded = false;
+        function loadTawk() {
+          if (loaded) return;
+          loaded = true;
+          var s1 = document.createElement("script"),
+              s0 = document.getElementsByTagName("script")[0];
+          s1.async = true;
+          s1.src = "https://embed.tawk.to/65fbeb32a0c6737bd12330fe/1hpg0thej";
+          s1.charset = "UTF-8";
+          s1.setAttribute("crossorigin", "*");
+          s0.parentNode.insertBefore(s1, s0);
+        }
+        var btn = document.getElementById('tawkOption');
+        if (btn) btn.addEventListener('click', loadTawk, { once: true });
+        window.addEventListener('load', function () {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(loadTawk, { timeout: 3500 });
+          } else {
+            setTimeout(loadTawk, 2500);
+          }
+        });
+      })();
     </script>
 
     <!-- Vite Entry Script -->

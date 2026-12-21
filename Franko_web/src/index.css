@@ -1,16 +1,41 @@
-/* Rubik font stylesheet is loaded non-blockingly from index.html
+/* Plus Jakarta Sans font stylesheet is loaded non-blockingly from index.html
    (media-swap trick) so first paint is never gated on Google Fonts. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Canonical site-wide design tokens (shared across all pages, cards & buttons) */
+:root {
+  --ft-font: 'Plus Jakarta Sans', sans-serif;
+  --ft-green: #006738;
+  --ft-green-hover: #007A41;
+  --ft-red: #BF1E30;
+  --ft-red-hover: #A51A28;
+  --ft-text: #1a1a1a;
+  --ft-muted: #6b7280;
+  --ft-border: #e5e7eb;
+  --ft-radius: 4px;
+  --ft-btn-radius: 4px;
+  --ft-badge-radius: 4px;
+  --ft-card-title-size: 15px;
+  --ft-card-price-size: 15px;
+  --ft-card-old-size: 12px;
+  --ft-btn-sm-size: 13px;
+  --ft-btn-size: 14px;
+}
+
 /* Custom font configuration */
 
 @layer base {
   html,
-  body {
-   font-family: 'Rubik', sans-serif;
-}
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--ft-font);
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
 /* Hide scrollbar in all browsers */

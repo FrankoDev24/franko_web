@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -220,7 +221,7 @@ const Deals = () => {
   // ==================== HELPERS ====================
 
   const getValidImageUrl = (imagePath) => {
-    if (!imagePath) return "https://via.placeholder.com/150";
+    if (!imagePath) return PRODUCT_PLACEHOLDER;
     return imagePath.includes("\\")
       ? `https://testing.frankotrading.com/Media/Products_Images/${imagePath.split("\\").pop()}`
       : imagePath;
@@ -339,7 +340,7 @@ const Deals = () => {
         }
 
         .deals-title {
-          font-size: 16px;
+          font-size: 17px;
           font-weight: 800;
           color: var(--deals-green);
           letter-spacing: -0.02em;
@@ -348,7 +349,7 @@ const Deals = () => {
         }
 
         @media (min-width: 768px) {
-          .deals-title { font-size: 18px; }
+          .deals-title { font-size: 20px; }
         }
 
         .deals-subtitle {
@@ -497,7 +498,7 @@ const Deals = () => {
           padding: 6px 12px;
           border-radius: var(--deals-radius);
           text-decoration: none;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           white-space: nowrap;
           border: 1px solid #B8FADC;
           flex-shrink: 0;
@@ -525,7 +526,7 @@ const Deals = () => {
           border-radius: var(--deals-radius);
           overflow: hidden;
           background: #fff;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
           cursor: pointer;
           flex-shrink: 0;
         }
@@ -590,7 +591,7 @@ const Deals = () => {
           background: #fff;
           border: none;
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
           box-shadow: 0 12px 10px rgba(0,0,0,0.1);
         }
 
@@ -619,11 +620,11 @@ const Deals = () => {
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          min-height: 35px;
+          min-height: 40.5px;
         }
 
         .deals-card-price {
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 900;
           color: var(--deals-red);
           margin-top: 6px;
@@ -682,7 +683,7 @@ const Deals = () => {
           border: 1px solid var(--deals-border);
           box-shadow: 0 2px 10px rgba(0,0,0,0.08);
           cursor: pointer;
-          transition: all 0.15s;
+          transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s;
         }
 
         .deals-scroll-btn:hover {
@@ -729,7 +730,7 @@ const Deals = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          transition: all 0.2s;
+          transition: color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
           border: 2px solid transparent;
         }
 
@@ -921,8 +922,8 @@ const Deals = () => {
                       <img
                         src={getValidImageUrl(productImage)}
                         alt={productName}
-                        loading={productIndex < 4 ? "eager" : "lazy"}
-                        fetchPriority={productIndex === 0 ? "high" : "auto"}
+                        loading={productIndex < 2 ? "eager" : "lazy"}
+                        fetchPriority="auto"
                         decoding="async"
                         width={300}
                         height={300}

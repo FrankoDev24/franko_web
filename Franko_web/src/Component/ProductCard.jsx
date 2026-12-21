@@ -1,4 +1,5 @@
 import { getProductUrl } from "../utils/productSlug";
+import { PRODUCT_PLACEHOLDER } from "../utils/imagePlaceholder";
 import {
   HeartIcon as OutlineHeartIcon,
   HeartIcon as SolidHeartIcon,
@@ -34,7 +35,7 @@ const Notification = ({ message, type, isVisible, onClose }) => {
 
   return (
     <div className="fixed top-4 right-4 z-50 animate-slide-in">
-      <div className={`${bgColor} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 min-w-[300px]`}>
+      <div className={`${bgColor} text-white px-4 py-3 rounded shadow-lg flex items-center gap-2 min-w-[300px]`}>
         <Icon className="w-5 h-5 flex-shrink-0" />
         <span className="text-sm font-medium">{message}</span>
         <button
@@ -60,7 +61,7 @@ const formatPrice = (price) =>
 
 // Image formatter
 const getValidImageUrl = (imagePath) => {
-  if (!imagePath) return "https://via.placeholder.com/150";
+  if (!imagePath) return PRODUCT_PLACEHOLDER;
   return imagePath.includes("\\")
     ? `https://testing.frankotrading.com/Media/Products_Images/${imagePath.split("\\").pop()}`
     : imagePath;
@@ -68,8 +69,8 @@ const getValidImageUrl = (imagePath) => {
 
 // Skeleton
 const SkeletonCard = () => (
-  <div className="animate-pulse bg-white rounded-2xl shadow-md p-4 space-y-4">
-    <div className="h-40 bg-gray-200 rounded-xl"></div>
+  <div className="animate-pulse bg-white rounded border border-[#e5e7eb] p-4 space-y-4">
+    <div className="h-40 bg-gray-200 rounded"></div>
     <div className="h-4 bg-gray-300 rounded w-3/4 mx-auto"></div>
     <div className="h-4 bg-gray-300 rounded w-1/2 mx-auto"></div>
   </div>
@@ -172,11 +173,11 @@ const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
               return (
                 <div
                   key={productID || index}
-                  className="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-shadow duration-300 overflow-hidden"
+                  className="group bg-white rounded border border-[#e5e7eb] hover:border-[#006738] hover:shadow-sm transition overflow-hidden"
                 >
                   <div className="relative overflow-hidden">
                     {isOnSale && (
-                      <span className="absolute top-2 left-2 bg-red-400 text-white text-xs font-semibold w-10 h-10 rounded-full z-10 flex items-center justify-center">
+                      <span className="absolute top-2 right-2 bg-[#BF1E30] text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded z-10 flex items-center justify-center">
                         SALE
                       </span>
                     )}
@@ -188,8 +189,8 @@ const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
                       <img
                         src={imageUrl}
                         alt={productName}
-                        loading={currentProducts.indexOf(product) === 0 ? "eager" : "lazy"}
-                        fetchPriority={currentProducts.indexOf(product) === 0 ? "high" : "auto"}
+                        loading="lazy"
+                        fetchPriority="auto"
                         decoding="async"
                         width={300}
                         height={300}
@@ -211,9 +212,9 @@ const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
       }}
     >
       {inWishlist ? (
-        <SolidHeartIcon className="w-5 h-5 text-red-500" />
+        <SolidHeartIcon className="w-5 h-5 text-[#BF1E30]" />
       ) : (
-        <OutlineHeartIcon className="w-5 h-5 text-white hover:text-red-400" />
+        <OutlineHeartIcon className="w-5 h-5 text-white hover:text-[#BF1E30]" />
       )}
     </button>
   </Tooltip>
@@ -241,7 +242,7 @@ const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
       className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       disabled={cartLoading || product.stock === 0}
     >
-      <ShoppingCartIcon className="w-5 h-5 text-white hover:text-red-400" />
+      <ShoppingCartIcon className="w-5 h-5 text-white hover:text-[#00A057]" />
     </button>
   </Tooltip>
 </div>
@@ -250,12 +251,12 @@ const ProductCard = ({ currentProducts = [], navigate, loading = false }) => {
 
                   {/* Product Info */}
                  <div className="p-3 text-center space-y-1">
-  <h3 className="text-sm text-gray-800 line-clamp-2">
+  <h3 className="text-[15px] font-semibold text-[#1a1a1a] leading-[1.35] line-clamp-2 min-h-[40.5px]">
     {productName || "Franko Trading"}
   </h3>
 
-  <div className="flex flex-col items-center justify-center gap-1 mt-1 md:flex-row">
-    <span className="text-red-500 font-medium text-sm">
+  <div className="flex flex-col items-center justify-start min-h-[42px] mt-1">
+    <span className="text-[#BF1E30] font-black text-[15px]">
       {formatPrice(price)}
     </span>
     {oldPrice > 0 && (
