@@ -2,8 +2,22 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "./AxiosInstance";
 
-const PSP = "@@fte.com11";
-const COMPANY_CODE = "@@fte.com11";
+/*
+ * ⚠️ SECURITY — PSP / COMPANY_CODE ARE SERVER-SIDE ONLY.
+ *
+ * The PSP number and the company code used in the PSP transactions report
+ * are secrets that live ONLY in the payment Lambda's environment variables
+ * (process.env.PSP / process.env.COMPANY_CODE). The Lambda injects them
+ * when it calls Transflow.
+ *
+ * NEVER send them from the browser (the old code passed them as query
+ * params: `params: { ..., PSP }` / `CompanyCode`). Anything sent from here
+ * is visible to anyone in DevTools → Network tab (request URL), in logs,
+ * and inside the shipped JS bundle — and a caller could tamper with it.
+ *
+ * This file therefore sends neither value. If you ever need to change the
+ * PSP or company code, change the Lambda environment variables only.
+ */
 const LAMBDA_TARGET = "payment";
 
 export const CUSTOMER_SERVICE_ASSISTANCE_MSG =
@@ -80,6 +94,8 @@ export const verifyMoMoOtp = createAsyncThunk(
 );
 
 // 1️⃣ Generate Payment Code (Lambda generates 6-digit random code)
+// NOTE: no PSP is sent from the browser — the Lambda uses its own
+// server-side PSP (process.env.PSP) if/when it calls Transflow.
 export const generatePaymentCode = createAsyncThunk(
   "payment/generatePaymentCode",
   async ({ refNo, msisdn, amount, network, narration }, { rejectWithValue }) => {
@@ -91,7 +107,6 @@ export const generatePaymentCode = createAsyncThunk(
           params: {
             endpoint: "/Payment/Generate-Verification-Code",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -119,7 +134,6 @@ export const verifyPaymentCodeAndInitiateDebit = createAsyncThunk(
           params: {
             endpoint: "/Payment/Verify-Payment-Code",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -144,7 +158,6 @@ export const verifyTransactionResult = createAsyncThunk(
           params: {
             endpoint: "/Payment/Verify-Transaction-Status",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -169,7 +182,6 @@ export const debitCustomer = createAsyncThunk(
           params: {
             endpoint: "/PaymentPrompt/DebitCustomer",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -196,7 +208,6 @@ export const validateAccount = createAsyncThunk(
           params: {
             endpoint: "/PaymentPrompt/ValidateAccount",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -221,7 +232,6 @@ export const checkTransactionStatus = createAsyncThunk(
           params: {
             endpoint: "/PaymentPrompt/CheckTransactionStatus",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -252,7 +262,6 @@ export const debitByCustomerNetworkProviderId = createAsyncThunk(
           params: {
             endpoint: "/PaymentPrompt/DebitbyCustomerNetworkProviderId",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -277,7 +286,6 @@ export const getAccountHoldName = createAsyncThunk(
           params: {
             endpoint: "/PaymentPrompt/AccountHoldName",
             target: LAMBDA_TARGET,
-            PSP,
           },
         }
       );
@@ -289,6 +297,8 @@ export const getAccountHoldName = createAsyncThunk(
 );
 
 // 9️⃣ Get PSP Transactions By Company
+// NOTE: CompanyCode is a server-side secret too — the Lambda injects it
+// from its COMPANY_CODE environment variable. It must not be sent here.
 export const getPSPTransactionsByCompany = createAsyncThunk(
   "payment/getPSPTransactionsByCompany",
   async ({ from, to }, { rejectWithValue }) => {
@@ -299,7 +309,6 @@ export const getPSPTransactionsByCompany = createAsyncThunk(
           target: LAMBDA_TARGET,
           from,
           to,
-          CompanyCode: COMPANY_CODE,
         },
       });
       return response.data;

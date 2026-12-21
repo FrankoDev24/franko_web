@@ -598,8 +598,13 @@ const checkoutFormStyles = `
 }
 `;
 
-const isFreeFee = value =>
-  String(value ?? '').toLowerCase().includes('free');
+const isFreeFee = value => {
+  // FREE delivery ONLY when the fee explicitly says so — i.e. the string
+  // "Free delivery" in Locations.js (e.g. Greater Accra towns). A numeric
+  // 0 fee or 'N/A' does NOT mean free: it means the fee is still to be
+  // confirmed, and must display "Delivery fee to be confirmed".
+  return String(value ?? '').trim().toLowerCase().includes('free');
+};
 
 const numericFee = value => {
   if (isFreeFee(value)) return 0;
@@ -615,7 +620,33 @@ const locationFeeLabel = value => {
   const amount = numericFee(value);
   return amount > 0
     ? `GH₵ ${amount.toFixed(2)}`
-    : 'Fee to be confirmed';
+    : 'Delivery fee to be confirmed';
+};
+
+/* ── Free-delivery lookup from the Locations data ──────────────────
+   A listed town is FREE only when its delivery_fee explicitly says so
+   (the string "Free delivery", e.g. Greater Accra towns). Towns with a
+   numeric 0 fee (many Ashanti/Eastern/Bono/Central/Volta towns) or an
+   'N/A' fee (manual addresses) are NOT free — they display "Delivery
+   fee to be confirmed". Looking the town up also recognises explicitly
+   free towns saved by older code without the isFreeDelivery flag. */
+const parseTownRegion = (address = '') => {
+  const match = String(address).match(/^(.*)\s*\(([^)]+)\)\s*$/);
+  return match ? { town: match[1].trim(), region: match[2].trim() } : null;
+};
+
+const findListedTownFee = (deliveryInfo, locationList) => {
+  // Manual addresses have an unknown fee — never classify them by lookup.
+  if (!deliveryInfo?.address || deliveryInfo?.isManual) return undefined;
+  const parsed = parseTownRegion(deliveryInfo.address);
+  if (!parsed) return undefined;
+  const regionData = (Array.isArray(locationList) ? locationList : []).find(
+    r => String(r.region || '').trim().toLowerCase() === parsed.region.toLowerCase()
+  );
+  const townData = regionData?.towns?.find(
+    t => String(t.name || '').trim().toLowerCase() === parsed.town.toLowerCase()
+  );
+  return townData?.delivery_fee;
 };
 
 const readStoredObject = value => {
@@ -735,6 +766,7 @@ const CheckoutForm = ({
       fee: amount,
       feeDisplay: amount > 0 ? `₵${amount}` : 'N/A',
       isManual: true,
+      isFreeDelivery: false,
       customerId: customerAccountId,
     };
 
@@ -757,6 +789,35 @@ const CheckoutForm = ({
     customerAccountId,
     setDeliveryInfo,
   ]);
+
+  // Self-heal addresses saved before free towns were flagged: if the
+  // saved location is a listed free-delivery town, upgrade it in place
+  // to fee 0 / 'Free delivery' / isFreeDelivery so this form shows
+  // "Free delivery" (not "Delivery fee to be confirmed") and the
+  // checkout page offers Cash on Delivery — with no need to re-pick.
+  useEffect(() => {
+    if (!isAuthenticated || isAgent) return;
+    if (!deliveryInfo?.address || deliveryInfo?.isManual) return;
+    if (!isFreeFee(findListedTownFee(deliveryInfo, locationList))) return;
+    if (
+      deliveryInfo.isFreeDelivery === true &&
+      deliveryInfo.feeDisplay === 'Free delivery' &&
+      Number(deliveryInfo.fee) === 0
+    ) {
+      return;
+    }
+    setDeliveryInfo(previous => {
+      if (!previous?.address || previous.isManual) return previous;
+      if (!isFreeFee(findListedTownFee(previous, locationList))) return previous;
+      return {
+        ...previous,
+        fee: 0,
+        feeDisplay: 'Free delivery',
+        isFreeDelivery: true,
+        isManual: false,
+      };
+    });
+  }, [isAuthenticated, isAgent, deliveryInfo, locationList, setDeliveryInfo]);
 
   const openLocationPicker = () => {
     if (!isAuthenticated) return;
@@ -831,6 +892,9 @@ const CheckoutForm = ({
 
       address = `${town} (${region})`;
       finalFee = numericFee(fee);
+      // Explicit "Free delivery" towns are free. A numeric 0 fee town is
+      // NOT free yet — save it as 'N/A' (same as a manual address) so it
+      // displays "Delivery fee to be confirmed".
       feeDisplay = isFreeFee(fee)
         ? 'Free delivery'
         : finalFee === 0
@@ -843,6 +907,7 @@ const CheckoutForm = ({
       fee: finalFee,
       feeDisplay,
       isManual,
+      isFreeDelivery: feeDisplay === 'Free delivery',
       customerId: customerAccountId,
     };
 
@@ -865,16 +930,24 @@ const CheckoutForm = ({
     ? Boolean(manualAddress.trim())
     : Boolean(region && town && fee !== null);
 
+  // Free ONLY if explicitly free: flagged, feeDisplay says "Free
+  // delivery", or the saved address is a listed town whose Locations
+  // fee is the string "Free delivery". A fee of 0 or 'N/A' is NOT free.
+  const savedListedFee = findListedTownFee(deliveryInfo, locationList);
   const savedFeeIsFree =
-    isFreeFee(deliveryInfo?.feeDisplay) || isFreeFee(deliveryInfo?.fee);
+    deliveryInfo?.isFreeDelivery === true ||
+    isFreeFee(deliveryInfo?.feeDisplay) ||
+    isFreeFee(savedListedFee);
 
+  // Display rule: explicit free -> "Free delivery"; a positive fee shows
+  // the amount; a zero fee or 'N/A' fee -> "Delivery fee to be confirmed".
   const savedFeeLabel = savedFeeIsFree
     ? 'Free delivery'
-    : deliveryInfo?.feeDisplay &&
-      String(deliveryInfo.feeDisplay).toLowerCase() !== 'n/a'
-    ? `Delivery: ${deliveryInfo.feeDisplay}`
     : Number(deliveryInfo?.fee) > 0
-    ? `Delivery: GH₵ ${Number(deliveryInfo.fee).toFixed(2)}`
+    ? deliveryInfo?.feeDisplay &&
+      String(deliveryInfo.feeDisplay).toLowerCase() !== 'n/a'
+      ? `Delivery: ${deliveryInfo.feeDisplay}`
+      : `Delivery: GH₵ ${Number(deliveryInfo.fee).toFixed(2)}`
     : 'Delivery fee to be confirmed';
 
   return (

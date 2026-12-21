@@ -33,6 +33,52 @@ const customerNameOf = c => `${c?.firstName || ''} ${c?.lastName || ''}`.trim();
 const isGuestValue = v => !v || /^\s*guest\b/i.test(String(v)) || /^\s*n\/?a\s*$/i.test(String(v));
 const NETWORKS = { mtn: 'MTN', vodafone: 'VODAFONE', airteltigo: 'AIRTELTIGO' };
 
+/* A delivery is "free" when the location was saved as free delivery.
+   Covers the isFreeDelivery flag (set by CheckoutForm for listed towns
+   with a 0 fee) and older saved addresses whose feeDisplay is
+   'Free delivery'. A manual address (fee 0, feeDisplay 'N/A', fee to
+   be confirmed) is NOT free delivery. */
+/* A listed town is FREE only when its delivery_fee explicitly says so
+   (the string "Free delivery" in Locations.js, e.g. Greater Accra towns).
+   A numeric 0 fee or an 'N/A' fee is NOT free — those display
+   "Delivery fee to be confirmed" and do not get Cash on Delivery. */
+const isFreeListedFee = (fee) =>
+  String(fee ?? '').trim().toLowerCase().includes('free');
+
+const findListedTownFee = (d) => {
+  // Manual addresses have an unknown fee — never classify them by lookup.
+  if (!d?.address || d?.isManual) return undefined;
+  const match = String(d.address).match(/^(.*)\s*\(([^)]+)\)\s*$/);
+  if (!match) return undefined;
+  const town = match[1].trim().toLowerCase();
+  const region = match[2].trim().toLowerCase();
+  const regionData = (Array.isArray(locations) ? locations : []).find(
+    r => String(r.region || '').trim().toLowerCase() === region
+  );
+  const townData = regionData?.towns?.find(
+    t => String(t.name || '').trim().toLowerCase() === town
+  );
+  return townData?.delivery_fee;
+};
+
+const isFreeDeliveryAddress = (d) =>
+  Boolean(d?.isFreeDelivery) ||
+  String(d?.feeDisplay || '').trim().toLowerCase().includes('free') ||
+  isFreeListedFee(findListedTownFee(d));
+
+/* Cash on Delivery is offered for: agent orders, explicitly free-delivery
+   locations ("Free delivery" in Locations.js), and paid-delivery
+   locations (fee > 0). It is not offered when the fee is zero or 'N/A'
+   (fee to be confirmed — manual addresses and 0-fee towns), nor before
+   a location has been chosen, nor on the Telecel checkout. */
+const canOfferCashOnDelivery = ({ telecel, isAgent, delivery }) => {
+  if (telecel) return false;
+  if (isAgent) return true;
+  if (!String(delivery?.address || '').trim()) return false;
+  if (isFreeDeliveryAddress(delivery)) return true;
+  return Number(delivery?.fee) > 0;
+};
+
 /* ── Customer service (MoMo ValidateCart failure) ───────────────────
    When MoMo is selected and ValidateCart is not successful, we show
    "Contact our customer service for assistance" and redirect the user
@@ -99,6 +145,15 @@ const renderTextWithCallablePhones = (text) => {
 const AUTO_RECHECK_MS = 120000;
 const AUTO_RECHECK_RETRY_MS = 30000; // retry if the status check itself fails (network)
 const fmtClock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/* Pending-phase payment auto-check: while the "Check Your Phone" modal
+   is showing (before the payment help / review modal appears), check
+   Transflow every 30 seconds for a successful or unsuccessful payment
+   — success places the order, failure cancels. Previously this polled
+   every ~4 seconds. If the window expires with no confirmed outcome,
+   the help (review) modal is displayed instead (see poll() below). */
+const PAYMENT_POLL_INTERVAL_MS = 30000;
+const PAYMENT_POLL_WINDOW_MS = 65000;
 
 /* A MoMo prompt pushed the instant the OTP is verified often never reaches
    the customer's phone, so wait before sending it. */
@@ -202,6 +257,14 @@ export default function CheckoutShared({ telecel = false }) {
       fee: Number(savedDel.fee) || 0,
       feeDisplay: savedDel.feeDisplay || '',
       isManual: Boolean(savedDel.isManual),
+      isFreeDelivery:
+        Boolean(savedDel.isFreeDelivery) ||
+        isFreeListedFee(
+          findListedTownFee({
+            address: String(candidate),
+            isManual: Boolean(savedDel.isManual),
+          })
+        ),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAgent, loggedIn]);
@@ -269,6 +332,15 @@ export default function CheckoutShared({ telecel = false }) {
   const shipping = Number(delivery?.fee) || 0;
   const serviceCharge = Math.min(20, (subtotal + shipping) * .01);
   const amount = subtotal;
+
+  // If the delivery location changes to one where Cash on Delivery is not
+  // offered (e.g. switched to a manual 'N/A' address), clear a stale COD
+  // selection so a hidden payment option can never be submitted.
+  useEffect(() => {
+    if (method === 'Cash on Delivery' && !canOfferCashOnDelivery({ telecel, isAgent, delivery })) {
+      setMethod('');
+    }
+  }, [method, telecel, isAgent, delivery]);
 
   const detectedNetworkInfo = useMemo(() => (isAgent ? null : detectMoMoNetwork(momoNumber)), [isAgent, momoNumber]);
   const normalizedMomoMsisdn = useMemo(() => (isAgent ? '' : toGhanaMsisdn(momoNumber)), [isAgent, momoNumber]);
@@ -513,7 +585,7 @@ export default function CheckoutShared({ telecel = false }) {
       finally { requestActive.current = false; }
       if (Date.now() < pollDeadline.current) poll(current);
       else setStage('review');
-    }, 4000);
+    }, PAYMENT_POLL_INTERVAL_MS);
   };
 
   /* Manual "I've Approved" check — never auto-cancels on its own. */
@@ -654,7 +726,7 @@ export default function CheckoutShared({ telecel = false }) {
         cancel(debitRes?.responseMessage || 'Payment declined.');
       } else {
         setStage('pending');
-        pollDeadline.current = Date.now() + 65000;
+        pollDeadline.current = Date.now() + PAYMENT_POLL_WINDOW_MS;
         poll(current);
       }
     } catch {
@@ -982,7 +1054,7 @@ function CheckoutView({ flow }) {
   const {
     items, customer, loggedIn, different, toggleRecipient, recipient, setRecipient,
     phone, setPhone, note, setNote, delivery, setDelivery, method, setMethod,
-    subtotal, shipping, serviceCharge, 
+    subtotal, shipping, serviceCharge,
    error, stage, setStage, busy, begin,
     number, setMomoNumber, network, handleSelectNetwork,
     validatingAccount, accountValidated, accountValidationError,
@@ -997,8 +1069,10 @@ function CheckoutView({ flow }) {
     customerServiceTel, customerServiceDisplay,
   } = flow;
 
-  const freeDelivery = Number(delivery.fee) === 0 && String(delivery.feeDisplay || '').toLowerCase().includes('free');
-  const naDelivery = Number(delivery.fee) === 0 && (!delivery.feeDisplay || String(delivery.feeDisplay).toLowerCase() === 'n/a');
+  const freeDelivery = isFreeDeliveryAddress(delivery);
+  // Zero fee (or 'N/A') and not explicitly free -> fee to be confirmed.
+  const naDelivery = !freeDelivery && Number(delivery.fee) === 0;
+  const showCashOnDelivery = canOfferCashOnDelivery({ telecel, isAgent, delivery });
   const displayTotal = subtotal + shipping + (method === 'Mobile Money' ? serviceCharge : 0);
   const paymentLabel = loggedIn ? 'Place Order' : 'Register & Place Order';
   const orderId = currentRef.current?.orderId;
@@ -1165,7 +1239,7 @@ function CheckoutView({ flow }) {
                       <div className="co-total-row">
                         <span className="co-total-row-label">Shipping Fee</span>
                         {freeDelivery ? <span className="co-total-row-free">FREE DELIVERY</span>
-                          : naDelivery ? <span className="co-total-row-warning">{isAgent ? 'Agent delivery' : 'Delivery charges apply'}</span>
+                          : naDelivery ? <span className="co-total-row-warning">{isAgent ? 'Agent delivery' : 'Delivery fee to be confirmed'}</span>
                           : shipping > 0 ? <span className="co-total-row-value">{money(shipping)}</span>
                           : <span className="co-total-row-warning">Select location</span>}
                       </div>
@@ -1187,7 +1261,7 @@ function CheckoutView({ flow }) {
                       <p className="co-payment-title">Payment Method</p>
                       <Radio.Group value={method} onChange={e => setMethod(e.target.value)} style={{ width: '100%' }}>
                         <div className="co-payment-options">
-                          {!telecel && (isAgent || freeDelivery || (shipping > 0 && !naDelivery)) && (
+                          {showCashOnDelivery && (
                             <label className={`co-payment-option ${method === 'Cash on Delivery' ? 'co-payment-option-active' : ''}`}>
                               <Radio value="Cash on Delivery" />
                               <span className="co-payment-option-text">Cash on Delivery</span>
@@ -1268,7 +1342,7 @@ function CheckoutView({ flow }) {
                     <span className="pm-field-step-num">1</span>
                     <span className="pm-field-label">Enter Mobile Money Number</span>
                   </div>
-                 
+
                 </div>
                 <div className="pm-field-body">
                   <Input
@@ -1682,7 +1756,7 @@ function CheckoutView({ flow }) {
                           <span className="co-autocheck-dot" aria-hidden="true" />
                           <span>
                             We’ll re-check automatically in <strong>{autoCheckIn != null ? fmtClock(autoCheckIn) : '2:00'}</strong>.
-                            
+
                           </span>
                         </>
                       )}
