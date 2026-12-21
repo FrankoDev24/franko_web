@@ -40,7 +40,7 @@ const locations = [
   { title: "CIRCLE SERVICE CENTER", address: "NEAR ODO RICE", tel: "0501575745", lat: 5.5597, lng: -0.208 },
   { title: "KUMASI SERVICE CENTER", address: "ADUM BEHIND THE OLD MELCOM BUILDING", tel: "0322033821", lat: 6.693, lng: -1.619 },
   { title: "TAMALE SERVICE CENTER", address: "ADJACENT QUALITY FIRST SHOPPING CENTER", tel: "0501505020", lat: 9.411, lng: -0.856 },
-  { title: "TOGO", address: "", tel: "+228 92 01 97 45", lat: 6.137, lng: 1.212 },
+  
 ];
 
 const ShopsPage = () => {
@@ -549,9 +549,7 @@ const ShopsPage = () => {
               <Store style={{ width: 13, height: 13 }} />
               {filteredLocations.length} Branches
             </div>
-            <span className="sh-stats-regions">
-              Across Ghana & Togo
-            </span>
+           
           </div>
 
           {/* Content */}
