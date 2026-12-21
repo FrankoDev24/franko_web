@@ -13,7 +13,7 @@ import {
   PhoneIcon, ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/react/24/solid';
-import frankoLogo from '../assets/frankoIcon.webp';
+import frankoLogo from '../assets/frankoIcon.png';
 import mtnLogo from '../assets/momo.webp';
 import vodafoneLogo from '../assets/voda.webp';
 import airteltigoLogo from '../assets/AT.webp';

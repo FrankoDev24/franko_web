@@ -12,7 +12,7 @@ import {
   resetPassword,
 } from "../Redux/Slice/customerSlice";
 import { v4 as uuidv4 } from "uuid";
-import logo from "../assets/frankoIcon.webp";
+import logo from "../assets/frankoIcon.png";
 import {
   XMarkIcon,
   UserIcon,
