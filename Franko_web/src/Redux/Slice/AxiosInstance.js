@@ -60,18 +60,12 @@ export const isUserActive = () => {
 
   const INACTIVITY_LIMIT = 15 * 60 * 1000;
 
-  return (
-    lastActivity > 0 &&
-    Date.now() - lastActivity < INACTIVITY_LIMIT
-  );
+  return lastActivity > 0 && Date.now() - lastActivity < INACTIVITY_LIMIT;
 };
 
 export const updateLastActivity = () => {
   try {
-    localStorage.setItem(
-      "lastActivityTimestamp",
-      String(Date.now())
-    );
+    localStorage.setItem("lastActivityTimestamp", String(Date.now()));
   } catch {
     // Ignore storage errors
   }
@@ -81,8 +75,6 @@ export const updateLastActivity = () => {
    TELECEL BLACK FRIDAY PRODUCT FILTER
    Hide every product whose showRoomName is "Telecel black Friday"
    from the whole website — EXCEPT on the /telecel-blackfriday page.
-   Applied centrally on the axios response so no other page/component
-   needs its own filter.
    ═══════════════════════════════════════════════════════════════ */
 const TELECEL_BF_SHOWROOM = "telecel black friday";
 const TELECEL_BF_ROUTE = "/telecel-blackfriday";
@@ -90,7 +82,9 @@ const TELECEL_BF_ROUTE = "/telecel-blackfriday";
 const isOnTelecelBlackFridayPage = () => {
   if (typeof window === "undefined") return false;
   const path = window.location.pathname || "";
-  return path === TELECEL_BF_ROUTE || path.startsWith(`${TELECEL_BF_ROUTE}/`);
+  return (
+    path === TELECEL_BF_ROUTE || path.startsWith(`${TELECEL_BF_ROUTE}/`)
+  );
 };
 
 export const isTelecelBlackFridayProduct = (item) => {
@@ -103,32 +97,68 @@ export const isTelecelBlackFridayProduct = (item) => {
   return showroom === TELECEL_BF_SHOWROOM;
 };
 
+/* ═══════════════════════════════════════════════════════════════
+   BRONYA AKYEDE PRODUCT FILTER
+   Hide every product whose showRoomName is "BRONYA AKYEDE"
+   from the ENTIRE UI — no exceptions, no route override.
+   ═══════════════════════════════════════════════════════════════ */
+const BRONYA_AKYEDE_SHOWROOM = "bronya akyede";
+
+export const isBronyaAkyedeProduct = (item) => {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+  const showroom = String(
+    item.showRoomName ?? item.ShowRoomName ?? item.showroomName ?? ""
+  )
+    .trim()
+    .toLowerCase();
+  return showroom === BRONYA_AKYEDE_SHOWROOM;
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   COMBINED PRODUCT FILTER
+   Runs both filters over the response payload.
+   ═══════════════════════════════════════════════════════════════ */
 const isPlainData = (value) =>
   value !== null &&
   typeof value === "object" &&
   !Array.isArray(value) &&
   Object.getPrototypeOf(value) === Object.prototype;
 
-export const stripTelecelBlackFridayProducts = (value) => {
-  if (isOnTelecelBlackFridayPage()) return value;
+export const stripBlockedProducts = (value) => {
+  // BRONYA AKYEDE is hidden everywhere — always strip it
+  if (isBronyaAkyedeProduct(value)) return null;
+
+  // Telecel BF is only shown on its dedicated page
+  if (isOnTelecelBlackFridayPage()) {
+    // On the BF page only BRONYA AKYEDE needs stripping
+  } else {
+    if (isTelecelBlackFridayProduct(value)) return null;
+  }
+
   if (Array.isArray(value)) {
     const out = [];
     for (const item of value) {
-      if (isTelecelBlackFridayProduct(item)) continue;
-      out.push(stripTelecelBlackFridayProducts(item));
+      if (isBronyaAkyedeProduct(item)) continue;
+      if (!isOnTelecelBlackFridayPage() && isTelecelBlackFridayProduct(item))
+        continue;
+      out.push(stripBlockedProducts(item));
     }
     return out;
   }
+
   if (isPlainData(value)) {
-    if (isTelecelBlackFridayProduct(value)) return null;
     const out = {};
     for (const [key, child] of Object.entries(value)) {
-      out[key] = stripTelecelBlackFridayProducts(child);
+      out[key] = stripBlockedProducts(child);
     }
     return out;
   }
+
   return value;
 };
+
+// Keep the old export name as an alias for backward compatibility
+export const stripTelecelBlackFridayProducts = stripBlockedProducts;
 
 const axiosInstance = axios.create({
   baseURL: LAMBDA_BASE_URL,
@@ -173,7 +203,7 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => {
     if (response?.data) {
-      response.data = stripTelecelBlackFridayProducts(response.data);
+      response.data = stripBlockedProducts(response.data);
     }
     return response;
   },

@@ -52,7 +52,7 @@ const AuthModal = lazy(() => import("../Component/AuthModal"));
 
 /* ============================ CONFIG ============================ */
 
-const SHOWROOM_ID = "553ef5d0-7e1c-4401-9d33-8c2c60e854ea";
+const SHOWROOM_ID = "3aba6b5c-1c14-4a91-9ce4-9bc5477327f5";
 const PRODUCTS_PER_PAGE = 12;
 const MAX_PRICE = 200000;
 
