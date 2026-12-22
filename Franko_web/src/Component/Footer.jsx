@@ -3,7 +3,7 @@ import { FaTiktok, FaWhatsapp, FaFacebookF, FaXTwitter } from "react-icons/fa6";
 import { Phone, MapPin, ChevronRight } from "lucide-react";
 import app from "../assets/apps.webp";
 import play from "../assets/plays.webp";
-import logo from "../assets/frankoIcon.webp";
+import logo from "../assets/frankoIcon.png";
 
 const Footer = () => {
   const companyLinks = [
