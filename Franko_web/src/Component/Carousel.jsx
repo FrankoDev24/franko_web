@@ -6,7 +6,7 @@ import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css";
 
 import { getBannerPageAdvertisment } from "../Redux/Slice/advertismentSlice";
-import ban from "../assets/banner.webp";
+import ban from "../assets/banner.jpg";
 
 const backendBaseURL = "https://testing.frankotrading.com";
 const BANNER_WIDTH = 1200;
