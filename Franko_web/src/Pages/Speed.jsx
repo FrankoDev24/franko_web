@@ -429,7 +429,7 @@ const Speed = () => {
         {/* Bronya Akyɛdeɛ promotional hero */}
         <header className="relative overflow-hidden rounded p-3.5 sm:px-6 sm:py-5 text-white border" style={{ background: `linear-gradient(110deg,${COLORS.greenDark},${COLORS.green},${COLORS.greenLight})`, borderColor: "rgba(255,255,255,.18)" }}>
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[4px]" style={{ background: `linear-gradient(90deg,${COLORS.red},${COLORS.gold},${COLORS.red})` }} />
-          <div className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full opacity-10" style={{ background: COLORS.gold }} />
+          
           <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between md:justify-start gap-2">

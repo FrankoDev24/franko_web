@@ -333,15 +333,9 @@ const BronyaPromoModal = () => {
             className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded px-4 py-3 text-sm font-extrabold transition active:scale-[0.98]"
             style={{ background: "#F8C050", color: "#181818" }}
           >
-            Shop Bronya Akyɛdeɛ deals →
+            Shop Now →
           </button>
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            className="mt-2.5 w-full py-1 text-xs font-semibold text-white/70 underline-offset-2 hover:text-white hover:underline"
-          >
-            Maybe later
-          </button>
+         
         </div>
       </div>
     </div>
