@@ -29,7 +29,7 @@ import useAddToCart from "../Component/Cart";
 
 /* ============================ CONFIG ============================ */
 
-const SHOWROOM_ID = "b9a77018-7097-4132-9603-b68947c8ff4d";
+const SHOWROOM_ID = "3aba6b5c-1c14-4a91-9ce4-9bc5477327f5";
 const PRODUCTS_PER_PAGE = 12;
 const MAX_PRICE = 200000;
 const BROWSE_ALL_URL = "/";
@@ -231,7 +231,6 @@ const ProductCard = memo(function ProductCard({ product, disabled, loading, just
     <article className="group flex flex-col bg-white border border-[#e5e7eb] rounded overflow-hidden transition hover:border-[#006738] hover:shadow-sm">
       <div className="relative aspect-[4/3] flex items-center justify-center p-3 cursor-pointer bg-white" onClick={() => onOpen(product)} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(product); } }} aria-label={`View ${name}`}>
         {soldOut && <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[10px] font-semibold rounded text-white" style={{ background: COLORS.charcoal }}>Sold out</span>}
-        {discount > 0 && !soldOut && <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 text-[10px] font-extrabold rounded text-white" style={{ background: COLORS.red }}>-{discount}%</span>}
         <img src={getImageUrl(product.productImage)} alt={name} loading="lazy" decoding="async" width={400} height={300} className={`h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03] ${soldOut ? "opacity-50 grayscale" : ""}`} />
       </div>
       <div className="flex flex-col flex-1 gap-1.5 p-3 border-t border-neutral-100">
@@ -293,14 +292,15 @@ const Speed = () => {
 
   useEffect(() => { setTeaserIndex(0); setTeaserVisible(true); }, [phase]);
 
+  // Always fetch the showroom products — including during the pre-launch
+  // teaser — so the grid is populated as soon as the page opens.
   useEffect(() => {
-    if (isTeaser) return;
     let active = true;
     const request = dispatch(fetchProductsByShowroom(SHOWROOM_ID));
     if (request?.then) request.then(() => { if (active) setHasLoadedOnce(true); });
     else setHasLoadedOnce(true);
     return () => { active = false; };
-  }, [dispatch, isTeaser]);
+  }, [dispatch]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -473,10 +473,10 @@ const Speed = () => {
                     </div>
                   )}
             </>}
-            {(hasNoResults || isTeaser || isInitialLoading || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
+            {(hasNoResults || isInitialLoading || (isTeaser && !hasProducts) || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
               <AnimatedTechCart />
-              <h2 className="text-base sm:text-xl font-extrabold text-[#181818]">{filtersActive && hasProducts ? "No matches for these filters" : phase === "ended" ? "Bronya Akyɛdeɛ 2026 has ended" : isTeaser ? "Bronya Akyɛdeɛ is coming soon" : isInitialLoading ? "Bronya Akyɛdeɛ deals are being prepared" : "No deals are available right now"}</h2>
-              <p className="text-neutral-500 text-xs sm:text-sm max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">{filtersActive && hasProducts ? "Try adjusting your price range or clearing a filter to see available deals." : phase === "ended" ? "Thank you for celebrating with us. Visit Franko Trading to explore products and upcoming offers." : isTeaser ? "Get ready for three days of Christmas deals, with up to 40% off selected products from December 23rd–25th, 2026." : isInitialLoading ? "Our Bronya Akyɛdeɛ products will be shown here shortly." : "Shop more and pay less this Christmas. Free delivery within Accra and Kumasi on online orders."}</p>
+              <h2 className="text-base sm:text-xl font-extrabold text-[#181818]">{filtersActive && hasProducts ? "No matches for these filters" : phase === "ended" ? "Bronya Akyɛdeɛ 2026 has ended" : isInitialLoading ? "Bronya Akyɛdeɛ deals are being prepared" : isTeaser ? "Bronya Akyɛdeɛ is coming soon" : "No deals are available right now"}</h2>
+              <p className="text-neutral-500 text-xs sm:text-sm max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">{filtersActive && hasProducts ? "Try adjusting your price range or clearing a filter to see available deals." : phase === "ended" ? "Thank you for celebrating with us. Visit Franko Trading to explore products and upcoming offers." : isInitialLoading ? "Our Bronya Akyɛdeɛ products will be shown here shortly." : isTeaser ? "Get ready for three days of Christmas deals, with up to 40% off selected products from December 23rd–25th, 2026." : "Shop more and pay less this Christmas. Free delivery within Accra and Kumasi on online orders."}</p>
               <div className="flex items-center justify-center gap-2.5">{filtersActive && hasProducts ? <button type="button" onClick={resetFilters} className="min-h-[38px] px-5 rounded text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.red }}>Clear filters</button> : <BrowseButton onClick={goBrowse} className="min-h-[38px] px-5 rounded text-white text-xs font-bold hover:brightness-110" style={{ background: COLORS.green }} />}</div>
             </section>}
           </main>
