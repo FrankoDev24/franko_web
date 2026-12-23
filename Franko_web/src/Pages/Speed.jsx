@@ -158,6 +158,17 @@ const Notification = ({ message, type, visible, onClose }) => {
   );
 };
 
+const SkeletonCard = () => (
+  <div className="bg-white border border-[#e5e7eb] rounded overflow-hidden">
+    <div className="aspect-[4/3] bg-gradient-to-r from-[#E6F1EC] via-[#F7FAF9] to-[#E6F1EC] animate-pulse" />
+    <div className="p-2.5 space-y-2">
+      <div className="h-3 w-4/5 rounded bg-[#D5E8DF] animate-pulse" />
+      <div className="h-4 w-2/5 rounded bg-[#D5E8DF] animate-pulse" />
+      <div className="h-9 w-full rounded bg-[#E9F8F0] animate-pulse" />
+    </div>
+  </div>
+);
+
 const AnimatedTechCart = () => (
   <div className="relative inline-flex items-center justify-center mb-5">
     <div className="relative flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center overflow-hidden rounded-full shadow-md" style={{ background: COLORS.green, border: `2px solid ${COLORS.gold}` }}>
@@ -334,7 +345,10 @@ const Speed = () => {
   const priceIsDefault = priceRange[0] === 0 && priceRange[1] === MAX_PRICE;
   const filtersActive = !priceIsDefault || discountedOnly || Boolean(brand) || sortBy !== DEFAULT_SORT;
   const activeFilterCount = [!priceIsDefault, discountedOnly, Boolean(brand)].filter(Boolean).length;
-  const isInitialLoading = loading && !hasLoadedOnce && products.length === 0;
+  // Loading spans from mount until the first showroom fetch resolves. The
+  // global `loading` flag only flips after the effect runs, which otherwise
+  // let the teaser placeholder blink before the products arrived.
+  const isInitialLoading = !hasLoadedOnce && products.length === 0;
   const hasProducts = !isInitialLoading && products.length > 0;
   const hasNoResults = hasLoadedOnce && !loading && filteredProducts.length === 0;
   const dealsLabel = isInitialLoading ? "" : `${filteredProducts.length} ${filteredProducts.length === 1 ? "deal" : "deals"}`;
@@ -456,6 +470,13 @@ const Speed = () => {
               {sortBy !== DEFAULT_SORT && <FilterChip label={SORT_OPTIONS.find((option) => option.value === sortBy)?.label} onRemove={() => setSortBy(DEFAULT_SORT)} />}
               <button type="button" onClick={resetFilters} className="text-xs font-semibold hover:underline ml-1" style={{ color: COLORS.red }}>Clear all</button>
             </div>}
+            {isInitialLoading && (
+              <div className={gridClass}>
+                {Array.from({ length: PRODUCTS_PER_PAGE }).map((_, i) => (
+                  <SkeletonCard key={`skeleton-${i}`} />
+                ))}
+              </div>
+            )}
             {!isInitialLoading && currentProducts.length > 0 && <>
               <div className={gridClass}>{currentProducts.map((product) => { const id = product.productID || product.id; return <ProductCard key={id} product={product} disabled={cartLoading || addingIds.has(id)} loading={addingIds.has(id)} justAdded={recentlyAdded.has(id)} onAdd={handleAddToCart} onOpen={openProduct} />; })}</div>
               {hasMore && (
@@ -473,7 +494,7 @@ const Speed = () => {
                     </div>
                   )}
             </>}
-            {(hasNoResults || isInitialLoading || (isTeaser && !hasProducts) || (phase === "ended" && !hasProducts)) && <section className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
+            {hasNoResults && <section className="bg-white border border-neutral-200/80 rounded px-5 py-12 sm:py-16 text-center max-w-lg mx-auto my-3">
               <AnimatedTechCart />
               <h2 className="text-base sm:text-xl font-extrabold text-[#181818]">{filtersActive && hasProducts ? "No matches for these filters" : phase === "ended" ? "Bronya Akyɛdeɛ 2026 has ended" : isInitialLoading ? "Bronya Akyɛdeɛ deals are being prepared" : isTeaser ? "Bronya Akyɛdeɛ is coming soon" : "No deals are available right now"}</h2>
               <p className="text-neutral-500 text-xs sm:text-sm max-w-sm mx-auto mt-1.5 mb-5 leading-relaxed">{filtersActive && hasProducts ? "Try adjusting your price range or clearing a filter to see available deals." : phase === "ended" ? "Thank you for celebrating with us. Visit Franko Trading to explore products and upcoming offers." : isInitialLoading ? "Our Bronya Akyɛdeɛ products will be shown here shortly." : isTeaser ? "Get ready for three days of Christmas deals, with up to 40% off selected products from December 23rd–25th, 2026." : "Shop more and pay less this Christmas. Free delivery within Accra and Kumasi on online orders."}</p>

@@ -228,6 +228,126 @@ function MetaPageViews() {
   return null;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   BRONYA AKYEDEE PROMO MODAL
+   Shown once per browser while the promo window is open.
+   Never on the promo page itself, never after the promo ends.
+═══════════════════════════════════════════════════════════════ */
+const PROMO_MODAL_SEEN_KEY = "bronyaPromoModalSeen";
+const PROMO_ROUTE = "/bronya-akyɛdeɛ";
+const PROMO_END = Date.parse("2026-12-26T00:00:00Z"); // same window as Pages/Speed.jsx
+
+const BronyaPromoModal = () => {
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Open once per browser. The "seen" flag is written at open time (not while
+  // scheduling) so React StrictMode's double effect in development cannot
+  // consume the flag without ever showing the modal.
+  useEffect(() => {
+    if (Date.now() >= PROMO_END) return undefined;
+    if (safeGetFromStorage(PROMO_MODAL_SEEN_KEY)) return undefined;
+    const timer = setTimeout(() => {
+      safeSetToStorage(PROMO_MODAL_SEEN_KEY, "1");
+      setIsOpen(true);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Lock scroll + Escape to close while the modal is open.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => { if (event.key === "Escape") setIsOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const goToDeals = () => {
+    setIsOpen(false);
+    navigate(PROMO_ROUTE);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bronya-promo-title"
+    >
+      <style>{`
+        @keyframes bronyaModalIn { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+        .bronya-modal-card { animation: bronyaModalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+        @media (prefers-reduced-motion: reduce) { .bronya-modal-card { animation: none !important; } }
+      `}</style>
+
+      <div className="absolute inset-0 bg-black/60" onClick={() => setIsOpen(false)} aria-hidden="true" />
+
+      <div
+        className="bronya-modal-card relative w-full max-w-[380px] overflow-hidden rounded-lg border shadow-2xl"
+        style={{
+          background: "linear-gradient(110deg,#004727 0%,#006738 55%,#006738 100%)",
+          borderColor: "rgba(248,192,80,.45)",
+        }}
+      >
+        {/* Red/gold accent bar — same as the Bronya hero */}
+        <div className="h-[4px]" style={{ background: "linear-gradient(90deg,#BF1E30,#F8C050,#BF1E30)" }} />
+        <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full opacity-10" style={{ background: "#F8C050" }} />
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label="Close promo popup"
+          className="absolute right-2 top-3 z-10 p-1 text-xl leading-none text-white/70 hover:text-white"
+        >
+          ×
+        </button>
+
+        <div className="relative px-5 pb-5 pt-4 text-white">
+          <div className="flex flex-wrap items-center gap-1.5 pr-6">
+            <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider" style={{ background: "#BF1E30" }}>
+              Dec 23–25, 2026
+            </span>
+            <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider" style={{ background: "rgba(248,192,80,.2)", color: "#F8C050" }}>
+              Up to 40% off
+            </span>
+          </div>
+
+          <h2 id="bronya-promo-title" className="mt-2.5 text-lg font-extrabold leading-snug">
+            Franko <span style={{ color: "#F8C050" }}>Bronya Akyɛdeɛ</span> is ongoing!
+          </h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">
+            Shop more and pay less this Christmas. Enjoy up to 40% off selected products from
+            December 23rd–25th, 2026, with free delivery within Accra &amp; Kumasi on online orders.
+          </p>
+
+          <button
+            type="button"
+            onClick={goToDeals}
+            className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded px-4 py-3 text-sm font-extrabold transition active:scale-[0.98]"
+            style={{ background: "#F8C050", color: "#181818" }}
+          >
+            Shop Bronya Akyɛdeɛ deals →
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="mt-2.5 w-full py-1 text-xs font-semibold text-white/70 underline-offset-2 hover:text-white hover:underline"
+          >
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const { pathname } = useLocation();
@@ -254,6 +374,7 @@ function App() {
       <AuthenticationChecker />
       {!shouldHideNavbar(pathname) && <Nav />}
       <ScrollToTop />
+      <BronyaPromoModal />
 
       <Suspense key={pathname} fallback={pathname.startsWith("/product/") ? <ProductDetailSkeleton /> : null}>
       <Routes>
