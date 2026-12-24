@@ -1,6 +1,7 @@
 import { appStorage as localStorage } from "../../utils/secureLocalStorageInit";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "./AxiosInstance";
+import { findPlaceholderDeliveryField } from "../../utils/placeholderGuard.mjs";
 
 const ORDER_PREFIX = "/Order";
 const CHECKOUT_DETAILS_KEY = "checkoutDetails";
@@ -126,6 +127,22 @@ const createValidationError = (message) => {
   const error = new Error(message);
   error.isClientValidation = true;
   return error;
+};
+
+/**
+ * Blocks a request whose delivery/contact/note fields are placeholders
+ * ("N/A", "NA", "null", "Guest"). Returns a rejection payload, or null when
+ * the payload is clean. Runs before any network call.
+ */
+const placeholderRejection = (payload) => {
+  const field = findPlaceholderDeliveryField(payload);
+  if (!field) return null;
+  return {
+    message:
+      "Delivery details are incomplete. Please re-enter your name, contact number and delivery address.",
+    isClientValidation: true,
+    invalidField: field,
+  };
 };
 
 const encodePart = (value) => encodeURIComponent(String(value));
@@ -484,6 +501,8 @@ export const validateCart = createAsyncThunk(
 export const checkOutOrder = createAsyncThunk(
   "orders/checkOutOrder",
   async (orderPayload, { rejectWithValue }) => {
+    const blocked = placeholderRejection(orderPayload);
+    if (blocked) return rejectWithValue(blocked);
     try {
       const { data } = await axiosInstance.post("/", orderPayload, {
         params: { endpoint: `${ORDER_PREFIX}/CheckOutDbCart` },
@@ -610,6 +629,8 @@ export const fetchSalesOrderById = createAsyncThunk(
 export const updateOrderDelivery = createAsyncThunk(
   "orders/updateOrderDelivery",
   async ({ orderCode, ...payload }, { rejectWithValue }) => {
+    const blocked = placeholderRejection({ orderCode, ...payload });
+    if (blocked) return rejectWithValue(blocked);
     try {
       const OrderCode = payload?.OrderCode ?? orderCode;
       if (!OrderCode) throw createValidationError("OrderCode is required.");
@@ -638,6 +659,8 @@ export const updateOrderDelivery = createAsyncThunk(
 export const orderAddress = createAsyncThunk(
   "orders/orderAddress",
   async (payload, { rejectWithValue }) => {
+    const blocked = placeholderRejection(payload);
+    if (blocked) return rejectWithValue(blocked);
     try {
       const { data } = await axiosInstance.post("/", payload, {
         params: { endpoint: `${ORDER_PREFIX}/OrderAddress` },
