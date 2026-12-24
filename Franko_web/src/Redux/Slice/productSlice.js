@@ -1,7 +1,6 @@
 import { publicGet } from "../../utils/publicReadCache";
 import { dedupeRequests, normalizeProductDetails } from "../../utils/productPresentation.mjs";
 import { getCatalogue } from "../../utils/catalogueCache";
-// productSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "./AxiosInstance";
 import { productCodesStorage } from "../../utils/productCodesStorage";

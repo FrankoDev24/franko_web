@@ -24,6 +24,20 @@ import {
   readVerifiedMoMoNumbers, isMoMoNumberVerified, markMoMoNumberVerified,
   isValidVerificationCode,
 } from '../utils/checkoutFlow.mjs';
+import { resolveGeoLocation } from '../utils/deliveryLocation.mjs';
+import {
+  applyRegionalDeliveryRules,
+  getManualRegionRule,
+  isCashOnDeliveryAllowedForRegion,
+  regionDisplayName,
+} from '../utils/regionDelivery.mjs';
+import { appStorage as appLocalStorage } from '../utils/secureLocalStorageInit';
+import {
+  loadSavedDeliveryDetails,
+  saveSavedDeliveryDetails,
+  clearSavedDeliveryDetails,
+  deliveryInfoFromSaved,
+} from '../utils/savedDelivery.mjs';
 
 const price = item => Number(item?.unitPrice ?? item?.UnitPrice ?? item?.price ?? item?.Price ?? 0);
 const qty = item => Number(item?.quantity ?? item?.Quantity ?? item?.qty ?? 1);
@@ -73,7 +87,13 @@ const isFreeDeliveryAddress = (d) =>
    a location has been chosen, nor on the Telecel checkout. */
 const canOfferCashOnDelivery = ({ telecel, isAgent, delivery }) => {
   if (telecel) return false;
+  // Agent orders are completely unaffected by the customer region rules
+  // (Feature 3: the agent model is preserved exactly as before).
   if (isAgent) return true;
+  // Regional rules (utils/regionDelivery.mjs): Ashanti manual/GPS
+  // addresses are Mobile Money ONLY — Cash on Delivery is never offered
+  // there, even though the address itself is free delivery.
+  if (!isCashOnDeliveryAllowedForRegion(delivery)) return false;
   if (!String(delivery?.address || '').trim()) return false;
   if (isFreeDeliveryAddress(delivery)) return true;
   return Number(delivery?.fee) > 0;
@@ -256,10 +276,52 @@ export default function CheckoutShared({ telecel = false }) {
 
   const initialDelivery = useMemo(() => {
     if (isAgent || !loggedIn) return { address: '', fee: 0, feeDisplay: '' };
-    const savedDel = readJSON('deliveryInfo', {}) || {};
-    const candidate = readJSON('orderAddressDetails', {})?.address || savedDel.address || customer?.address || savedCustomer?.address || '';
+    // Read the saved delivery through the encrypted app-storage adapter
+    // (the picker/GPS saves write it there; a bare localStorage read
+    // returns ciphertext and silently lost the GPS region metadata, so
+    // a reload minutes after detection showed no region and no Cash on
+    // Delivery for Greater Accra).
+    let savedDel = {};
+    try {
+      const savedFromStore = appLocalStorage.getItem('deliveryInfo');
+      if (savedFromStore && typeof savedFromStore === 'object') {
+        savedDel = savedFromStore;
+      }
+    } catch { savedDel = {}; }
+    const savedOwner =
+      savedDel.customerId ?? savedDel.Customerid ?? savedDel.CustomerId;
+    const savedBelongsToCustomer =
+      savedOwner == null ||
+      String(savedOwner) === String(customerId(customer));
+    // A GPS detection (or a region-confirmed manual save) is the most
+    // recent explicit delivery choice for this account, so it wins over
+    // the last completed order's address; otherwise its region and
+    // regional free-delivery/Cash on Delivery treatment are lost when
+    // the checkout page reloads or remounts.
+    const savedIsRegionChoice = Boolean(
+      savedDel.address &&
+      savedBelongsToCustomer &&
+      (savedDel.source === 'gps' || String(savedDel.region || '').trim())
+    );
+    const candidate = savedIsRegionChoice
+      ? savedDel.address
+      : readJSON('orderAddressDetails', {})?.address || savedDel.address || customer?.address || savedCustomer?.address || '';
     if (isGuestValue(candidate)) return { address: '', fee: 0, feeDisplay: '' };
-    return {
+    // Carry GPS/region metadata whenever the restored address is the
+    // saved delivery itself (GPS detection or region-confirmed manual).
+    const savedGeo =
+      savedDel.address === String(candidate) &&
+      (savedDel.source === 'gps' || String(savedDel.region || '').trim())
+        ? {
+            source: savedDel.source || '',
+            latitude: savedDel.latitude ?? null,
+            longitude: savedDel.longitude ?? null,
+            region: savedDel.region || '',
+            geoLocation: savedDel.geoLocation || '',
+            locationComponents: savedDel.locationComponents || {},
+          }
+        : {};
+    const restored = {
       address: String(candidate),
       fee: Number(savedDel.fee) || 0,
       feeDisplay: savedDel.feeDisplay || '',
@@ -272,7 +334,12 @@ export default function CheckoutShared({ telecel = false }) {
             isManual: Boolean(savedDel.isManual),
           })
         ),
+      ...savedGeo,
     };
+    // Re-apply regional rules so a restored GPS/manual region keeps its
+    // free-delivery (and Cash on Delivery eligibility) treatment even
+    // if the saved record predates those flags.
+    return applyRegionalDeliveryRules(restored);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAgent, loggedIn]);
   const [delivery, setDelivery] = useState(initialDelivery);
@@ -287,6 +354,10 @@ export default function CheckoutShared({ telecel = false }) {
   }, [isAgent, loggedIn, customer, savedCustomer, delivery.address]);
 
   const [method, setMethod] = useState(telecel ? 'Mobile Money' : '');
+  // "Save my delivery details for future purchases" (opt-in, unchecked by
+  // default; regular customers only — agents never see or use this).
+  const [saveDeliveryDetails, setSaveDeliveryDetails] = useState(false);
+  const [savedDelivery, setSavedDelivery] = useState(() => (isAgent ? null : loadSavedDeliveryDetails()));
   const [stage, setStage] = useState('form'); // form | payment | otp | pending | review | posting | support
   const [busy, setBusy] = useState(false);
   const [auth, setAuth] = useState(false);
@@ -333,6 +404,10 @@ export default function CheckoutShared({ telecel = false }) {
   busyRef.current = busy;
   const stageRef = useRef(stage);
   stageRef.current = stage;
+  const deliveryRef = useRef(delivery);
+  deliveryRef.current = delivery;
+  const saveDeliveryDetailsRef = useRef(saveDeliveryDetails);
+  saveDeliveryDetailsRef.current = saveDeliveryDetails;
 
   const cartId = String(cartState.cartId || readJSON('cartId', '') || '').replace(/^"|"$/g, '');
   const subtotal = useMemo(() => (Array.isArray(items) ? items : []).reduce((sum, item) => sum + price(item) * qty(item), 0), [items]);
@@ -342,10 +417,13 @@ export default function CheckoutShared({ telecel = false }) {
 
   // If the delivery location changes to one where Cash on Delivery is not
   // offered (e.g. switched to a manual 'N/A' address), clear a stale COD
-  // selection so a hidden payment option can never be submitted.
+  // selection so a hidden payment option can never be submitted. In a
+  // Mobile-Money-only region (Ashanti), move the customer straight to
+  // Mobile Money instead of leaving them to re-pick.
   useEffect(() => {
     if (method === 'Cash on Delivery' && !canOfferCashOnDelivery({ telecel, isAgent, delivery })) {
-      setMethod('');
+      const rule = getManualRegionRule(delivery);
+      setMethod(!isAgent && rule && rule.cashOnDelivery === false && !telecel ? 'Mobile Money' : '');
     }
   }, [method, telecel, isAgent, delivery]);
 
@@ -551,7 +629,28 @@ export default function CheckoutShared({ telecel = false }) {
         localStorage.setItem('checkoutDetails', JSON.stringify(current.checkout));
         localStorage.setItem('orderAddressDetails', JSON.stringify(current.address));
       }
+      // "Save my delivery details" — written only now that the order has
+      // completed successfully, only when the customer ticked the opt-in,
+      // and only for regular customers (agents never save). Delivery
+      // fields only; never payment or account data (utils/savedDelivery.mjs).
+      if (!isAgent && saveDeliveryDetailsRef.current) {
+        saveSavedDeliveryDetails(undefined, deliveryRef.current);
+      }
     } catch { /* storage is best effort */ }
+  };
+
+  // "Use saved delivery details" — populates the editable delivery field
+  // only; it never submits an order. Customer-only (agent model untouched).
+  const useSavedDelivery = () => {
+    if (isAgent) return;
+    const info = deliveryInfoFromSaved(savedDelivery);
+    if (info) setDelivery(info);
+  };
+
+  const removeSavedDelivery = () => {
+    if (isAgent) return;
+    clearSavedDeliveryDetails();
+    setSavedDelivery(null);
   };
 
   const postOrder = async (current, paid) => {
@@ -905,6 +1004,7 @@ export default function CheckoutShared({ telecel = false }) {
       recipientName: name, recipientContactNumber: contact,
       orderNote: note, orderDate: new Date().toISOString(),
       address: addressText, paymentService: telecel ? NETWORKS.vodafone : 'N/A',
+      geoLocation: resolveGeoLocation(delivery),
     });
     const current = { orderId, checkout, address, posting: false, created: false, paid: false };
     currentRef.current = current;
@@ -1033,6 +1133,8 @@ export default function CheckoutShared({ telecel = false }) {
     checkAgain, cancel, auth, setAuth, handleAuthSuccess, currentRef,
     autoCheckIn, autoChecking,
     isAgent, telecel,
+    saveDeliveryDetails, setSaveDeliveryDetails,
+    savedDelivery, useSavedDelivery, removeSavedDelivery,
     // NEW: customer-service assistance + redirect for MoMo ValidateCart / payment failures
     validateCartFailed, setValidateCartFailed, redirectIn, goToContactUs,
     customerServiceNumber: CUSTOMER_SERVICE_NUMBER,
@@ -1072,11 +1174,16 @@ function CheckoutView({ flow }) {
     auth, setAuth, handleAuthSuccess, currentRef,
     autoCheckIn, autoChecking,
     isAgent, telecel,
+    saveDeliveryDetails, setSaveDeliveryDetails,
+    savedDelivery, useSavedDelivery, removeSavedDelivery,
     validateCartFailed, setValidateCartFailed, redirectIn, goToContactUs,
     customerServiceTel, customerServiceDisplay,
   } = flow;
 
   const freeDelivery = isFreeDeliveryAddress(delivery);
+  // Detected/confirmed region for the summary ('' when none is known —
+  // manual addresses without a region simply omit the row).
+  const deliveryRegion = regionDisplayName(delivery);
   // Zero fee (or 'N/A') and not explicitly free -> fee to be confirmed.
   const naDelivery = !freeDelivery && Number(delivery.fee) === 0;
   const showCashOnDelivery = canOfferCashOnDelivery({ telecel, isAgent, delivery });
@@ -1204,6 +1311,11 @@ function CheckoutView({ flow }) {
                       customerAccountType={customer?.accountType}
                       isAuthenticated={loggedIn}
                       customerAccountId={customer ? customerId(customer) : null}
+                      saveDeliveryDetails={saveDeliveryDetails}
+                      onSaveDeliveryDetailsChange={setSaveDeliveryDetails}
+                      savedDelivery={savedDelivery}
+                      onUseSavedDelivery={useSavedDelivery}
+                      onRemoveSavedDelivery={removeSavedDelivery}
                     />
                   </div>
                 </div>
@@ -1250,6 +1362,12 @@ function CheckoutView({ flow }) {
                           : shipping > 0 ? <span className="co-total-row-value">{money(shipping)}</span>
                           : <span className="co-total-row-warning">Select location</span>}
                       </div>
+                      {!isAgent && deliveryRegion && (
+                        <div className="co-total-row">
+                          <span className="co-total-row-label">Delivery Region</span>
+                          <span className="co-total-row-value">{deliveryRegion}</span>
+                        </div>
+                      )}
                       {method === 'Mobile Money' && (
                         <div className="co-service-charge">
                           <span>{subtotal + shipping > 2000 ? 'MoMo Service Charge:' : 'MoMo Service Charge (1%):'}</span>

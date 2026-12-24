@@ -576,11 +576,11 @@ const ProductDescription = () => {
                 var script = document.createElement('script');
                 script.type = 'text/javascript';
                 script.async = true;
-                script.setAttribute('data-flix-distributor', '${distributorId}');
-                script.setAttribute('data-flix-language', '${language}');
-                script.setAttribute('data-flix-mpn', '${productMpn}');
-                script.setAttribute('data-flix-ean', '${productEan}');
-                script.setAttribute('data-flix-brand', '${productBrand}');
+                script.setAttribute('data-flix-distributor', ${JSON.stringify(String(distributorId ?? ""))});
+                script.setAttribute('data-flix-language', ${JSON.stringify(String(language ?? ""))});
+                script.setAttribute('data-flix-mpn', ${JSON.stringify(String(productMpn ?? ""))});
+                script.setAttribute('data-flix-ean', ${JSON.stringify(String(productEan ?? ""))});
+                script.setAttribute('data-flix-brand', ${JSON.stringify(String(productBrand ?? ""))});
                 script.setAttribute('data-flix-inpage', 'flix-inpage');
                 script.setAttribute('data-flix-button', 'flix-minisite');
                 script.src = 'https://media.flixfacts.com/js/loader.js';
@@ -595,6 +595,7 @@ const ProductDescription = () => {
       container.appendChild(iframe);
       flixSection.appendChild(container);
       const messageHandler = (event) => {
+        if (event.origin !== window.location.origin) return;
         if (event.data.type === "FLIX_MEDIA_LOADED") setFlixMediaLoaded(true);
         else if (event.data.type === "FLIX_MEDIA_ERROR") {
           setFlixMediaError(true);

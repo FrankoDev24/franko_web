@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -15,6 +15,7 @@ import {
   DollarOutlined,
   EditOutlined,
   EnvironmentOutlined,
+  ExclamationCircleOutlined,
   InfoCircleOutlined,
   LockOutlined,
   PhoneOutlined,
@@ -23,6 +24,17 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { appStorage as localStorage } from '../utils/secureLocalStorageInit';
+import {
+  buildGpsDeliveryInfo,
+  describeGeolocationError,
+  formatGeoLocation,
+  getCurrentPosition,
+  reverseGeocodeLocation,
+} from '../utils/deliveryLocation.mjs';
+import {
+  applyRegionalDeliveryRules,
+  getRegionRule,
+} from '../utils/regionDelivery.mjs';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -186,6 +198,118 @@ const checkoutFormStyles = `
   color: #4f6b59;
   font-size: 12px;
   line-height: 1.5;
+}
+.cf-gps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid #00914E;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #00874B;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.cf-gps-btn:hover:not(:disabled) {
+  border-color: #26B36B;
+  background: #EFFEF7;
+}
+.cf-gps-btn:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+.cf-gps-btn-modal {
+  margin: 0 0 14px;
+}
+.cf-gps-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cf-gps-feedback .anticon {
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+.cf-gps-feedback-success {
+  background: #EFFEF7;
+  border: 1px solid #B8FADC;
+  color: #007A41;
+}
+.cf-gps-feedback-success .anticon {
+  color: #00914E;
+}
+.cf-gps-feedback-error {
+  background: #FEF2F3;
+  border: 1px solid #FFC9CF;
+  color: #A51A28;
+}
+.cf-gps-feedback-error .anticon {
+  color: #BF1E30;
+}
+.cf-saved-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #B8FADC;
+  border-radius: 4px;
+  background: #EFFEF7;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #007A41;
+}
+.cf-saved-delivery-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.cf-saved-delivery-copy strong {
+  color: #006738;
+  font-size: 12.5px;
+}
+.cf-saved-delivery-copy span {
+  color: #2c3330;
+  overflow-wrap: anywhere;
+}
+.cf-saved-delivery-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.cf-save-details-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #2c3330;
+  cursor: pointer;
+}
+.cf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 .cf-agent-fee-row {
   display: flex;
@@ -673,6 +797,13 @@ const CheckoutForm = ({
   customerAccountType,
   isAuthenticated = true,
   customerAccountId,
+  // "Save my delivery details" (regular customers only — the agent
+  // branch of this form never receives or renders any of this).
+  saveDeliveryDetails = false,
+  onSaveDeliveryDetailsChange,
+  savedDelivery = null,
+  onUseSavedDelivery,
+  onRemoveSavedDelivery,
 }) => {
   const isAgent =
     String(customerAccountType || '').toLowerCase() === 'agent';
@@ -685,6 +816,36 @@ const CheckoutForm = ({
   const [modalVisible, setModalVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [saveAddress, setSaveAddress] = useState(false);
+
+  // GPS detection (customer checkout only — agents order for a walk-in
+  // customer, so the agent device's own location is not their address).
+  // gpsStatus: idle | locating | geocoding | success | error.
+  // gpsSource remembers which surface ('field' button below the address
+  // card, or 'modal' button inside the picker) the feedback belongs to.
+  const [gpsStatus, setGpsStatus] = useState('idle');
+  const [gpsError, setGpsError] = useState('');
+  const [gpsSource, setGpsSource] = useState(null);
+  // Detection captured inside the picker modal, carried into handleSave
+  // while the customer reviews/edits the manual address text.
+  const [pendingGps, setPendingGps] = useState(null);
+  // Region confirmed for a manual/GPS address in the picker ('' = none).
+  // Prefilled from GPS detection, but always editable: if the customer
+  // edits the address text, the detected region is offered for
+  // confirmation rather than silently assumed, and delivery fee /
+  // payment options recalculate from the confirmed region on save
+  // (see utils/regionDelivery.mjs).
+  const [manualRegion, setManualRegion] = useState('');
+  const [savedOfferDismissed, setSavedOfferDismissed] = useState(false);
+  useEffect(() => { setSavedOfferDismissed(false); }, [savedDelivery]);
+  const gpsBusy = gpsStatus === 'locating' || gpsStatus === 'geocoding';
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [agentManualAddress, setAgentManualAddress] = useState(
     () => deliveryInfo?.address || ''
@@ -746,6 +907,17 @@ const CheckoutForm = ({
           previous?.address === saved.address &&
           Number(previous?.fee) === Number(saved.fee)
         ) {
+          return previous;
+        }
+
+        // Never let a previously saved address replace a delivery the
+        // customer has already chosen in this session — in particular a
+        // GPS-detected address (or any address with a confirmed region).
+        // This restore also runs when sign-in completes mid-checkout,
+        // potentially minutes after GPS detection; clobbering the GPS
+        // result here is what made the detected region (and with it the
+        // Greater Accra Cash on Delivery option) disappear.
+        if (previous?.source === 'gps' || previous?.region) {
           return previous;
         }
 
@@ -819,11 +991,117 @@ const CheckoutForm = ({
     });
   }, [isAuthenticated, isAgent, deliveryInfo, locationList, setDeliveryInfo]);
 
+  // Detect the device location (browser Geolocation API asks for the
+  // customer's permission), reverse-geocode it with BigDataCloud's free
+  // client-side API (no API key — called from the browser with the
+  // customer's own GPS coordinates), then populate the delivery address.
+  //  - target 'field': fills the delivery address directly (one-tap path).
+  //  - target 'modal': fills the picker's manual-entry field so the
+  //    customer can review/edit before tapping "Use this location".
+  // Manual entry and the town picker remain available in every state.
+  const detectCurrentLocation = async (target = 'field') => {
+    // GPS detection is for regular customers only. Agents manually write
+    // the walk-in customer's delivery address (see the agent branch
+    // above) — the detecting device's own location is never their
+    // customer's address, so agents can never trigger detection.
+    if (isAgent) return;
+    if (gpsBusy) return;
+
+    setGpsSource(target);
+    setGpsError('');
+    setGpsStatus('locating');
+
+    try {
+      const coords = await getCurrentPosition({
+        geolocation:
+          typeof navigator !== 'undefined' ? navigator.geolocation : undefined,
+        isSecureContext:
+          typeof window !== 'undefined' ? window.isSecureContext : false,
+      });
+      if (!mountedRef.current) return;
+
+      setGpsStatus('geocoding');
+      const detected = await reverseGeocodeLocation({
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+      });
+      if (!mountedRef.current) return;
+
+      const info = buildGpsDeliveryInfo({
+        ...detected,
+        customerId: customerAccountId,
+      });
+
+      if (target === 'modal') {
+        setManualMode(true);
+        setManualAddress(info.address);
+        setPendingGps(info);
+        setManualRegion(info.region || '');
+      } else {
+        setPendingGps(null);
+        // Apply centralized region rules (e.g. Greater Accra / Ashanti
+        // free delivery) to the detected address right away.
+        const applied = applyRegionalDeliveryRules(info);
+        setDeliveryInfo(applied);
+        // Persist the detected delivery (signed-in customers only, same
+        // 'deliveryInfo' record the picker save/restore uses) so the
+        // detected region and its regional free-delivery / Cash on
+        // Delivery treatment survive a page reload or remount minutes
+        // later, instead of reverting to the account's bare address
+        // string. Best effort — storage failure changes nothing.
+        try {
+          if (isAuthenticated && customerAccountId != null) {
+            localStorage.setItem('deliveryInfo', applied);
+          }
+        } catch {
+          // Storage is best effort.
+        }
+      }
+      setGpsStatus('success');
+    } catch (error) {
+      if (!mountedRef.current) return;
+      setGpsStatus('error');
+      setGpsError(
+        error?.isDeliveryLocationError
+          ? error.message
+          : describeGeolocationError(error).message
+      );
+    }
+  };
+
+  const gpsButtonLabel = target => {
+    if (gpsBusy && gpsSource === target) {
+      return gpsStatus === 'locating'
+        ? 'Detecting location…'
+        : 'Finding your address…';
+    }
+    return 'Use My Current Location';
+  };
+
   const openLocationPicker = () => {
     if (!isAuthenticated) return;
 
-    setManualMode(false);
-    setManualAddress('');
+    // Reopening a GPS-filled address lands on the manual tab with the
+    // detected text (and coordinates) intact, ready to edit. Town and
+    // plain-manual addresses keep the existing picker behaviour.
+    const existingGps =
+      deliveryInfo?.source === 'gps' && deliveryInfo?.address
+        ? deliveryInfo
+        : null;
+
+    if (existingGps) {
+      setManualMode(true);
+      setManualAddress(existingGps.address);
+      setPendingGps(existingGps);
+      setManualRegion(
+        existingGps.region || existingGps.locationComponents?.region || ''
+      );
+    } else {
+      setManualMode(false);
+      setManualAddress('');
+      setPendingGps(null);
+      setManualRegion('');
+    }
     setSearchText('');
     setRegion('');
     setTown('');
@@ -839,6 +1117,8 @@ const CheckoutForm = ({
     setRegion('');
     setTown('');
     setFee(null);
+    setPendingGps(null);
+    setManualRegion('');
   };
 
   const handleRegionChange = value => {
@@ -885,7 +1165,13 @@ const CheckoutForm = ({
       address = manualAddress.trim();
       if (!address) return;
 
-      feeDisplay = 'N/A';
+      // Regional rules (utils/regionDelivery.mjs): a confirmed Greater
+      // Accra / Ashanti region makes this manual/GPS address FREE
+      // delivery; any other (or no) region keeps the existing
+      // "Delivery fee to be confirmed" behaviour.
+      feeDisplay = getRegionRule(manualRegion)?.freeDelivery
+        ? 'Free delivery'
+        : 'N/A';
       isManual = true;
     } else {
       if (!region || !town || fee === null) return;
@@ -902,6 +1188,32 @@ const CheckoutForm = ({
         : `₵${finalFee}`;
     }
 
+    // When the manual text came from GPS detection in this modal session,
+    // retain the detected coordinates/region alongside the (possibly
+    // customer-edited) address. Town picks and plain manual entries keep
+    // the exact original info shape — no coordinates are invented for them.
+    const geoFields =
+      manualMode && pendingGps && address
+        ? {
+            source: 'gps',
+            latitude: pendingGps.latitude ?? null,
+            longitude: pendingGps.longitude ?? null,
+            // The customer-confirmed region wins over the detected one:
+            // after editing the address text they may have corrected it.
+            region: manualRegion || '',
+            geoLocation:
+              pendingGps.geoLocation ||
+              formatGeoLocation(pendingGps.latitude, pendingGps.longitude),
+            locationComponents: pendingGps.locationComponents || {},
+          }
+        : {};
+
+    // A plain manual entry (no GPS) that picked a region also carries
+    // it on the delivery info so checkout can apply the regional
+    // free-delivery / payment rules and show the region in the summary.
+    const regionField =
+      manualMode && manualRegion ? { region: manualRegion } : {};
+
     const info = {
       address,
       fee: finalFee,
@@ -909,9 +1221,18 @@ const CheckoutForm = ({
       isManual,
       isFreeDelivery: feeDisplay === 'Free delivery',
       customerId: customerAccountId,
+      ...geoFields,
+      ...regionField,
     };
 
     setDeliveryInfo(info);
+
+    // A non-GPS save supersedes any earlier one-tap detection note.
+    if (!geoFields.geoLocation && gpsStatus === 'success') {
+      setGpsStatus('idle');
+      setGpsError('');
+      setGpsSource(null);
+    }
 
     try {
       if (saveAddress && isAuthenticated && customerAccountId != null) {
@@ -949,6 +1270,13 @@ const CheckoutForm = ({
       ? `Delivery: ${deliveryInfo.feeDisplay}`
       : `Delivery: GH₵ ${Number(deliveryInfo.fee).toFixed(2)}`
     : 'Delivery fee to be confirmed';
+
+  // Offer the saved delivery details when a record exists and it is not
+  // already the current address. Using it only fills the (editable)
+  // delivery field — it never submits an order.
+  const showSavedOffer = Boolean(savedDelivery?.address) &&
+    !savedOfferDismissed &&
+    deliveryInfo?.address !== savedDelivery.address;
 
   return (
     <>
@@ -1054,6 +1382,34 @@ const CheckoutForm = ({
               </div>
             </div>
           ) : (
+            <div>
+            {showSavedOffer && (
+              <div className="cf-saved-delivery" role="status">
+                <div className="cf-saved-delivery-copy">
+                  <strong>Use your saved delivery details?</strong>
+                  <span>
+                    {savedDelivery.address}
+                    {savedDelivery.region ? ` — ${savedDelivery.region}` : ''}
+                  </span>
+                </div>
+                <div className="cf-saved-delivery-actions">
+                  <Button size="small" type="primary" onClick={onUseSavedDelivery}>
+                    Use saved details
+                  </Button>
+                  <Button size="small" danger onClick={onRemoveSavedDelivery}>
+                    Remove
+                  </Button>
+                  <Button
+                    size="small"
+                    type="text"
+                    aria-label="Dismiss saved delivery details"
+                    onClick={() => setSavedOfferDismissed(true)}
+                  >
+                    ✕
+                  </Button>
+                </div>
+              </div>
+            )}
             <button
               type="button"
               className={`cf-address-card ${
@@ -1093,6 +1449,52 @@ const CheckoutForm = ({
                 {deliveryInfo?.address ? 'Change' : 'Choose'}
               </span>
             </button>
+
+            <button
+              type="button"
+              className="cf-gps-btn"
+              onClick={() => detectCurrentLocation('field')}
+              disabled={gpsBusy && gpsSource === 'field'}
+              aria-busy={gpsBusy && gpsSource === 'field'}
+            >
+              <AimOutlined spin={gpsBusy && gpsSource === 'field'} />
+              <span>{gpsButtonLabel('field')}</span>
+            </button>
+            <span className="cf-sr-only" aria-live="polite">
+              {gpsBusy && gpsSource === 'field' ? gpsButtonLabel('field') : ''}
+            </span>
+
+            {gpsSource === 'field' && gpsStatus === 'error' && gpsError && (
+              <div className="cf-gps-feedback cf-gps-feedback-error" role="alert">
+                <ExclamationCircleOutlined />
+                <span>{gpsError}</span>
+              </div>
+            )}
+
+            {gpsSource === 'field' && gpsStatus === 'success' && (
+              <div className="cf-gps-feedback cf-gps-feedback-success" role="status">
+                <CheckCircleFilled />
+                <span>
+                  Location detected successfully. Address filled in above —
+                  tap the address to edit it if needed.
+                  {deliveryInfo?.region && (
+                    <>
+                      {' '}
+                      Detected region: <strong>{deliveryInfo.region}</strong>.
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+
+            <label className="cf-save-details-row">
+              <Checkbox
+                checked={saveDeliveryDetails}
+                onChange={event => onSaveDeliveryDetailsChange?.(event.target.checked)}
+              />
+              <span>Save my delivery details for future purchases</span>
+            </label>
+            </div>
           )}
         </Form.Item>
 
@@ -1130,6 +1532,45 @@ const CheckoutForm = ({
         </div>
 
         <div className="cf-location-content">
+          <button
+            type="button"
+            className="cf-gps-btn cf-gps-btn-modal"
+            onClick={() => detectCurrentLocation('modal')}
+            disabled={gpsBusy && gpsSource === 'modal'}
+            aria-busy={gpsBusy && gpsSource === 'modal'}
+          >
+            <AimOutlined spin={gpsBusy && gpsSource === 'modal'} />
+            <span>{gpsButtonLabel('modal')}</span>
+          </button>
+          <span className="cf-sr-only" aria-live="polite">
+            {gpsBusy && gpsSource === 'modal' ? gpsButtonLabel('modal') : ''}
+          </span>
+
+          {gpsSource === 'modal' && gpsStatus === 'error' && gpsError && (
+            <div
+              className="cf-gps-feedback cf-gps-feedback-error"
+              role="alert"
+              style={{ marginTop: 0, marginBottom: 14 }}
+            >
+              <ExclamationCircleOutlined />
+              <span>{gpsError}</span>
+            </div>
+          )}
+
+          {gpsSource === 'modal' && gpsStatus === 'success' && (
+            <div
+              className="cf-gps-feedback cf-gps-feedback-success"
+              role="status"
+              style={{ marginTop: 0, marginBottom: 14 }}
+            >
+              <CheckCircleFilled />
+              <span>
+                Location detected successfully. Check or edit the address
+                below, then tap &ldquo;Use this location&rdquo;.
+              </span>
+            </div>
+          )}
+
           {/* Minimal 2-mode pill switch */}
           <div className="cf-mode-switch" role="tablist" aria-label="Address entry mode">
             <button
@@ -1137,7 +1578,10 @@ const CheckoutForm = ({
               role="tab"
               aria-selected={!manualMode}
               className={`cf-mode-tab ${!manualMode ? 'is-active' : ''}`}
-              onClick={() => setManualMode(false)}
+              onClick={() => {
+                setManualMode(false);
+                setPendingGps(null);
+              }}
             >
               <SearchOutlined />
               <span>Select Town</span>
@@ -1295,6 +1739,59 @@ const CheckoutForm = ({
                 showCount
                 autoFocus
               />
+
+              <div style={{ marginTop: 12 }}>
+                <label
+                  className="cf-location-step-label"
+                  htmlFor="cf-manual-region"
+                >
+                  Region
+                </label>
+                <Select
+                  id="cf-manual-region"
+                  value={manualRegion || undefined}
+                  placeholder="Select your region (optional)"
+                  onChange={value => setManualRegion(value || '')}
+                  style={{ width: '100%' }}
+                  allowClear
+                >
+                  {locationList.map(row => (
+                    <Option key={row.region} value={row.region}>
+                      {row.region}
+                    </Option>
+                  ))}
+                </Select>
+
+                {pendingGps?.region &&
+                  manualRegion === pendingGps.region && (
+                    <div
+                      className="cf-location-hint"
+                      style={{ marginTop: 8, marginBottom: 0 }}
+                    >
+                      <InfoCircleOutlined />
+                      <span>
+                        Detected region: <strong>{pendingGps.region}</strong>.
+                        If you edited the address, confirm this region is
+                        still correct — delivery fees and payment options
+                        recalculate from the region selected here.
+                      </span>
+                    </div>
+                  )}
+
+                {getRegionRule(manualRegion)?.freeDelivery && (
+                  <div
+                    className="cf-location-hint"
+                    style={{ marginTop: 8, marginBottom: 0 }}
+                  >
+                    <CheckCircleFilled />
+                    <span>
+                      {getRegionRule(manualRegion).cashOnDelivery
+                        ? 'Free delivery applies for this region — Cash on Delivery and Mobile Money are available.'
+                        : 'Free delivery applies for this region — payment is by Mobile Money.'}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -1311,7 +1808,9 @@ const CheckoutForm = ({
             <InfoCircleOutlined />
             <span>
               {manualMode
-                ? 'Our delivery team will confirm the delivery fee for manually entered addresses.'
+                ? getRegionRule(manualRegion)?.freeDelivery
+                  ? 'Free delivery applies for the selected region.'
+                  : 'Our delivery team will confirm the delivery fee for manually entered addresses.'
                 : 'Delivery fees are estimated by town. Switch to "Enter Manually" if your location is not listed.'}
             </span>
           </div>

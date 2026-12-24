@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
+import { escapeHtml } from "../utils/htmlEscape.mjs";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchSalesOrderById,
@@ -182,8 +183,8 @@ const formatDateTime = (dateString) => {
         <tr>
           <td style="text-align:center;font-weight:700;padding:12px;border-bottom:1px solid #f3f4f6;">${index + 1}</td>
           <td style="padding:12px;border-bottom:1px solid #f3f4f6;">
-            <div style="font-weight:700;font-size:13px;color:#111827;">${item.productName || "Product"}</div>
-            <div style="font-size:11px;color:#6b7280;margin-top:2px;">SKU: ${(item.productCode || `PRD${String(index + 1).padStart(4, "0")}`).toString().substring(0, 40)}</div>
+            <div style="font-weight:700;font-size:13px;color:#111827;">${escapeHtml(item.productName || "Product")}</div>
+            <div style="font-size:11px;color:#6b7280;margin-top:2px;">SKU: ${escapeHtml((item.productCode || `PRD${String(index + 1).padStart(4, "0")}`).toString().substring(0, 40))}</div>
           </td>
           <td style="text-align:center;padding:12px;border-bottom:1px solid #f3f4f6;"><span style="display:inline-flex;min-width:28px;height:22px;padding:0 8px;background:#EFFEF7;border:1px solid #B8FADC;border-radius:100px;font-size:11px;font-weight:800;color:#006738;align-items:center;justify-content:center;">${item.quantity || 0}</span></td>
           <td style="text-align:right;padding:12px;border-bottom:1px solid #f3f4f6;font-size:12px;">GH₵ ${formatPrice(item.price)}</td>
@@ -200,7 +201,7 @@ const formatDateTime = (dateString) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Invoice - ${order?.orderCode || activeCode}</title>
+        <title>Invoice - ${escapeHtml(order?.orderCode || activeCode)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
           *{margin:0;padding:0;box-sizing:border-box}
@@ -267,12 +268,12 @@ const formatDateTime = (dateString) => {
             </div>
             <div class="invoice-meta">
               <div class="invoice-type">INVOICE</div>
-              <div class="invoice-id">#${order?.orderCode || activeCode}</div>
+              <div class="invoice-id">#${escapeHtml(order?.orderCode || activeCode)}</div>
               <div class="meta-details">
-                <div><strong>Order Date:</strong> ${formatDateTime(order?.orderDate)}</div>
+                <div><strong>Order Date:</strong> ${escapeHtml(formatDateTime(order?.orderDate))}</div>
 <div><strong>Invoice Date:</strong> ${formatDateTime(currentDate)}</div>
-                <div><strong>Payment:</strong> ${order?.paymentMode || "N/A"}</div>
-                <div><strong>Status:</strong> ${orderStatus}</div>
+                <div><strong>Payment:</strong> ${escapeHtml(order?.paymentMode || "N/A")}</div>
+                <div><strong>Status:</strong> ${escapeHtml(orderStatus)}</div>
               </div>
             </div>
           </div>
@@ -281,14 +282,14 @@ const formatDateTime = (dateString) => {
             <div class="grid-2">
               <div class="info-card highlight">
                 <div class="info-title">👤 Bill To / Delivery Details</div>
-                <div class="info-row"><span class="info-label">Recipient</span><span class="info-value">${addr?.recipientName || "N/A"}</span></div>
-                <div class="info-row"><span class="info-label">Phone</span><span class="info-value">${addr?.recipientContactNumber || "N/A"}</span></div>
-                <div class="info-row"><span class="info-label">Address</span><span class="info-value">${addr?.address || "N/A"}</span></div>
-                ${addr?.orderNote && addr.orderNote !== "N/A" ? `<div class="info-row"><span class="info-label">Order Note</span><span class="info-value" style="font-style:italic;">${addr.orderNote}</span></div>` : ""}
+                <div class="info-row"><span class="info-label">Recipient</span><span class="info-value">${escapeHtml(addr?.recipientName || "N/A")}</span></div>
+                <div class="info-row"><span class="info-label">Phone</span><span class="info-value">${escapeHtml(addr?.recipientContactNumber || "N/A")}</span></div>
+                <div class="info-row"><span class="info-label">Address</span><span class="info-value">${escapeHtml(addr?.address || "N/A")}</span></div>
+                ${addr?.orderNote && addr.orderNote !== "N/A" ? `<div class="info-row"><span class="info-label">Order Note</span><span class="info-value" style="font-style:italic;">${escapeHtml(addr.orderNote)}</span></div>` : ""}
               </div>
               <div class="info-card">
                 <div class="info-title">📦 Order Summary</div>
-                <div class="info-row"><span class="info-label">Order Code</span><span class="info-value" style="font-family:monospace;">${order?.orderCode || activeCode}</span></div>
+                <div class="info-row"><span class="info-label">Order Code</span><span class="info-value" style="font-family:monospace;">${escapeHtml(order?.orderCode || activeCode)}</span></div>
                 <div class="info-row"><span class="info-label">Total Items</span><span class="info-value">${totalItems} items (${totalUnique} types)</span></div>
                 <div class="info-row"><span class="info-label">Delivery Fee</span><span class="info-value">GH₵ 0.00</span></div>
                 <div class="info-row"><span class="info-label">Total Amount</span><span class="info-value" style="font-weight:900;color:#006738;font-size:13px;">GH₵ ${formatPrice(totalAmount)}</span></div>

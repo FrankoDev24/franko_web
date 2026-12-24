@@ -35,6 +35,15 @@ test('standard and Tel checkouts dispatch all original order and delivery fields
     assert.equal(checkout.customerId, delivery.Customerid);
   }
 });
+test('GPS geoLocation is carried into the existing delivery field without changing the payload shape', () => {
+  const base = {cartId:'Cart-1',customerId:'Customer-7',orderId:'ORD-7444-456',paymentMode:'Mobile Money',contact:'233501234567',accountType:'Customer',subtotal:125,recipientName:'Ama Mensah',recipientContactNumber:'0241112222',orderNote:'Call me',orderDate:'2026-10-02T09:00:00Z',address:'14 Lagos Avenue, East Legon, Accra, Greater Accra, Ghana',paymentService:'MTN'};
+  const withGps = buildOrderDetails({...base, geoLocation:'5.603716,-0.187061'});
+  assert.equal(withGps.delivery.geoLocation,'5.603716,-0.187061');
+  assert.deepEqual(Object.keys(withGps.delivery),['orderCode','OrderCode','address','Customerid','recipientName','recipientContactNumber','orderNote','geoLocation']);
+  assert.equal(assertOrderDetails(withGps.checkout,withGps.delivery),true);
+  // Without GPS detection the historical placeholder is preserved exactly.
+  assert.equal(buildOrderDetails(base).delivery.geoLocation,'N/A');
+});
 test('incomplete order details block dispatch', () => {
   assert.throws(() => assertOrderDetails({Cartid:'Cart-1',orderCode:'ORD-1-2'},{}));
 });

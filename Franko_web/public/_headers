@@ -1,0 +1,11 @@
+# Security headers for the storefront (Netlify / Cloudflare Pages format).
+# If the site is served by nginx instead, apply the same headers in the
+# server block — see SECURITY_AUDIT.md. A Content-Security-Policy is
+# intentionally not set yet: the inline analytics/chat bootstraps in
+# index.html require a staged CSP rollout (documented in the audit).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(self), camera=(), microphone=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

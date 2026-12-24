@@ -3,7 +3,10 @@ import axios from "axios"
 
 const API_BASE_URL = "https://ftetpsapi.salesmate.app/"
 const BRANCH_CODE = 855
-const API_KEY = "462a06ad-6bcd-4ecf-ba68-b11d875e9b3f"
+// NOTE (SECURITY_AUDIT.md): a key sent from the browser is public by
+// nature. Set VITE_BRANCH_API_KEY in the hosting environment once the key
+// has been rotated backend-side, then delete the fallback below.
+const API_KEY = import.meta.env.VITE_BRANCH_API_KEY || "462a06ad-6bcd-4ecf-ba68-b11d875e9b3f"
 
 // Async thunk (NO params needed)
 export const fetchBranchProducts = createAsyncThunk(

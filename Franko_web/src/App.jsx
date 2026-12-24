@@ -13,6 +13,7 @@ import ScrollToTop from "./Pages/ScrollToTop";
 
 /* ==================== PUBLIC PAGES (CUSTOMER) ==================== */
 const Home = lazy(() => import("./Pages/Home"));
+const SearchResults = lazy(() => import("./Pages/SearchResults"));
 // Static pages are route-lazy so their code (and shared vendors such as
 // react-helmet / antd's Table) never lands in the initial bundle.
 const About = lazy(() => import("./Pages/About"));
@@ -373,6 +374,7 @@ function App() {
       <Suspense key={pathname} fallback={pathname.startsWith("/product/") ? <ProductDetailSkeleton /> : null}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/search" element={<SearchResults />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/phones" element={<Phones />} />

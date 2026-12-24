@@ -29,7 +29,11 @@ export function generateOrderCode(telecel = false, now = Date.now(), random = Ma
 }
 
 // Preserve the CheckOutDbCart / OrderDeliveryUpdate payload shape from Checkout.jsx.
-export function buildOrderDetails({ cartId, customerId, orderId, paymentMode, contact, accountType, subtotal, recipientName, recipientContactNumber, orderNote, orderDate, address, paymentService = 'N/A' }) {
+// `geoLocation` is the delivery payload's existing string field: it stays
+// 'N/A' unless GPS detection supplied coordinates ("lat,lng" — see
+// utils/deliveryLocation.mjs resolveGeoLocation). No payload keys are added,
+// removed or renamed, so the backend contract is unchanged.
+export function buildOrderDetails({ cartId, customerId, orderId, paymentMode, contact, accountType, subtotal, recipientName, recipientContactNumber, orderNote, orderDate, address, paymentService = 'N/A', geoLocation = 'N/A' }) {
   const checkout = {
     Cartid: cartId, customerId, orderCode: orderId,
     PaymentMode: paymentMode, PaymentAccountNumber: contact,
@@ -40,7 +44,7 @@ export function buildOrderDetails({ cartId, customerId, orderId, paymentMode, co
   const delivery = {
     orderCode: orderId, OrderCode: orderId, address,
     Customerid: customerId, recipientName, recipientContactNumber,
-    orderNote: orderNote || 'N/A', geoLocation: 'N/A',
+    orderNote: orderNote || 'N/A', geoLocation: geoLocation || 'N/A',
   };
   return { checkout, delivery };
 }

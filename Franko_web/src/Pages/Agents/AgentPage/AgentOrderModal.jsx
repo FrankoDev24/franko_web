@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { escapeHtml } from '../../../utils/htmlEscape.mjs';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchSalesOrderById, fetchOrderDeliveryAddress } from '../../../Redux/Slice/orderSlice';
 import {
@@ -72,7 +73,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Invoice - ${order?.orderCode || orderCode}</title>
+        <title>Invoice - ${escapeHtml(order?.orderCode || orderCode)}</title>
         <style>
           * {
             margin: 0;
@@ -342,11 +343,11 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 <div class="section-title">Invoice Details</div>
                 <div class="info-row">
                   <span class="info-label">Order Code:</span>
-                  <span class="info-value">${order?.orderCode || orderCode}</span>
+                  <span class="info-value">${escapeHtml(order?.orderCode || orderCode)}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">Order Date:</span>
-                  <span class="info-value">${formatDate(order?.orderDate)}</span>
+                  <span class="info-value">${escapeHtml(formatDate(order?.orderDate))}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">Invoice Date:</span>
@@ -362,20 +363,20 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                 <div class="section-title">Bill To</div>
                 <div class="info-row">
                   <span class="info-label">Name:</span>
-                  <span class="info-value">${address?.recipientName || 'N/A'}</span>
+                  <span class="info-value">${escapeHtml(address?.recipientName || 'N/A')}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">Contact:</span>
-                  <span class="info-value">${address?.recipientContactNumber || 'N/A'}</span>
+                  <span class="info-value">${escapeHtml(address?.recipientContactNumber || 'N/A')}</span>
                 </div>
                 <div class="info-row">
                   <span class="info-label">Address:</span>
-                  <span class="info-value">${address?.address || 'N/A'}</span>
+                  <span class="info-value">${escapeHtml(address?.address || 'N/A')}</span>
                 </div>
                 ${address?.orderNote ? `
                   <div class="info-row">
                     <span class="info-label">Note:</span>
-                    <span class="info-value" style="font-style: italic;">${address.orderNote}</span>
+                    <span class="info-value" style="font-style: italic;">${escapeHtml(address.orderNote)}</span>
                   </div>
                 ` : ''}
               </div>
@@ -396,7 +397,7 @@ const AgentOrderModal = ({ orderId, orderCode, isModalVisible, onClose }) => {
                   <tr>
                     <td class="text-center" style="font-weight: 600;">${index + 1}</td>
                     <td>
-                      <div style="font-weight: 600; color: #212529;">${item.productName || 'Product Name Not Available'}</div>
+                      <div style="font-weight: 600; color: #212529;">${escapeHtml(item.productName || 'Product Name Not Available')}</div>
                       <div style="font-size: 12px; color: #6c757d; margin-top: 2px;">Item Code: PRD${String(index + 1).padStart(3, '0')}</div>
                     </td>
                     <td class="text-center" style="font-weight: 600;">${item.quantity || 0}</td>

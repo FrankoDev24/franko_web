@@ -1,4 +1,5 @@
 import { appStorage as localStorage } from "../../../utils/secureLocalStorageInit";
+import { escapeHtml } from "../../../utils/htmlEscape.mjs";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchOrdersByCustomer } from "../../../Redux/Slice/orderSlice";
@@ -515,9 +516,9 @@ const AgentOrders = () => {
         tr:nth-child(even){background:#fafafa}
         .footer{text-align:center;margin-top:40px;font-size:11px;color:#999;border-top:1px solid #e5e5e5;padding-top:16px}
       </style></head><body>
-      <div class="header"><h1>Order History Report</h1><p>Customer: ${
+      <div class="header"><h1>Order History Report</h1><p>Customer: ${escapeHtml(
         customerObject?.fullName || "N/A"
-      }</p></div>
+      )}</p></div>
       <div class="meta">
         <span><strong>Period:</strong> ${dateRange[0].format(
           "MMM D, YYYY"
@@ -529,7 +530,7 @@ const AgentOrders = () => {
         <tbody>${transformedOrders
           .map(
             (o) =>
-              `<tr><td>#${o.orderId}</td><td>${o.dateSecondary} ${o.dateTime}</td><td>${o.paymentMode}</td><td>${o.orderCycle}</td></tr>`
+              `<tr><td>#${escapeHtml(o.orderId)}</td><td>${escapeHtml(o.dateSecondary)} ${escapeHtml(o.dateTime)}</td><td>${escapeHtml(o.paymentMode)}</td><td>${escapeHtml(o.orderCycle)}</td></tr>`
           )
           .join("")}</tbody>
       </table>

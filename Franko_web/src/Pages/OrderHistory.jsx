@@ -1,4 +1,5 @@
 import { appStorage as localStorage } from "../utils/secureLocalStorageInit";
+import { escapeHtml } from "../utils/htmlEscape.mjs";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet";
 import { useDispatch, useSelector } from "react-redux";
@@ -479,13 +480,13 @@ const OrderHistoryPage = () => {
         tr:last-child td{border-bottom:none}
         .footer{text-align:center;margin-top:32px;font-size:11px;color:#888}
       </style></head><body>
-      <div class="header"><h1>Franko Trading - Order History</h1><p>Customer: ${customerObj?.firstName || ""} ${customerObj?.lastName || ""} (${customerId || "N/A"})</p></div>
+      <div class="header"><h1>Franko Trading - Order History</h1><p>Customer: ${escapeHtml(customerObj?.firstName || "")} ${escapeHtml(customerObj?.lastName || "")} (${escapeHtml(customerId || "N/A")})</p></div>
       <div class="date-range"><strong>Period:</strong> ${dateRange[0].format("MMM DD, YYYY")} – ${dateRange[1].format("MMM DD, YYYY")}</div>
       <table><thead><tr><th>Order ID</th><th>Date</th><th>Status</th><th>Payment</th></tr></thead>
       <tbody>${transformedOrders
         .map(
           (o) =>
-            `<tr><td>#${o.orderId}</td><td>${o.orderDate}</td><td>${o.orderCycle}</td><td>${o.paymentMode}</td></tr>`,
+            `<tr><td>#${escapeHtml(o.orderId)}</td><td>${escapeHtml(o.orderDate)}</td><td>${escapeHtml(o.orderCycle)}</td><td>${escapeHtml(o.paymentMode)}</td></tr>`,
         )
         .join("")}</tbody></table>
       <div class="footer"><p>Generated: ${moment().format("MMM DD, YYYY HH:mm")}</p><p>Total: ${transformedOrders.length} orders</p></div>

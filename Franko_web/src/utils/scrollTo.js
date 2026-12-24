@@ -64,6 +64,15 @@ export function getPreviousPath() {
   }
 }
 
+/**
+ * Whether a route change is a navigation to a NEW page (pathname changed)
+ * as opposed to a same-page update (search text, filters, pagination or
+ * hash changes only). Central scroll-to-top should only fire for the former.
+ */
+export function isNewPageNavigation(previousPathname, pathname) {
+  return previousPathname !== pathname;
+}
+
 /** Record the latest route transition so listing hooks know if we returned from /product/. */
 export function recordRouteChange(pathname) {
   if (typeof window === "undefined") return;

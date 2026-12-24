@@ -39,7 +39,6 @@ export const trackCompleteRegistration = ({
   // Prevent duplicate fires for the same order in this session
   const dedupeKey = `cr_fired_${orderId}`;
   if (sessionStorage.getItem(dedupeKey)) {
-    console.log(`CompleteRegistration already fired for order ${orderId}`);
     return false;
   }
 
@@ -86,10 +85,5 @@ export const trackCompleteRegistration = ({
   // Mark as fired
   sessionStorage.setItem(dedupeKey, "1");
 
-  console.log(`✅ CompleteRegistration fired`, {
-    value: numericValue,
-    currency,
-    orderId,
-  });
   return true;
 };

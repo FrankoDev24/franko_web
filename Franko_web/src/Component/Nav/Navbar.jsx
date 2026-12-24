@@ -1,7 +1,8 @@
 import PendingPlaceholder from "../PendingPlaceholder";
 import { appStorage as localStorage } from "../../utils/secureLocalStorageInit";
-import { getBrandUrl, getProductUrl } from "../../utils/productSlug";
-import { lazy, Suspense, useCallback, useState, useEffect, useRef } from "react";
+import { getBrandUrl } from "../../utils/productSlug";
+import { buildSearchPath, readSearchQuery, searchProducts } from "../../utils/productSearch.mjs";
+import { lazy, Suspense, useCallback, useMemo, useState, useEffect, useRef } from "react";
 // Drawer/Dialog pull framer-motion + floating-ui (~500 kB rendered) into the
 // bundle — load them on demand so they never block the initial page load.
 const Drawer = lazy(() => import("@material-tailwind/react/components/Drawer"));
@@ -58,15 +59,12 @@ const AuthModal = lazy(() => import("../AuthModal"));
 
 const EMPTY_LIST = [];
 
-const backendBaseURL = "https://ct002.frankotrading.com:444";
 
 const Nav = () => {
   const [openDrawer, setOpenDrawer] = useState(false);
   const [isRadioOpen, setIsRadioOpen] = useState(false);
   const [activeSidebar, setActiveSidebar] = useState("categories");
   const [inputValue, setInputValue] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showSearchResults, setShowSearchResults] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [selectedBrandId, setSelectedBrandId] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -77,7 +75,6 @@ const Nav = () => {
   const [showMobileProfileDropdown, setShowMobileProfileDropdown] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const searchRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
   const debounceRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -114,11 +111,12 @@ const Nav = () => {
     setMobileSearchOpen(true);
     setTimeout(() => mobileSearchInputRef.current?.focus(), 80);
   };
+  // Closing the mobile search overlay keeps the typed term: while on the
+  // search page the navbar input stays in sync with the results being
+  // shown, so the term must not be wiped here. It is cleared instead when
+  // navigating away from /search (see the pathname effect below).
   const closeMobileSearch = () => {
     setMobileSearchOpen(false);
-    setInputValue("");
-    setSearchQuery("");
-    setShowSearchResults(false);
   };
   const closeDrawerAndNavigate = (path) => {
     setOpenDrawer(false);
@@ -238,41 +236,61 @@ const Nav = () => {
     };
   }, []);
 
-  /* ── Search ── */
+  /* ── Search (live) ── */
+  // Typing in the search bar immediately opens/updates the dedicated
+  // /search?q=<term> results page (debounced replace navigation, so no
+  // history entry is created per keystroke). The old suggestion dropdown
+  // is gone — the results page itself is the live preview, with
+  // brand/category filters. The typed term stays in the navbar input
+  // while on /search; it is cleared when navigating elsewhere.
+  const goLiveSearch = useCallback((value) => {
+    const term = value.trim();
+    const targetPath = buildSearchPath(term) || "/search";
+    const atTarget =
+      window.location.pathname + window.location.search === targetPath;
+    if (atTarget) return;
+    navigate(targetPath, { replace: true });
+    // The mobile search overlay intentionally stays open while typing so
+    // the input remains visible and focused; it only closes on Enter, the
+    // green search button in the overlay, or the back arrow. The results
+    // page behind it updates live with every keystroke.
+  }, [navigate]);
   useEffect(() => {
-    debounceRef.current = debounce((v) => setSearchQuery(v), 300);
+    debounceRef.current = debounce(goLiveSearch, 200);
     return () => debounceRef.current?.cancel();
-  }, []);
-  useEffect(() => { setShowSearchResults(!!searchQuery.trim()); }, [searchQuery]);
+  }, [goLiveSearch]);
 
   const handleSearchChange = (e) => {
     ensureProductsLoaded();
     setInputValue(e.target.value);
-    debounceRef.current(e.target.value);
+    debounceRef.current?.(e.target.value);
   };
-  const handleProductClick = (product) => {
-    setShowSearchResults(false);
-    setInputValue("");
-    setSearchQuery("");
+  // Submitting (Enter key or the green search icon button) pushes the
+  // results page as a normal history entry. Live typing has usually
+  // already replaced to the same URL, so re-submitting the same plain
+  // query is a no-op; submitting while brand/category filters are
+  // applied navigates to the plain query (filters reset).
+  const submitSearch = () => {
+    const term = inputValue.trim();
+    if (!term) return;
+    debounceRef.current?.cancel();
     setMobileSearchOpen(false);
-    navigate(getProductUrl(product));
+    const path = buildSearchPath(term);
+    if (!path) return;
+    const params = new URLSearchParams(location.search);
+    const alreadyThere =
+      location.pathname === "/search" &&
+      readSearchQuery(params) === term &&
+      params.getAll("brand").length === 0 &&
+      params.getAll("category").length === 0;
+    if (!alreadyThere) navigate(path);
   };
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (inputValue.trim()) setShowSearchResults(true);
+    submitSearch();
   };
 
   /* ── Click-outside handlers ── */
-  useEffect(() => {
-    const handler = (e) => {
-      if (searchRef.current && !searchRef.current.contains(e.target)) {
-        if (e.target !== document.documentElement && e.target !== document.body)
-          setShowSearchResults(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
   useEffect(() => {
     const handler = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -300,25 +318,17 @@ const Nav = () => {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
   useEffect(() => {
-    closeMobileSearch();
     setShowMobileProfileDropdown(false);
+    // Arriving on /search via live typing must NOT close the mobile search
+    // overlay or clear the term — the user is still typing. Only when
+    // navigating away from /search do we close the overlay and clear the
+    // term so it does not linger in the navbar elsewhere.
+    if (location.pathname !== "/search") {
+      setMobileSearchOpen(false);
+      setInputValue("");
+    }
   }, [location.pathname]);
 
-  /* ── Helpers ── */
-  const formatPrice = (p) => `₵${p?.toLocaleString?.() || "N/A"}`;
-  const highlightText = (text = "") => {
-    if (!searchQuery) return text;
-    const r = new RegExp(`(${searchQuery})`, "gi");
-    return text.replace(r, '<mark style="background:#fef9c3;color:#92400e;padding:0 1px;border-radius:1px;">$1</mark>');
-  };
-  const getImageURL = (img) => {
-    if (!img) return null;
-    return `${backendBaseURL}/Media/Products_Images/${img.split("\\").pop()}`;
-  };
-
-  const filteredProducts = searchQuery
-    ? products.filter((p) => p.productName?.toLowerCase().includes(searchQuery.toLowerCase()))
-    : [];
   const filteredCategories = categories.filter(
     (c) => c.stockStatus !== "Products out of stock" && c.categoryName !== "Products out of stock"
   );
@@ -326,52 +336,11 @@ const Nav = () => {
   /* ✅ Derived flag — single source of truth for "show user info" */
   const showUser = isAuthenticated && currentCustomer;
 
-  /* ── Search Results ── */
-  const SearchResults = ({ maxH = 360, mobile = false }) => (
-    <div className="nr" style={{ maxHeight: maxH }} onMouseDown={(e) => e.stopPropagation()}>
-      {loading ? (
-        <div style={{ padding: 10 }}>
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="flex items-center gap-2 p-2 animate-pulse">
-              <div style={{ width: mobile ? 36 : 40, height: mobile ? 36 : 40, borderRadius: 4, background: "#f0f0f0" }} />
-              <div className="flex-1">
-                <div style={{ height: 10, borderRadius: 2, background: "#f0f0f0", width: "70%", marginBottom: 5 }} />
-                <div style={{ height: 8, borderRadius: 2, background: "#f0f0f0", width: "35%" }} />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : inputValue.trim() === "" ? (
-        <div style={{ padding: 20, textAlign: "center", fontSize: 13, color: "#aaa" }}>Type to search…</div>
-      ) : filteredProducts.length === 0 ? (
-        <div style={{ padding: 20, textAlign: "center", fontSize: 13, color: "#aaa" }}>
-          No results for &ldquo;{inputValue}&rdquo;
-        </div>
-      ) : (
-        <>
-          <div style={{ padding: "6px 12px", borderBottom: "1px solid #f0f0f0", fontSize: 11, fontWeight: 600, color: "#aaa", background: "#fafafa" }}>
-            {filteredProducts.length} result{filteredProducts.length !== 1 ? "s" : ""}
-          </div>
-          {filteredProducts.map((product) => {
-            const imgURL = getImageURL(product.productImage);
-            const sz = mobile ? 36 : 40;
-            return (
-              <div key={product.productID} onClick={() => handleProductClick(product)} className="nr-item" style={mobile ? { padding: "7px 10px" } : undefined}>
-                {imgURL ? (
-                  <img src={imgURL} alt={product.productName} loading="lazy" decoding="async" width={sz} height={sz} style={{ width: sz, height: sz, objectFit: "cover", borderRadius: 4, border: "1px solid #eee", background: "#f9f9f9" }} onError={(e) => (e.target.style.display = "none")} />
-                ) : (
-                  <div style={{ width: sz, height: sz, borderRadius: 4, background: "#f5f5f5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, color: "#ccc", flexShrink: 0 }}>—</div>
-                )}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#333", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} dangerouslySetInnerHTML={{ __html: highlightText(product.productName || "") }} />
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "var(--nav-green)", marginTop: 1 }}>{formatPrice(product.price)}</div>
-                </div>
-              </div>
-            );
-          })}
-        </>
-      )}
-    </div>
+  // Live match count for the mobile search overlay hint. The overlay
+  // stays open while typing; the full results page updates behind it.
+  const liveSearchCount = useMemo(
+    () => (inputValue.trim() ? searchProducts(products, inputValue.trim()).length : 0),
+    [products, inputValue]
   );
 
   return (
@@ -404,8 +373,8 @@ const Nav = () => {
         .ns:focus-within { border-color: var(--nav-green-accent); box-shadow: 0 0 0 2px rgba(34,197,94,0.12); }
         .ns input { flex: 1; border: none; outline: none; padding: 0 12px; font-size: 13.5px; font-weight: 450; color: var(--nav-dark); background: transparent; height: 100%; font-family: var(--nav-font); }
         .ns input::placeholder { color: #b0b0b0; }
-        .ns-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 100%; border: none; border-left: 1px solid var(--nav-border); background: var(--nav-bg-subtle); color: var(--nav-mid); cursor: pointer; transition: background 0.15s, color 0.15s; }
-        .ns-btn:hover { background: var(--nav-green); color: #fff; }
+        .ns-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 100%; border: none; background: var(--nav-green); color: #fff; cursor: pointer; transition: background 0.15s; }
+        .ns-btn:hover { background: var(--nav-green-mid); }
         .nc-btn { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #fff; background: var(--nav-green); border: none; border-radius: var(--nav-radius); cursor: pointer; transition: background 0.15s; white-space: nowrap; font-family: var(--nav-font); }
         .nc-btn:hover { background: var(--nav-green-mid); }
         .nc-drop { position: absolute; top: calc(100% + 4px); left: 0; display: flex; background: #fff; border: 1px solid var(--nav-border); border-radius: var(--nav-radius); box-shadow: 0 8px 30px rgba(0,0,0,0.08); z-index: 50; animation: n-fade 0.15s ease; }
@@ -457,6 +426,8 @@ const Nav = () => {
         .ms-input-wrap input::placeholder { color: #b0b0b0; }
         .ms-clear { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: none; background: #e5e7eb; border-radius: 50%; cursor: pointer; flex-shrink: 0; transition: background 0.12s; }
         .ms-clear:active { background: #d1d5db; }
+        .ms-search-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: none; border-radius: 50%; background: var(--nav-green); color: #fff; cursor: pointer; flex-shrink: 0; margin-left: 6px; transition: background 0.12s; }
+        .ms-search-btn:active { background: var(--nav-green-mid); }
         .ms-results { flex: 1; overflow-y: auto; background: #fff; }
         .ms-results .nr { position: static; border: none; border-radius: 0; box-shadow: none; max-height: none; animation: none; }
         .d-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #eee; }
@@ -557,7 +528,7 @@ const Nav = () => {
                       )}
                     </div>
 
-                    <div className="ns-wrap" ref={searchRef}>
+                    <div className="ns-wrap">
                       <form onSubmit={handleSearchSubmit} className="ns" style={{ borderRadius: `0 var(--nav-radius) var(--nav-radius) 0`, borderLeft: "none" }}>
                         <input
                           type="text"
@@ -566,10 +537,10 @@ const Nav = () => {
                           onChange={handleSearchChange}
                           placeholder="Search products..."
                           aria-label="Search products"
+                          autoComplete="off"
                         />
                         <button type="submit" className="ns-btn" aria-label="Search"><MagnifyingGlassIcon style={{ width: 16, height: 16 }} /></button>
                       </form>
-                      {showSearchResults && <SearchResults />}
                     </div>
                   </div>
                 </div>
@@ -703,24 +674,28 @@ const Nav = () => {
             <div className="ms-header">
               <button type="button" onClick={closeMobileSearch} className="ms-back" aria-label="Close search"><ArrowLeftIcon style={{ width: 18, height: 18, color: "var(--nav-mid)" }} /></button>
               <div className="ms-input-wrap">
-                <MagnifyingGlassIcon style={{ width: 16, height: 16, color: "var(--nav-light)", flexShrink: 0 }} />
-                <input ref={mobileSearchInputRef} type="text" value={inputValue} onFocus={ensureProductsLoaded} onChange={handleSearchChange} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (inputValue.trim()) setShowSearchResults(true); } }} placeholder="Search products..." aria-label="Search products" autoComplete="off" />
+                <MagnifyingGlassIcon style={{ width: 16, height: 16, color: "var(--nav-green)", flexShrink: 0 }} />
+                <input ref={mobileSearchInputRef} type="text" value={inputValue} onFocus={ensureProductsLoaded} onChange={handleSearchChange} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submitSearch(); } }} placeholder="Search products..." aria-label="Search products" autoComplete="off" />
+                <button type="button" className="ms-search-btn" aria-label="Search" onClick={submitSearch}>
+                  <MagnifyingGlassIcon style={{ width: 15, height: 15 }} />
+                </button>
                 {inputValue && (
-                  <button type="button" className="ms-clear" aria-label="Clear search" onClick={() => { setInputValue(""); setSearchQuery(""); setShowSearchResults(false); mobileSearchInputRef.current?.focus(); }}>
+                  <button type="button" className="ms-clear" aria-label="Clear search" onClick={() => { setInputValue(""); debounceRef.current?.cancel(); if (location.pathname === "/search") navigate("/search", { replace: true }); mobileSearchInputRef.current?.focus(); }}>
                     <XMarkIcon style={{ width: 12, height: 12, color: "#666" }} />
                   </button>
                 )}
               </div>
             </div>
-            <div className="ms-results">
-              {showSearchResults ? (
-                <SearchResults maxH={9999} mobile />
+            <div style={{ padding: "14px 20px", fontSize: 13, color: "#666", background: "#fff" }}>
+              {inputValue.trim() ? (
+                <>
+                  <strong style={{ color: "var(--nav-green)" }}>
+                    {liveSearchCount} {liveSearchCount === 1 ? "product" : "products"} found
+                  </strong>{" "}
+                  — tap the green search button or press Enter to view results.
+                </>
               ) : (
-                <div style={{ padding: "40px 20px", textAlign: "center" }}>
-                  <MagnifyingGlassIcon style={{ width: 32, height: 32, color: "#ddd", margin: "0 auto 12px" }} />
-                  <div style={{ fontSize: 14, color: "#999", fontWeight: 500 }}>Search for products</div>
-                  <div style={{ fontSize: 12, color: "#ccc", marginTop: 4 }}>Phones, laptops, appliances & more</div>
-                </div>
+                "Start typing to search — results update instantly."
               )}
             </div>
           </div>
